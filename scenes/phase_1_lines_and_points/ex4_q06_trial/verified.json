@@ -1,0 +1,30 @@
+{
+  "TL": 80,
+  "theta": 30,
+  "phi": 45,
+  "FV": 56.57,
+  "TV": 69.28,
+  "dz": 40,
+  "dy": 56.57,
+  "x_span": 40,
+  "alpha": 45,
+  "beta": 54.74,
+  "z_b": 60,
+  "y_b": 66.57,
+  "coords_mm_xy_relative": {
+    "a'": [0, 20],
+    "b'": [40, 60],
+    "a": [0, -10],
+    "b": [40, -66.57],
+    "b1'": [69.28, 60],
+    "b1": [69.28, -10],
+    "b2": [56.57, -66.57],
+    "b2'": [56.57, 20]
+  },
+  "construction": {
+    "locus_b'": "y=+60",
+    "locus_b": "y=-66.57",
+    "arc_FV": "centre a', r=56.57 cuts locus_b' at b'",
+    "arc_TV": "centre a, r=69.28 cuts locus_b at b"
+  }
+}

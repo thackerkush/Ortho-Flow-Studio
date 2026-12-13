@@ -1,0 +1,30 @@
+{
+  "stop_at": "B3P",
+  "label_count": 13,
+  "min_clearance_mm": 2.8,
+  "min_label_label_mm": 5.513,
+  "min_label_stroke_mm": 2.8,
+  "violations": [],
+  "label_label_violations": [],
+  "label_stroke_violations": [],
+  "line_class_check": {
+    "hb_4_0": [],
+    "two_h_1_5_continuous": [
+      "XY (2.0, #1E293B)",
+      "proj_a (1.5)",
+      "dim_20 (1.5)",
+      "dim_10 (1.5)",
+      "ref_ap (1.5)",
+      "TL_a'b1' (1.5)",
+      "arc_theta (1.5)",
+      "dim80_fv (1.5)",
+      "ref_a (1.5)",
+      "TL_ab2 (1.5)",
+      "arc_phi (1.5)",
+      "dim80_tv (1.5)"
+    ],
+    "dash_dot_1_5_loci": [],
+    "dashed_3_0_hidden": []
+  },
+  "result_box_corner": "none"
+}

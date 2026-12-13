@@ -1,0 +1,177 @@
+COURSE: 102ES - Engineering Graphics and Design (BVM Engineering College, Autonomous)
+CREDITS: 3 (L:2, T:0, P:2) | TOTAL MARKS: 150 (Theory: 60 ESE + 40 CE | Practical: 30 ESE + 20 CE)
+REFERENCES:
+1. N.D. Bhatt, "Engineering Drawing", 53rd Edition, 2014, Charotar Publishing House Pvt. Ltd., Anand, Gujarat.
+2. P.J. Shah, "A Text Book of Engineering Graphics", S. Chand & Company Ltd., New Delhi.
+3. P.S. Gill, "A Text Book of Engineering Drawing", S.K. Kataria & Sons, Delhi.
+4. B. Agrawal and C.M. Agrawal, "Engineering Drawing", Tata McGraw Hill, New Delhi.
+5. https://learn.onshape.com/
+6. https://help.autodesk.com/view/fusion360/ENU/courses/
+7. https://www.solidworks.com/partner-product/online-learning-solidworks
+
+====================================================================
+1. INSTITUTIONAL DRAFTING STANDARDS & BIS SP-46 RULES
+====================================================================
+- Standard: BIS SP-46 code of practice; all dimensions in millimeters (mm) unless noted.
+- Dimensioning System: Aligned System of Dimensioning strictly enforced (dimensions read from bottom and right edges; smaller dimensions inside larger ones; never repeat dimensions across views; never place dimension/projection lines inside object outlines).
+- Sheet & Sketchbook Setup:
+  * Sketchbook size: 27.5 cm x 34.7 cm (problem data written in ballpoint pen; drawings in pencil).
+  * Required Instruments: Clutch pencil with 'HB' and '2H' grade leads (0.5 mm), 12" and 6" scales, 360° and 180° protractor with circular holes, Engineer's compass, 12" Roller Scale, small set squares.
+  * Half Imperial Sheet: 390 mm x 560 mm (margins: 40 mm left, 20 mm top/bottom/right; Title Block: 135 mm x 50 mm at bottom-right; DRG No. format: 5 digits = [Year of study 1][Sheet 01-99][Calendar Year 2-digit]).
+- Pencil Lead & Line-Weight Hierarchy:
+  * Thick Continuous (HB, 0.5 mm): Visible outlines, final Front View (FV) & Top View (TV) lines.
+  * Thin Continuous (2H, 0.5 mm): Projection lines, construction lines, dimension lines, extension lines, leader lines, hatching/section lines (45°, omit hatching in web/rib sections).
+  * Thin Chain / Dash-Dot (2H): Centre lines, lines of symmetry, locus lines (`Locus of b'`, `Locus of b`).
+  * Medium Dashed: Hidden outlines / hidden edges.
+  * Thick Chain / Dash-Dot at Ends: Cutting plane lines (e.g., Plane A-A).
+  * Thin Freehand Wavy / Ruled Zigzag: Limits of partial sections / long break lines.
+- Lettering & Notation:
+  * Single-stroke uppercase vertical lettering (A-Z, 0-9) between faint guidelines.
+  * Projections: First Angle Projection default (FV above XY, TV below XY, RHSV on left of FV). Third Angle Projection used ONLY when explicitly specified (TV above XY, FV below XY, RHSV on right).
+  * Point/Line Notation: Space points A, B; FV `a', b'`; TV `a, b`; auxiliary true-length rotation endpoints `b1', b2'` (FV) and `b1, b2` (TV); HP inclination `θ`, VP inclination `φ`; apparent angles `α` (FV), `β` (TV).
+
+====================================================================
+2. SYLLABUS UNITS (28 TEACHING HOURS)
+====================================================================
+- Unit 1 (1 hr): Introduction — Drawing instruments and accessories, lettering and dimensioning, BIS SP-46 code of practice and basic geometrical construction.
+- Unit 2 (4 hrs): Engineering Curves — Classification and application of Engineering Curves, Construction of conics, Cycloidal Curves, Involutes and Spirals along with normal and tangent to each curve, Construction of Curves by equation.
+- Unit 3 (8 hrs): Projections of Points, Lines and Planes — Types of Projection, Parallel Projection, One-point Perspective projection. Introduction to principal planes of projections, Projections of the points located in same quadrant and different quadrants. Projections of line with its inclination to one reference plane and with two reference planes. True length and inclination with the reference planes. Projections of planes (polygons, circle and ellipse).
+- Unit 4 (5 hrs): Orthographic Projections — Fundamental of projection along with classification, Projections from the pictorial view of the object on the principal planes for view from front, top and sides using first angle projection method and third angle projection method, full sectional view.
+- Unit 5 (5 hrs): 3D Geometric Modeling — Sketcher, Datum planes, Part modeling: Extrusion, Revolve, Sweep and Blend, Engineering Features: Holes, Ribs, Round, Chamfer, Draft and Shell, Editing Features: Pattern and Mirror.
+- Unit 6 (5 hrs): Assembly and Animation of Assemblies — Assembly Modeling: Bottom-Up Approach, construct simple assemblies from individual part drawings, Basic principles of animation, Rendering, create animations to demonstrate their functionality.
+
+====================================================================
+3. PART A: SKETCH BOOK LAB MANUAL PROBLEM BANK (VERBATIM)
+====================================================================
+
+--- EXERCISE 1: Introduction to Engineering Drawing: Geometrical Constructions, Dimensioning, and Projections ---
+1. Divide a 97 mm long line AB in 7 equal parts.
+2. Divide a circle of 60 mm dia. in 8 equal parts.
+3. Divide a circle of 60 mm dia. in 12 Equal parts.
+4. Explain various types of lines used in engineering. (Fig.1)
+5. Understand the usages of different types of lines and prepare orthographic drawing (Fig.2)
+6. Explain Aligned system of Dimensioning (Fig.3)
+7. Explain Unidirectional system of Dimensioning (Fig.4)
+8. Explain Continuous Dimensioning and Progressive Dimensioning (Fig.5)
+9. Explain Dimensioning of Cylindrical parts (Fig.6)
+10. Draw regular polygons of 40 mm side having 3, 4, 5, 6 & 7 sides, using general method.
+11. Explain the Grades of pencil lead used in Engineering Graphics.
+
+--- EXERCISE 2: Construction of Orthographic Views ---
+Guidelines:
+1. Visible line and hidden line are relatively dark while projection line, dimension line and hatching line should be drawn faint (light).
+2. Do not show projection line within the part.
+3. Do not show dimension line within the part.
+4. Dimensions shown in one view should not be repeated in the other views.
+5. Always use Align System of Dimensioning.
+6. Smaller dimensions should be shown inside the bigger dimensions. Dimension lines should not cut each other.
+7. While drawing the sectional view, Section lines should not be shown inside the web/rib portion.
+Instruction:
+- Draw Front view, Top view and Side view of the objects (Problems 1 to 8) using First Angle Projection Method.
+- Also draw the sectional view of problem A2 and D1 about plane A-A in your sketchbook only.
+- Use Third angle projection method for C2 and B1 problems.
+Sketchbook Questions:
+1. Explain clearly the difference between first angle projection method and third angle projection method.
+2. Draw the symbols of First Angle Projection Method and Third Angle Projection method.
+3. Why 2nd angle & 4th angle Projection method is not used in Engineering Drawing practice?
+
+--- EXERCISE 3: Construction of Engineering Curves ---
+1. Draw a straight line AB of any length. Mark a point F, 60 mm from AB. Trace the path of a point P moving in such a way, that the ratio of its distance from the point F, to its distance from AB is 2:3. Name the curve formed. Draw a normal and a tangent to the curve at a point on it, 48 mm from F. (Refer Fig 6-2)
+2. Draw a hyperbola having eccentricity 7:5, the vertex V of which is at a distance of 25mm from the directrix AB. Find at least 8 points to draw the curve. Find the distance of the focus F from the directrix. Also, draw a normal and a tangent to the curve at a distance 52mm from the focus.
+3. Draw a parabola, given the distance between its focus F and directrix DD as 50 mm. Also, draw a normal and a tangent to the curve at a distance 35mm from the focus.
+4. Two fixed points A and B are 96 mm apart. Trace the complete path of a point P moving (in same plane as that of A and B) in such a way that the sum of its distances from A and B is always the same and equal to 132 mm. Use arcs of circles method for drawing it. Draw a normal and a tangent to the curve at point 70 mm from point A. (Refer Fig. 6-4-NDB)
+5. Two points M and N are 120 mm apart. A point L is 90 mm from M and 60 mm from N. Draw an ellipse passing through point L. Draw a Tangent and Normal passing through L. Draw the ellipse using the concentric circles method. Consider points M and N as the foci of the ellipse. (Refer Fig.6-5- NDB)
+6. The foci of an ellipse are 120 mm apart. The minor axis is 80 mm long. Determine the length of major axis and draw ellipse by rectangle method. Locate a point M on the ellipse having a distance of 50 mm from the center and draw the normal and tangent to the ellipse at this point. (Refer Fig.6-7 - NDB)
+7. Construct an ellipse in a parallelogram 130 mm X 90 mm sides. Take included angles of the parallelogram as 120° and 60°. Determine its major and minor axis.
+8. A ball thrown up in the air reaches a maximum height of 45 meters and travels a horizontal distance of 75 meters. Trace the path of the ball, by Rectangle Method, assuming it parabolic.
+9. Two straight lines OA and OB make an angle of 75° between them. P is a point 40 mm from OA and 50 mm from OB. Draw a hyperbola through P with OA and OB as asymptotes, marking at least 8 points. (Refer Fig. 6-24-NDB)
+10. A circle of 50 mm diameter rolls along a straight line without slipping. Draw a curve traced out by a point P on the circumference, for one revolution of the circle. Name the curve formed. Draw a tangent to the curve at a point on it, 40 mm from directing line. (Ref. Fig.6-29 NDB)
+11. Draw and name the curve traced by a point on the perimeter of 50 mm diameter circle if it rolls by one revolution outside the circle with 150 mm diameter. Also draw a normal and a tangent on the curve at a point 105 mm from the center of the directing circle. (Refer Fig. 6-34 NDB)
+12. Construct a hypocycloid, rolling circle, 75 mm diameter and directing circle, 300 mm diameter. Draw a tangent to it at a point 100 mm from the center of the directing circle. (Refer Fig. 6-35, also study Fig. 6-36 - NDB)
+13. Link OA, 100 mm long rotates about O in anti-clockwise direction. A point P on the link, 16 mm from O, moves and reaches the end A, while the link has rotated through 2/5 revolution. Assuming the movement of the link and the point uniform, trace the path of the point P.
+14. Construct an Archimedean Spiral of 1.5 convolution, the greatest and the least radii being 60 mm and 6 mm respectively. (Refer Fig. 6-63 NDB)
+15. Draw a triangle ABC with AB=30 mm, AC=40 mm and ∠BAC=45°. B and C are the points on the Archimedean spiral of one convolution, of which A is the pole. Find the initial line and draw the complete spiral.
+16. A link 120 mm long, swings on a pivot O from its vertical position of rest to the right through an angle of 75° and returns to its initial position at uniform velocity. During that period, a point P moving with a uniform speed along the link from a point at a distance of 20 mm from O, reaches the end of the link. Draw the locus of the point P.
+17. Draw an involute of a regular pentagon of 25 mm side.
+18. Draw an involute of a circular arc which subtends an angle of 90° at the center of the circle of diameter 120 mm.
+Sketchbook Questions (Exercise 3):
+1. How a cone should be cut to get Ellipse, Parabola and Hyperbola?
+2. Define Ellipse, Parabola and Hyperbola with the help of a fixed straight line and a fixed point.
+3. Define Eccentricity for a conic curve.
+4. Define Ellipse with the help of two fixed points.
+5. What are the applications of the curves 1) Ellipse 2) Parabola 3) Hyperbola?
+6. Define the curves 1) Cycloid 2) Epicycloid 3) Hypocycloid 4) Involute and 5) Archimedean Spiral; and also state their applications.
+7. What is the condition for a hypocycloid to be a straight line?
+Extra Problems for Practice (Exercise 3):
+1. Three points A, B & P while lying along a horizontal line in order, have AB=60 mm & AP=80 mm while A & B are fixed & P starts moving so that AP+BP remains always constant & when they form an isosceles triangle, AP=BP=50 mm. Draw the path traced out by the point P from the commencement of its motion and then back to its initial position. (Hint - The curve generated is an Ellipse).
+2. PQR is triangle having PQ=100 mm, QR=50 mm and PR=75 mm. Construct an ellipse passing through points PQR. (Refer Fig. 6-8 - NDB)
+3. Draw a parabola by tangent method having its base 100 mm and axis 60 mm long. (Refer Fig. 6-19 - NDB)
+4. Three points A, B, and P are along a horizontal line, in order, such that AB=120 mm and AP=135 mm. The points A and B remain fixed and P starts moving such that AP+BP always remains constant. Draw the path traced by the point P for one complete revolution and name it. Use any method for drawing it.
+
+--- EXERCISE 4: Construction of Projections of Points and Lines [ACTIVE PHASE 1] ---
+1. Point "A" is 30 mm above HP and 25 mm in front of VP. Draw its projections and state the quadrant in which the point is situated.
+2. A point P is 30 mm in front of VP, 40 mm above HP and 50 mm from RPP. Draw its projections.
+3. Point "B" is 25 mm above HP and in the VP. Draw its projections and state the quadrant in which the point is situated.
+4. Point "C" is 20 mm above HP and 30 mm in front of VP and 25 mm from LPP. Draw its projections and state the quadrant in which the point is situated.
+5. Draw and state the quadrants in which the following points are located. Assume any suitable distance:
+   (1) Front View below XY line and top view above XY line
+   (2) Front View and Top View are below XY line
+   (3) Front View and top view are above XY line
+   (4) Front View above XY line and top view below XY line
+6. An 80 mm long line AB is inclined at an angle of 30° to the H.P. and 45° to the V.P. Its one end A is 20 mm above the H.P. and 10 mm in front of the V.P. Draw its projections. Find the position of the point B from the HP & the VP. Assume line AB to be in the first quadrant.
+7. The top view of an 80 mm long straight line AB, measures 65 mm, while the length of its front view is 55 mm. The end A is in the H.P. and 12 mm in front of the V.P. Draw the projections of the line and find its inclinations with the H.P. and the V.P. Assume line AB to be in the first quadrant.
+8. The front view of 100 mm long line AB measures 75 mm. A is 50 mm above H.P. and 25 mm in front of the V.P. B is 20 mm above H.P. Draw the projections of the line and find its inclinations with both the reference planes. Assume line AB to be in the first quadrant.
+9. The distance between the end projectors of a straight line PQ is 60 mm. Point P is 5 mm above H.P. and 30 mm in front of the V.P. Point Q is 40 mm above the H.P. and 50 mm behind the V.P. Draw the projections. Find true length of the line PQ and its inclinations with the H.P. and the V.P.
+10. A line AB, 90 mm long, is inclined at 45° to the H.P. and its top view makes an angle of 50° with the V.P. The end A is 10 mm above the H.P. and in the V.P. Draw its projections and find its true inclination with the V.P. Assume line AB to be in the first quadrant.
+11. The distance between end projectors of a straight line AB is 60 mm. The point A is 10 mm below the H.P. and 20 mm in front of the V.P. The end B is in the third quadrant and 60 mm behind the V.P. Draw the projections of the line if it is inclined at 45° to the V.P. Also, determine its true length and true inclination with the H.P.
+12. A line AB, 70 mm long, has its end A in both the H.P. and the V.P. It is inclined at 30° to the H.P. and at 45° to the V.P. Draw its projections.
+13. The front view and top view of a line MN is inclined at an angle of 30° and 40° respectively to reference line XY. The front view of line MN measures 50 mm. Point M is 15 mm above H.P. and 10 mm in front of V.P. Draw the projections of line MN and find its true length and true inclinations with the H.P. and the V.P. Assume line MN to be in the first quadrant.
+14. A line AB is having its end A 10 mm above the H.P. and 30 mm in front of the V.P. It is inclined at 45° to H.P. and 30° to V.P. The end B is below H.P. and behind V.P. Draw the projections of the line AB if the plan length is 80 mm. Also, find the true length of the line. (Plan = Top View, Elevation = Front View)
+15. The distance between the end projectors of a line AB is 70 mm and its elevation length is 90 mm. The line is inclined at 30° to the H.P. and both the ends of the line are in front of the V.P. The end A is 40 mm above the H.P. and the end B is below the H.P. Draw the projections of line AB if end A is 5 mm from V.P. Find the true length of the line and its inclination with V.P.
+16. The front view of a line AB, 90 mm long, measures 65 mm and is inclined at 45° to the XY line. The point A is 20 mm below the H.P. and in the V.P. The point B is in the third quadrant. Draw the projections of the line and find its inclinations with the H.P. and the V.P.
+17. A line AB, inclined at 30° to the V.P. has its end A 10 mm above the H.P. and 60 mm in front of the V.P., while the end B is 20 mm in front of the V.P. The top view of the line measures 60 mm. Draw the projections of the line and find its true length and true inclination with the H.P. Assume line AB to be in the first quadrant.
+18. A room is 8 m x 6.5 m x 4.5 m high. An electric bracket light is above the center of the longer wall and 1.5 m below the ceiling. The bulb is 0.5 m away from the wall. The switch for the light is on an adjacent wall, 1.5 m above the floor and 1 m away from the other longer wall. Find graphically the shortest distance between the bulb and the switch.
+19. A road AB having a slope of 25° starts from a point A, at the ground level, and reaches a point B, 5 m above the ground. The direction of road from A to B is 30° east of south. Draw the projections of road AB and find its length.
+20. Two mangoes R and S on a tree are 4 m and 6 m above the ground respectively. A and B are two compound walls at right angle. Mango R is 0.6 m from the wall A and 1.2 m from the wall B. Mango S is 3 m from the wall A and 4 m from the wall B. Draw the projections of the two mangoes and find out the real distance between their centers. Assume both mangoes to be inside the compound.
+21. A fan is hanging in the center of the room of 4m x 3m x 3m height. The center of the fan is 0.75m below the ceiling. The switch of this fan is on 3m x 3m size wall at the center height and 0.5 m from the adjacent wall. Find the distance between the fan center and the switch.
+Extra Problems for Practice (Exercise 4):
+1. A line PQ, 65 mm long, is inclined to the H.P. by 30° and inclined to the V.P. by 45°. The end P is 20 mm below H.P. and 25 mm behind V.P. Point Q is in fourth quadrant. Draw its projections and find the position of the point Q.
+2. A 50 mm long straight line AB has its end A 10 mm above the H.P. and the end B 50 mm in front of the V.P. Draw the projections of the line if it is inclined at 30° to the H.P. and 45° to the V.P. Assume line AB to be in the first quadrant.
+3. A line AB, 90 mm long, is inclined at 30° to the H.P. Its end A is 12 mm above H.P. and 20 mm in front of the V.P. Its front view measures 65 mm. Draw the projections of AB and find its inclination with the V.P.
+4. A room is 8m x 5m x 4m high. Determine graphically the length of the line joining the center of the ceiling and any one of the bottom corners of the room. Also determine its inclination with the floor and the longer wall.
+5. A road PQ having a slope of 25° starts from a point P, at the ground level, and reaches a point Q, 5 m above the ground. The direction of road from P to Q is east. Another road QR having a slope of 20° starts from Q and reaches a point R, 3 m above the ground. The direction of road from Q to R is 30° East of North. Find the length, slope and direction of the road P to R.
+
+--- EXERCISE 5: Construction of Projections of Planes ---
+1. A pentagonal plane of 30 mm sides has one of its sides in the H.P. and inclined at 60° to the V.P. The plane itself is inclined at 45° to the H.P. Draw its projections.
+2. An isosceles thin triangular plate of base AB equal to 40 mm and altitude equal to 55 mm has its base parallel to and 20 mm in front of the V.P. such that its elevation is an equilateral triangle. Draw projections of the plate when its base AB is inclined at 70° to the H.P. Also find the inclination of the plane with the V.P.
+3. A regular hexagonal plane figure of side 25 mm, has a corner in the VP such that its surface is making an angle of 30° with the VP. Draw the projections of plane when (a) the front view of the diagonal passing through the corner is inclined at 40° to the H.P. (b) the diagonal passing through the corner is inclined at 40° to the H.P.
+4. A semicircular plate of 80 mm diameter has its straight edge parallel to and 5 mm in front of the V.P. and inclined at 45° to the H.P. The surface of the plate makes an angle of 30° with the V.P. Draw its projections.
+5. Draw the projections of a rhombus ABCD having diagonals AC=60 mm and BD=40 mm. Its corner A is in the V.P. and the plane is inclined to the V.P. such that its elevation appears to be a square and (a) the front view of the diagonal AC is inclined at 30° to the H.P. and (b) The diagonal AC is inclined at 30° to the H.P. Also find the inclination of the plane with the V.P.
+6. A thin rectangular plate of sides 60 mm x 30 mm has its shorter side in the H.P. and inclined at 30° to the V.P. Draw its projections if its top view is a square of 30 mm long sides. Find the inclination of the plane with any reference plane.
+7. A thin regular pentagonal plate of 30 mm long edges has one of its edges in the H.P. and inclined at 30° to the V.P, while its farthest corner is 30 mm above the H.P. Draw the projections of the plate.
+8. A square plate of 40 mm side is held on a corner on the ground with a diagonal horizontal and inclined at 45° to V.P. The plate is seen as rhombus in the top view, with one of its diagonals measuring 40 mm. Draw its projections and determine the angle, it makes with the ground.
+9. A circular plate of negligible thickness and 50 mm diameter appears as an ellipse in the top view, having its major axis 50 mm long and minor axis 30 mm long. Draw its front view when the major axis of ellipse makes an angle of 60° to V.P. (GTU Dec 14)
+10. A 30°-60° set-square of 80 mm longest side is so kept that the longest side is in the V.P. making an angle of 30° with the H.P. and the set-square itself inclined at 45° to the V.P. Draw the projections of the set-square.
+11. A square plate of 50 mm side is resting on the HP on one of its corners in such a way that its surface makes an angle of 45° to the H.P. Draw the projections of the square plate when the Top View of the diagonal passing through the corner in the HP makes an angle of 30° to the V.P.
+12. A 30°-60° set-square has its shortest side 50 mm long and is in the H.P. The top view of the set square is an isosceles triangle. Draw its projections when, (a) The Top View of hypotenuse is inclined at an angle of 40° with the V.P. (b) The hypotenuse is inclined at an angle of 40° with the V.P. Also find its inclination with the H.P.
+Extra Problems for Practice (Exercise 5):
+1. The top view of a plate, the surface of which is perpendicular to the V.P. and inclined at 60° to the H.P. is a circle of 60 mm diameter. Draw its three views. Also, draw its true shape.
+2. A thin hexagonal lamina of 30 mm side is resting on H.P. on one of its corner. Draw the projections of lamina when diagonal through resting corner is inclined at 30° to both the H.P. and the V.P.
+3. ABCDE is a regular pentagonal plate of 40 mm sides. It has its corner A in the HP. The plate is inclined to the HP such that the plan length of edges AB & AE is 35 mm. The side CD is parallel to both the reference planes. Draw the projections of the plate & find its inclination with the HP.
+4. The top view of a plane object is a regular hexagon of side 40 mm with two sides of the hexagon parallel to XY-line, when the surface of the object is perpendicular to the V.P., inclined at 45° to the HP, and with a corner on the HP. Determine the true shape of the object.
+5. Draw a projection of a circle of 75 mm diameter having the end A of the diameter AB in the H.P. and the end B in the V.P. and the surface inclined at 30° to the H.P. and at 60° to the V.P.
+
+--- EXERCISE 6: Construction of Isometric Views and Projections ---
+- Construct Isometric Scale (45° true length line vs. 30° isometric length line; isometric length = 0.8165 x true length).
+- Draw the isometric views of the objects (Fig 1 to 7) and isometric projection of figure 8 (42 mm dia. sphere centrally placed on 75 x 75 x 25 mm square block with 50 sq. x 30 mm frustum) in the sketchbook, the orthographic views of which are given in the lab manual.
+
+====================================================================
+4. PART B: FUSION 360 SOFTWARE EXERCISES (EXERCISES 1-7)
+====================================================================
+- Ex. 1: Overview and Use of Sketch Module (Line, Rectangle, Circle, Arc, Polygon, Spline, Ellipse, Point, Slot, Mirror, Trim/Extend, Offset, Fillet, Dimension, Constraints).
+- Ex. 2: Creation of 2D C/S Using Constraints (Coincident, Collinear, Concentric, Tangent, Parallel, Perpendicular, Horizontal/Vertical, Equal, Midpoint, Symmetry, Curvature, Fix/UnFix).
+- Ex. 3: Part Modelling Using Extrude Feature (New Body, Join, Cut, Intersect).
+- Ex. 4: Part Modelling Using Revolve Feature (sphere, cone, cylinder, torus, ellipsoid, grooved pulley, stepped cone-cylinder shaft).
+- Ex. 5: Engineering Features: Holes, Ribs, Draft and Shell.
+- Ex. 6: Pattern and Mirror (Linear/Rectangular, Circular, Pattern on Path; Sketch, Feature, Component, and 3D Body Mirror).
+- Ex. 7: Assembly Modeling: Bottom-Up Approach (7-part Shaft-Bearing Assembly: 1 Base Plate, 2 Bearings, 1 Shaft partially unconstrained axially, 2 Hex Bolts, 2 Nuts, 2 Pins, 4 Base Plate Bolts).

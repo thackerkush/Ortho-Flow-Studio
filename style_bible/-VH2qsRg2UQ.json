@@ -1,0 +1,67 @@
+{
+  "video_id": "-VH2qsRg2UQ",
+  "title": "PROJECTION OF STRAIGHT LINE IN ENGINEERING DRAWING IN HINDI (SOLVED PROBLEM 2) @TIKLESACADEMY",
+  "channel": "Tikle's Academy",
+  "source_tier": "secondary",
+  "topic": "Line Inclined to Both Planes",
+  "duration_seconds": 1017,
+  "resolution": "854x480",
+  "branch": "B (numerical) - Line Inclined to Both Planes",
+  "chapters": [],
+  "observed_step_timeline_from_frames": [
+    {"start_s": 0, "end_s": 180, "step": "Problem statement display & standard double-inclined reference key explanation"},
+    {"start_s": 180, "end_s": 359, "step": "Write Given list on left + draw XY reference line + vertical projector for end A"},
+    {"start_s": 359, "end_s": 420, "step": "Measure and plot a' (10 mm above XY) and a (15 mm below XY) with dimension arrows"},
+    {"start_s": 420, "end_s": 540, "step": "Horizontal reference at a', protractor sets theta=30 deg, scale measures TL=70 mm to b1'"},
+    {"start_s": 540, "end_s": 660, "step": "Horizontal locus of b' through b1'; cut FV=50 mm from a' to mark b' and draw a'b'"},
+    {"start_s": 660, "end_s": 780, "step": "Compass arc from b' centered at a' down to a' horizontal; project vertically into HP"},
+    {"start_s": 780, "end_s": 897, "step": "Scale cuts TL=70 mm from a onto projector to mark b1; draw locus of b"},
+    {"start_s": 897, "end_s": 960, "step": "Drop vertical projector from b' to locus of b to locate b; join ab (TV)"},
+    {"start_s": 960, "end_s": 1017, "step": "Write RESULT block (phi, TV) and recap"}
+  ],
+  "branch_a_theory": {
+    "applicable": false,
+    "notes": "2D drafting-only numerical solution; uses a pre-drawn 2D reference skeleton on the right half for orientation."
+  },
+  "branch_b_numerical": {
+    "step_order": [
+      "1. State Given parameters on top-left (TL, theta, a' height above HP, a distance in front of VP, FV)",
+      "2. Draw horizontal XY line and vertical end-A projector",
+      "3. Plot a' above XY and a below XY; dimension heights/distances",
+      "4. Draw thin horizontal line through a'; set theta=30 deg with protractor; mark TL=70 mm to locate b1'",
+      "5. Draw horizontal locus of b' through b1'; cut FV=50 mm from a' on locus of b' to locate b' (join a'b')",
+      "6. Swing compass arc centered at a' (radius FV=a'b') down to horizontal through a'; drop vertical projector into HP",
+      "7. From a, cut TL=70 mm onto that vertical projector to mark b1 (join ab1); draw horizontal locus of b",
+      "8. Drop vertical end-projector from b' down to locus of b to mark b; join ab (final TV)",
+      "9. Measure unknown outputs (phi, TV) and populate RESULT block"
+    ],
+    "instrument_actions": [
+      "Straight scale / ruler: draws XY, vertical projectors, locus lines, measures 10 mm, 15 mm, TL=70 mm",
+      "Semi-circular protractor: centered at a' aligned with horizontal reference to mark theta=30 deg",
+      "Compass: centered at a' (radius a'b'=FV) swings clockwise arc to horizontal through a'; also used to cut FV=50 mm on locus of b'"
+    ],
+    "line_weight_changes_per_step": {
+      "construction_and_loci": "Thin red marker lines (projectors, horizontal refs through a'/a, locus of b', locus of b, rotation arcs with directional arrows)",
+      "views_and_tl_in_reference": "Black marker lines for XY, a'b' (FV), a'b1' (TL), ab (TV), ab1 (TL); 102ES divergence: 102ES keeps TL/construction faint 2H and darkens only final FV/TV to HB."
+    }
+  },
+  "pacing": {
+    "srt_available": false,
+    "notes": "No .en.srt or captions in reference metadata (Hindi spoken narration).",
+    "seconds_per_step": "~60-120s per major whiteboard step (live manual drafting pace); total 1017s",
+    "pause_before_after_narration_s": "Not measurable from SRT (missing captions); visually holds ~2-5s after instrument removal on each milestone",
+    "srt_phrase_patterns": {
+      "opening": "Not available (no SRT; visual opens with problem text readout)",
+      "transitions": ["Stepwise whiteboard checkpoints every ~60s (Given -> XY -> a'/a -> TL/theta -> locus of b' -> arc/projector -> b1/locus of b -> TV -> RESULT)"],
+      "closing": "Not available (no SRT; visual ends showing complete diagram + RESULT summary)"
+    }
+  },
+  "layout": {
+    "sheet_margins": "Whiteboard layout: Given list top-left (~0-22% width), active drafting zone center-left (~22-60%), pre-drawn reference key right (~60-95%), Tikle's Academy badge top-right",
+    "xy_position": "Horizontal midline slightly below vertical center (~53% from top)",
+    "font_style": "Hand-lettered uppercase/mixed marker for labels; bold orange sans-serif overlay for problem statement",
+    "text_sizes": "Problem overlay large (~24pt eq.), Given/RESULT headings underlined, endpoint/locus labels small (~12-14pt eq.)",
+    "givens_and_answers_placement": "Given list pinned top-left; RESULT block pinned bottom-center-right below XY",
+    "clutter_level": "Moderate-high when live presenter + duplicate reference diagram share frame; core drafting area itself is cleanly separated above/below XY"
+  }
+}

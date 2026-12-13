@@ -1,0 +1,68 @@
+{
+  "video_id": "ViQ9V1pfg8M",
+  "title": "Projection of Straight Line: 9 Key Positions Explained",
+  "channel": "ADTW Study",
+  "source_tier": "primary",
+  "topic": "9 Key Positions of Straight Lines",
+  "duration_seconds": 337,
+  "resolution": "854x480",
+  "branch": "A (theory) - 1st Quadrant 9 Line Positions",
+  "chapters": [],
+  "inferred_segments_from_srt": [
+    {"start_s": 5, "end_s": 34, "title": "Intro: 9 positions in 1st quadrant"},
+    {"start_s": 34, "end_s": 62, "title": "Pos 1: Parallel to VP and HP"},
+    {"start_s": 62, "end_s": 90, "title": "Pos 2: Resting on both VP and HP (on XY)"},
+    {"start_s": 90, "end_s": 125, "title": "Pos 3: Perpendicular to VP, parallel to HP"},
+    {"start_s": 125, "end_s": 160, "title": "Pos 4: Perpendicular to HP, parallel to VP"},
+    {"start_s": 160, "end_s": 192, "title": "Pos 5: Inclined to VP, parallel to HP"},
+    {"start_s": 192, "end_s": 225, "title": "Pos 6: Inclined to HP, parallel to VP"},
+    {"start_s": 225, "end_s": 260, "title": "Pos 7: Inclined to HP, in VP"},
+    {"start_s": 260, "end_s": 300, "title": "Pos 8: Inclined to VP, in HP"},
+    {"start_s": 300, "end_s": 337, "title": "Pos 9: Inclined to both VP and HP + outro"}
+  ],
+  "branch_a_theory": {
+    "quadrant_1_to_4_layout": "Strictly 1st Quadrant only (above HP, in front of VP). Uses 3-panel left-to-right comparison: Left = Front view (from 3D camera swing to front), Center = Top view (3D camera swing to top or 3D isometric rig), Right = 2D combined orthographic sheet.",
+    "hp_vp_3d_drawing": "Semi-transparent cyan/sky-blue ruled planes (#80E5FF / #9EE8FF) with horizontal grid divisions and red XY hinge line (#B71C1C / #E53935).",
+    "projector_ray_style": "Thin grey vertical alignment lines connecting a'-a and b'-b in 2D view; concentric blue pulse rings highlight point/dot views (Pos 3 FV dot); purple horizontal reference ticks mark inclination angles.",
+    "hp_rotation_animation_order": [
+      "1. Show 3D line in 1st quadrant between VP and HP",
+      "2. Rotate 3D camera into Front View (show line/dot on VP panel)",
+      "3. Rotate 3D camera into Top View (show line/dot on HP panel)",
+      "4. Combine both into right-hand 2D view across blue XY line with a', b' above and a, b below connected by thin vertical projectors"
+    ],
+    "label_placement": "Title top-left; numbered purple circle badge (1)-(9) + condition sentence top-right with red keyword highlights; panel captions ('Front view of the line', 'Top view of the line', '2D view') centered below each panel; 'VP'/'HP' inside top-left/bottom-left corners of 2D cyan box; endpoint labels a', b', a, b.",
+    "colours": {
+      "background": "#FFFFFF",
+      "title_text": "#111111",
+      "badge_purple": "#5E2B97",
+      "keyword_red": "#E53935",
+      "planes_cyan": "#80E5FF",
+      "object_line_red": "#B71C1C",
+      "xy_2d_blue": "#0077FF",
+      "angle_arc_purple": "#8E24AA"
+    },
+    "quadrant_naming_order": "1st Quadrant only across all 9 positions.",
+    "divergences_noted": "In Pos 8 & 9, ADTW labels the FV apparent angle with phi and TV angle with theta, conflating true inclinations (theta to HP, phi to VP) with apparent angles (alpha, beta). 102ES rules enforce theta=HP, phi=VP, alpha=FV apparent, beta=TV apparent."
+  },
+  "branch_b_numerical": {
+    "applicable": false,
+    "notes": "Conceptual taxonomy only; defers double-inclined numerical construction to next video."
+  },
+  "pacing": {
+    "seconds_per_step": "25-35s per line position (9 positions across ~266s core body = ~29.5s avg)",
+    "pause_before_after_narration_s": "1.0-2.5s hold after revealing the final 2D view of each position",
+    "srt_phrase_patterns": {
+      "opening": "Projection of straight line. Today, we're diving into the world of straight line projections, focusing on the first quadrant.",
+      "transitions": ["Let's begin with position one.", "Now, let's explore position two.", "Moving on to position three...", "Proceeding to position four...", "Similarly, position six/eight...", "Moving on to the next and final position, position nine."],
+      "closing": "I trust that this video has provided valuable insights into the various positions... Keep learning / Don't forget to like, share, and subscribe."
+    }
+  },
+  "layout": {
+    "sheet_margins": "Top header ~14% height; 3 equal vertical columns across ~86% width with ~4% side margins",
+    "xy_position": "Centered horizontally inside each plane box (vertical mid-line of VP/HP panels)",
+    "font_style": "Bold geometric sans-serif for headers/badges; clean vertical sans-serif for a', b', a, b and captions",
+    "text_sizes": "Title ~32pt eq.; condition text ~18pt eq.; panel captions ~16pt eq.; endpoint labels ~11-12pt eq.",
+    "givens_and_answers_placement": "Position condition top-right; isolated FV/TV panels left/center; unified 2D answer panel on right",
+    "clutter_level": "Low-moderate; endpoint labels a', b', a, b can sit very close to thick red lines and cyan grid lines"
+  }
+}

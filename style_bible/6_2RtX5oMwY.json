@@ -1,0 +1,61 @@
+{
+  "video_id": "6_2RtX5oMwY",
+  "title": "Projection of Point | Engineering Drawing | Understanding Quadrants & Orthographic Views",
+  "channel": "ADTW Study",
+  "source_tier": "primary",
+  "topic": "Projection of Points",
+  "duration_seconds": 541,
+  "resolution": "854x480",
+  "branch": "A (theory) + illustrative point examples",
+  "chapters": [
+    {"start_s": 0, "end_s": 107, "title": "Introduction to quadrants"},
+    {"start_s": 107, "end_s": 219, "title": "3D projection principles"},
+    {"start_s": 219, "end_s": 396, "title": "2D plane representation"},
+    {"start_s": 396, "end_s": 541, "title": "Illustrative examples"}
+  ],
+  "branch_a_theory": {
+    "quadrant_1_to_4_layout": "2D Cartesian intro shows quadrants 1-4 CCW (+,+), (-,+), (-,-), (+,-); 3D view uses isometric crossed VP and HP planes dividing space into 4 quadrants; 2D comparison stacks 1st (top-right), 2nd (top-left/mid), 3rd (bottom-right) thumbnails while animating active quadrant on left.",
+    "hp_vp_3d_drawing": "Semi-transparent light-blue ruled planes (#AED6F1 / #D6EAF8) with dark thin borders and interior grid lines; red intersection line XY (#E53935); red/coral 'VP' and 'HP' corner labels.",
+    "projector_ray_style": "Thin dashed magenta/grey orthogonal projectors (#D81B60 / #666666) from 3D point dot to VP and HP; solid thin grey alignment line with double-headed black dimension arrows in 2D view.",
+    "hp_rotation_animation_order": [
+      "1. Draw 2D axes (x-axis, y-axis) and quadrant sign rules",
+      "2. Extrude into 3D VP and HP planes; define above/below HP and in-front/behind VP",
+      "3. Draw horizontal red XY reference line on right canvas",
+      "4. Rotate HP 90 deg clockwise about XY so front HP swings down and rear HP swings up",
+      "5. Project point onto VP (FV) and HP (TV) in 3D, then plot aligned 2D views with distances y and x"
+    ],
+    "label_placement": "Title top-left; subtopic/quadrant title top-right; problem statement top-left below title in examples; 'X' and 'Y' below/at line ends; 'Projection of front view' and 'Projection of top view' beside magenta dots.",
+    "colours": {
+      "background": "#FFFFFF",
+      "title_text": "#111111",
+      "subtopic_blue": "#0077CC",
+      "quadrant_coral": "#E05A47",
+      "xy_line": "#E53935",
+      "planes_fill": "#AED6F1",
+      "point_dot": "#D81B60",
+      "problem_text": "#3B1E6D"
+    },
+    "quadrant_naming_order": "3D verbal intro: 1st -> 4th -> 2nd -> 3rd; 2D derivation and 4 numerical examples: strictly 1st -> 2nd -> 3rd -> 4th."
+  },
+  "branch_b_numerical": {
+    "applicable": false,
+    "notes": "Contains 4 quick point-plotting examples (50 mm above/below HP, 60 mm in front/behind VP) mapped from 3D directly to 2D without drafting instruments."
+  },
+  "pacing": {
+    "seconds_per_step": "18-35s per quadrant derivation or numerical example; 4 chapters averaging ~135s each",
+    "pause_before_after_narration_s": "1.0-3.5s visual hold between quadrant transitions (e.g. 01:12-01:17, 01:26-01:36, 06:15-06:22)",
+    "srt_phrase_patterns": {
+      "opening": "In this video, we will delve into the concept of point projection. To grasp this concept thoroughly, it's essential to familiarize ourselves with...",
+      "transitions": ["Moving on, ...", "Next, we will explore...", "Consider a scenario where...", "In a similar vein, consider another example.", "Consequently, in this case, ..."],
+      "closing": "I hope this video made understanding point projection in various quadrants and 2D planes clearer for you... Keep learning."
+    }
+  },
+  "layout": {
+    "sheet_margins": "Clean white margins ~6-8% on left/top; bottom-right watermark/logo area reserved",
+    "xy_position": "Right-half 2D panel centered vertically (roughly y=0 in right half) when paired with 3D left-half",
+    "font_style": "Clean geometric sans-serif (bold black headings, regular/medium body, vertical upright)",
+    "text_sizes": "Large bold title (~36-40pt eq.), medium blue/coral subheading (~22-26pt eq.), small crisp view/dimension labels (~12-14pt eq.)",
+    "givens_and_answers_placement": "Problem text top-left above 3D view; 2D projected views + mm dimensions on right half",
+    "clutter_level": "Low to moderate (watermarks and miniature quadrant thumbnails appear in comparison views; core diagram stays clean)"
+  }
+}

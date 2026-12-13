@@ -1,0 +1,14 @@
+# Heavy media & cache
+adtw_references/
+media/
+renders/
+voiceovers/*.wav
+voiceovers/*.mp3
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Cloned external skill repos (re-created by setup_env.py)
+.agent/skills/watch/
+.agent/skills/rea-video/
