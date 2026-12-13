@@ -1,0 +1,188 @@
+{
+  "id": "ex4_q08",
+  "exercise": "Ex.4",
+  "question": 8,
+  "title": "TL 100, FV 75, A 50 above HP, B 20 above HP",
+  "status": "AWAITING_FACULTY_CONFIRM",
+  "projection": "first_angle",
+  "units": "mm",
+  "route": "TL_FV_BZ",
+  "ends": [
+    "a",
+    "b"
+  ],
+  "problem_text": "The front view of 100 mm long line AB measures 75 mm. A is 50 mm above H.P. and 25 mm in front of the V.P. B is 20 mm above H.P. Draw the projections of the line and find its inclinations with both the reference planes. Assume line AB to be in the first quadrant.",
+  "given": {
+    "TL": 100,
+    "FV": 75,
+    "A": {
+      "z": 50,
+      "y": 25
+    },
+    "B": {
+      "z": 20
+    }
+  },
+  "asked": [
+    "theta",
+    "phi"
+  ],
+  "derived": {
+    "TL": 100.0,
+    "theta": 17.46,
+    "phi": 41.41,
+    "FV": 75.0,
+    "TV": 95.39,
+    "alpha": 23.58,
+    "beta": 43.9,
+    "dz": -30.0,
+    "dy": 66.14
+  },
+  "positions": {
+    "z_A": 50.0,
+    "y_A": 25.0,
+    "z_B": 20.0,
+    "y_B": 91.14,
+    "x_span": 68.74
+  },
+  "quadrants": {
+    "A": "I",
+    "B": "I"
+  },
+  "coordinates_mm_xy_relative": {
+    "a'": [
+      0.0,
+      50.0
+    ],
+    "b'": [
+      68.74,
+      20.0
+    ],
+    "a": [
+      0.0,
+      -25.0
+    ],
+    "b": [
+      68.74,
+      -91.14
+    ],
+    "b1'": [
+      95.39,
+      20.0
+    ],
+    "b1": [
+      95.39,
+      -25.0
+    ],
+    "b2'": [
+      75.0,
+      50.0
+    ],
+    "b2": [
+      75.0,
+      -91.14
+    ]
+  },
+  "coordinates_note": "x from the end-A projector (A at x=0, line runs to +x); y: FV above XY = +z (height above HP), TV below XY = -y (y = distance in front of VP; behind VP plots ABOVE XY).",
+  "loci": {
+    "Locus of b'": {
+      "y": 20.0,
+      "through": "b1'"
+    },
+    "Locus of b": {
+      "y": -91.14,
+      "through": "b2"
+    }
+  },
+  "arcs": [
+    {
+      "centre": "a'",
+      "radius": 75.0,
+      "from": "b2'",
+      "to": "b'",
+      "class": "2H continuous"
+    },
+    {
+      "centre": "a",
+      "radius": 95.39,
+      "from": "b1",
+      "to": "b",
+      "class": "2H continuous"
+    }
+  ],
+  "traces": {
+    "HT": {
+      "t": 1.6667,
+      "x": 114.56,
+      "y_front": 135.24,
+      "h": [
+        114.56,
+        -135.24
+      ],
+      "h'": [
+        114.56,
+        0.0
+      ],
+      "on_segment": false,
+      "is_end_A": false
+    },
+    "VT": {
+      "t": -0.378,
+      "x": -25.98,
+      "z_above": 61.34,
+      "v'": [
+        -25.98,
+        61.34
+      ],
+      "v": [
+        -25.98,
+        0.0
+      ],
+      "on_segment": false,
+      "is_end_A": false
+    }
+  },
+  "result_lines": [
+    "θ = 17.46° (to HP)",
+    "φ = 41.41° (to VP)"
+  ],
+  "layout": {
+    "extent_mm": {
+      "xmin": 0.0,
+      "xmax": 95.39,
+      "ymin": -91.14,
+      "ymax": 50.0,
+      "width": 95.39,
+      "height": 141.14
+    },
+    "scale_units_per_mm_max": 0.0453,
+    "result_box": "bottom-right",
+    "givens_box": "top-left"
+  },
+  "checks": {
+    "given_TL_diff": 0.0,
+    "given_FV_diff": 0.0,
+    "given_B_z_diff": 0.0,
+    "recompute_max_abs_diff": 0.0,
+    "sin2_theta_plus_sin2_phi": 0.5275,
+    "identity_TL2_eq_TV2_plus_dz2": 0.0,
+    "identity_TL2_eq_FV2_plus_dy2": 0.0,
+    "assumed_quadrant_ok": true,
+    "pass": true
+  },
+  "tolerance": {
+    "mm": 0.1,
+    "deg": 0.1
+  },
+  "scene_class_suggested": "Ex4LineScene (reads this file; no geometry computed in scene code)",
+  "frame_path": [
+    "B1",
+    "B2",
+    "B3-T2",
+    "B4",
+    "B5",
+    "B6",
+    "B3-θ",
+    "B7"
+  ]
+}

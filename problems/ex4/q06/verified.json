@@ -1,0 +1,193 @@
+{
+  "id": "ex4_q06",
+  "exercise": "Ex.4",
+  "question": 6,
+  "title": "80 mm line, theta 30, phi 45, A in first quadrant",
+  "status": "AWAITING_FACULTY_CONFIRM",
+  "projection": "first_angle",
+  "units": "mm",
+  "route": "TL_THETA_PHI",
+  "ends": [
+    "a",
+    "b"
+  ],
+  "problem_text": "An 80 mm long line AB is inclined at an angle of 30° to the H.P. and 45° to the V.P. Its one end A is 20 mm above the H.P. and 10 mm in front of the V.P. Draw its projections. Find the position of the point B from the HP & the VP. Assume line AB to be in the first quadrant.",
+  "given": {
+    "TL": 80,
+    "theta": 30,
+    "phi": 45,
+    "A": {
+      "z": 20,
+      "y": 10
+    }
+  },
+  "asked": [
+    "FV",
+    "TV",
+    "alpha",
+    "beta",
+    "B_pos"
+  ],
+  "derived": {
+    "TL": 80.0,
+    "theta": 30.0,
+    "phi": 45.0,
+    "FV": 56.57,
+    "TV": 69.28,
+    "alpha": 45.0,
+    "beta": 54.74,
+    "dz": 40.0,
+    "dy": 56.57
+  },
+  "positions": {
+    "z_A": 20.0,
+    "y_A": 10.0,
+    "z_B": 60.0,
+    "y_B": 66.57,
+    "x_span": 40.0
+  },
+  "quadrants": {
+    "A": "I",
+    "B": "I"
+  },
+  "coordinates_mm_xy_relative": {
+    "a'": [
+      0.0,
+      20.0
+    ],
+    "b'": [
+      40.0,
+      60.0
+    ],
+    "a": [
+      0.0,
+      -10.0
+    ],
+    "b": [
+      40.0,
+      -66.57
+    ],
+    "b1'": [
+      69.28,
+      60.0
+    ],
+    "b1": [
+      69.28,
+      -10.0
+    ],
+    "b2'": [
+      56.57,
+      20.0
+    ],
+    "b2": [
+      56.57,
+      -66.57
+    ]
+  },
+  "coordinates_note": "x from the end-A projector (A at x=0, line runs to +x); y: FV above XY = +z (height above HP), TV below XY = -y (y = distance in front of VP; behind VP plots ABOVE XY).",
+  "loci": {
+    "Locus of b'": {
+      "y": 60.0,
+      "through": "b1'"
+    },
+    "Locus of b": {
+      "y": -66.57,
+      "through": "b2"
+    }
+  },
+  "arcs": [
+    {
+      "centre": "a'",
+      "radius": 56.57,
+      "from": "b2'",
+      "to": "b'",
+      "class": "2H continuous"
+    },
+    {
+      "centre": "a",
+      "radius": 69.28,
+      "from": "b1",
+      "to": "b",
+      "class": "2H continuous"
+    }
+  ],
+  "traces": {
+    "HT": {
+      "t": -0.5,
+      "x": -20.0,
+      "y_front": -18.28,
+      "h": [
+        -20.0,
+        18.28
+      ],
+      "h'": [
+        -20.0,
+        0.0
+      ],
+      "on_segment": false,
+      "is_end_A": false
+    },
+    "VT": {
+      "t": -0.1768,
+      "x": -7.07,
+      "z_above": 12.93,
+      "v'": [
+        -7.07,
+        12.93
+      ],
+      "v": [
+        -7.07,
+        0.0
+      ],
+      "on_segment": false,
+      "is_end_A": false
+    }
+  },
+  "result_lines": [
+    "FV (a'b') = 56.57 mm",
+    "TV (ab) = 69.28 mm",
+    "α = 45.00°",
+    "β = 54.74°",
+    "b: 60 mm above HP",
+    "b: 66.57 mm in front of VP"
+  ],
+  "layout": {
+    "extent_mm": {
+      "xmin": 0.0,
+      "xmax": 69.28,
+      "ymin": -66.57,
+      "ymax": 60.0,
+      "width": 69.28,
+      "height": 126.57
+    },
+    "scale_units_per_mm_max": 0.05,
+    "result_box": "bottom-right",
+    "givens_box": "top-left"
+  },
+  "checks": {
+    "given_TL_diff": 0.0,
+    "given_theta_diff": 0.0,
+    "given_phi_diff": 0.0,
+    "recompute_max_abs_diff": 0.0,
+    "sin2_theta_plus_sin2_phi": 0.75,
+    "identity_TL2_eq_TV2_plus_dz2": 0.0,
+    "identity_TL2_eq_FV2_plus_dy2": 0.0,
+    "assumed_quadrant_ok": true,
+    "pass": true
+  },
+  "tolerance": {
+    "mm": 0.1,
+    "deg": 0.1
+  },
+  "scene_class_suggested": "Ex4LineScene (reads this file; no geometry computed in scene code)",
+  "frame_path": [
+    "B1",
+    "B2",
+    "B3-θ",
+    "B3-φ",
+    "B4",
+    "B5",
+    "B6",
+    "B7"
+  ]
+}

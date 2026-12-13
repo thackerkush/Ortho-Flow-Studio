@@ -1,0 +1,193 @@
+{
+  "id": "ex4_q09",
+  "exercise": "Ex.4",
+  "question": 9,
+  "title": "PQ, end projectors 60 apart, P in Q1, Q in Q2",
+  "status": "AWAITING_FACULTY_CONFIRM",
+  "projection": "first_angle",
+  "units": "mm",
+  "route": "ENDPROJ_POS",
+  "ends": [
+    "p",
+    "q"
+  ],
+  "problem_text": "The distance between the end projectors of a straight line PQ is 60 mm. Point P is 5 mm above H.P. and 30 mm in front of the V.P. Point Q is 40 mm above the H.P. and 50 mm behind the V.P. Draw the projections. Find true length of the line PQ and its inclinations with the H.P. and the V.P.",
+  "given": {
+    "dx": 60,
+    "A": {
+      "z": 5,
+      "y": 30
+    },
+    "B": {
+      "z": 40,
+      "y": -50
+    }
+  },
+  "asked": [
+    "TL",
+    "theta",
+    "phi",
+    "quadrants"
+  ],
+  "derived": {
+    "TL": 105.95,
+    "theta": 19.29,
+    "phi": 49.03,
+    "FV": 69.46,
+    "TV": 100.0,
+    "alpha": 30.26,
+    "beta": 53.13,
+    "dz": 35.0,
+    "dy": -80.0
+  },
+  "positions": {
+    "z_A": 5.0,
+    "y_A": 30.0,
+    "z_B": 40.0,
+    "y_B": -50.0,
+    "x_span": 60.0
+  },
+  "quadrants": {
+    "P": "I",
+    "Q": "II"
+  },
+  "coordinates_mm_xy_relative": {
+    "p'": [
+      0.0,
+      5.0
+    ],
+    "q'": [
+      60.0,
+      40.0
+    ],
+    "p": [
+      0.0,
+      -30.0
+    ],
+    "q": [
+      60.0,
+      50.0
+    ],
+    "q1'": [
+      100.0,
+      40.0
+    ],
+    "q1": [
+      100.0,
+      -30.0
+    ],
+    "q2'": [
+      69.46,
+      5.0
+    ],
+    "q2": [
+      69.46,
+      50.0
+    ]
+  },
+  "coordinates_note": "x from the end-A projector (A at x=0, line runs to +x); y: FV above XY = +z (height above HP), TV below XY = -y (y = distance in front of VP; behind VP plots ABOVE XY).",
+  "loci": {
+    "Locus of q'": {
+      "y": 40.0,
+      "through": "q1'"
+    },
+    "Locus of q": {
+      "y": 50.0,
+      "through": "q2"
+    }
+  },
+  "arcs": [
+    {
+      "centre": "p'",
+      "radius": 69.46,
+      "from": "q2'",
+      "to": "q'",
+      "class": "2H continuous"
+    },
+    {
+      "centre": "p",
+      "radius": 100.0,
+      "from": "q1",
+      "to": "q",
+      "class": "2H continuous"
+    }
+  ],
+  "traces": {
+    "HT": {
+      "t": -0.1429,
+      "x": -8.57,
+      "y_front": 41.43,
+      "h": [
+        -8.57,
+        -41.43
+      ],
+      "h'": [
+        -8.57,
+        0.0
+      ],
+      "on_segment": false,
+      "is_end_A": false
+    },
+    "VT": {
+      "t": 0.375,
+      "x": 22.5,
+      "z_above": 18.12,
+      "v'": [
+        22.5,
+        18.12
+      ],
+      "v": [
+        22.5,
+        0.0
+      ],
+      "on_segment": true,
+      "is_end_A": false
+    }
+  },
+  "result_lines": [
+    "TL = 105.95 mm",
+    "θ = 19.29° (to HP)",
+    "φ = 49.03° (to VP)",
+    "p in quadrant I; q in quadrant II"
+  ],
+  "layout": {
+    "extent_mm": {
+      "xmin": 0.0,
+      "xmax": 100.0,
+      "ymin": -30.0,
+      "ymax": 50.0,
+      "width": 100.0,
+      "height": 80.0
+    },
+    "scale_units_per_mm_max": 0.05,
+    "result_box": "bottom-right",
+    "givens_box": "top-left"
+  },
+  "checks": {
+    "given_dx_diff": 0.0,
+    "given_B_z_diff": 0.0,
+    "given_B_y_diff": 0.0,
+    "recompute_max_abs_diff": 0.0,
+    "sin2_theta_plus_sin2_phi": 0.679287,
+    "identity_TL2_eq_TV2_plus_dz2": 0.0,
+    "identity_TL2_eq_FV2_plus_dy2": 0.0,
+    "assumed_quadrant_ok": true,
+    "pass": true
+  },
+  "tolerance": {
+    "mm": 0.1,
+    "deg": 0.1
+  },
+  "scene_class_suggested": "Ex4LineScene (reads this file; no geometry computed in scene code)",
+  "frame_path": [
+    "B1",
+    "B2",
+    "B4",
+    "B5",
+    "B6",
+    "B3-θ",
+    "B3-φ",
+    "B7",
+    "B8"
+  ]
+}
