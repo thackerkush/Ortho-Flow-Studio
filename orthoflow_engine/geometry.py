@@ -20,7 +20,12 @@ def compute_sheet_transform(
     extent = verified["layout"]["extent_mm"]
     xy_y = round(-0.5 * (float(extent["ymin"]) + float(extent["ymax"])) * scale, 4)
     thresh = float(layout_tok["xmax_wide_threshold_mm"])
-    x0 = float(layout_tok["x0_compact"]) if float(extent["xmax"]) <= thresh else float(layout_tok["x0_wide"])
+    xmax = float(extent["xmax"])
+    if xmax <= thresh:
+        x0 = float(layout_tok["x0_compact"])
+    else:
+        locus_right_est_mm = max(float(layout_tok["ref_max_x_min_mm"]), xmax + float(layout_tok["ref_max_x_extra_mm"])) + 28.0
+        x0 = max(-3.05, min(float(layout_tok["x0_wide"]), 3.55 - locus_right_est_mm * scale))
 
     def mm_pt(x_mm: float, y_mm: float) -> np.ndarray:
         return np.array([x0 + x_mm * scale, xy_y + y_mm * scale, 0.0])

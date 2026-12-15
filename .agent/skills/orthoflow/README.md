@@ -25,7 +25,7 @@ Modular BIS SP-46 / ADTW Study video pipeline for 102ES Engineering Graphics (Ex
 | `TL, θ, β, A` | `TL_THETA_BETA` | Q10 | `B1→B2→B3-θ→B4→B3-β→B6→B3-φ→B7` | Pending (`B3-β`, post-B6 `B3-φ`) |
 | `dx, φ, A, B.y` | `ENDPROJ_PHI` | Q11 | `B1→B2→B4→B3-φ→B5→B6→B3-θ→B7→B8` | Pending (order, post-B6 `B3-θ`, `B8`) |
 | `α, β, FV, A` | `ALPHA_BETA_FV` | Q13 | `B1→B2→B3-α→B3-β→B4→B5→B6→B3-θ→B3-φ→B7` | Pending (`B3-α`, `B3-β`) |
-| `TV, θ, φ, A` | `TV_THETA_PHI` | Q14 | `B1→B2→B3-TV→B3-φ→B4→B5→B6→B7` | Pending (`B3-TV`) |
+| `TV, θ, φ, A` | `TV_THETA_PHI` | Q14 | `B1→B2→B3-TV→B3-φ→B4→B5→B6→B7` | **Implemented** (`Ex4LineScene`) |
 | `dx, FV, θ, A` | `ENDPROJ_FV_THETA` | Q15 | `B1→B2→B3-θ→B4→B5→B3-φ→B7` | Pending (`B2` variant, order) |
 | `TL, FV, α, A` | `TL_FV_ALPHA` | Q16 | `B1→B2→B3-α→B3-T2→B4→B5→B6→B3-θ→B7` | Pending (`B3-α`, `B3-T2`) |
 | `φ, TV, A, B.y` | `PHI_TV_BY` | Q17 | `B1→B2→B3-φ→B4→B5→B6→B3-θ→B7` | Pending (order, TV radius) |
@@ -36,6 +36,7 @@ Modular BIS SP-46 / ADTW Study video pipeline for 102ES Engineering Graphics (Ex
 3. Add expected values to `tests/expected_ex4.json` and tests in `tests/test_solvers.py`, render keyframes via `tools/render.py --keyframes --stop-at B5 B7 SLIDE_A SLIDE_B SLIDE_C --contact-sheet`, verify `diff_actual.py` (`DIFF PASS`), then approve goldens with `tools/approve_golden.py`.
 
 ## Changelog
+- **v1.3 (v1.1-q14):** Implemented route `TV_THETA_PHI` (Ex.4 Q14, `B3-TV` step + pre-B7 TL suppression).
 - **v1.2.1 (v1.0.1-skill):** Added `goldens/ex4_q06/` + `MANIFEST.sha256` + `tools/approve_golden.py`, removed legacy `core/lib/`, `core/SKILL.md`, `families/`, `ex4_q06_trial/`, and bootstrap script; made `orthoflow_engine` lazy (Manim-free import); expanded `verify_constraints.py` (reports scan, token bounds, nested SKILL/solver guards) & `tests/`.
 - **v1.2:** Extracted `orthoflow_engine/`, slimmed `ex4_line_scene.py`, added `tools/render.py`, `tools/verify_constraints.py`, `tools/doctor.py`, `SLIDE_A/B/C` `STOP_AT` goldens, angle-label fallback QC tracking, `beat_timestamps.json`, and `docs/ROADMAP.md`.
 - **v1.1:** Modular `core/lib`, 9-point QC gate, instrument canvas-clamping & UI fade/park, 3-slide ending, `360p15`/`1080p30` profiles.

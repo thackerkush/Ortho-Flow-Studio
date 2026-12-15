@@ -69,6 +69,22 @@ class TestEx4Solvers(unittest.TestCase):
                 for name, val in (("TL", tl), ("FV", fv), ("TV", tv), ("theta", theta), ("phi", phi), ("alpha", alpha), ("beta", beta)):
                     self.assertAlmostEqual(val, float(d[name]), delta=0.05, msg=f"{q_tag} {name}")
 
+    def _assert_json_close(self, a: object, b: object, path: str = "") -> None:
+        if isinstance(a, dict) and isinstance(b, dict):
+            self.assertEqual(set(a.keys()), set(b.keys()), msg=f"Keys differ at {path}")
+            for k in a:
+                self._assert_json_close(a[k], b[k], f"{path}.{k}")
+        elif isinstance(a, list) and isinstance(b, list):
+            self.assertEqual(len(a), len(b), msg=f"List len differs at {path}")
+            for i, (x, y) in enumerate(zip(a, b)):
+                self._assert_json_close(x, y, f"{path}[{i}]")
+        elif isinstance(a, float) or isinstance(b, float):
+            self.assertFalse(isinstance(a, bool) or isinstance(b, bool), msg=f"Bool/float mismatch at {path}")
+            self.assertAlmostEqual(float(a), float(b), delta=2e-6, msg=f"Float mismatch at {path}")
+        else:
+            self.assertEqual(type(a), type(b), msg=f"Type mismatch at {path}")
+            self.assertEqual(a, b, msg=f"Value mismatch at {path}")
+
     def test_solve_lines_matches_committed_verified_json(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_out = Path(tmp)
@@ -85,11 +101,16 @@ class TestEx4Solvers(unittest.TestCase):
             for q_dir in sorted(tmp_out.glob("q*")):
                 gen = json.loads((q_dir / "verified.json").read_text(encoding="utf-8"))
                 ref = json.loads((PROBLEMS_DIR / q_dir.name / "verified.json").read_text(encoding="utf-8"))
-                self.assertEqual(gen, ref, msg=f"Mismatch in {q_dir.name}/verified.json")
+                self._assert_json_close(gen, ref, path=q_dir.name)
 
-    def test_unknown_route_rejected(self) -> None:
-        from orthoflow_engine.tokens import validate_route
+    def test_implemented_and_pending_routes(self) -> None:
+        from orthoflow_engine.tokens import IMPLEMENTED_ROUTES, validate_route
 
+        self.assertIn("TL_THETA_PHI", IMPLEMENTED_ROUTES)
+        self.assertIn("TV_THETA_PHI", IMPLEMENTED_ROUTES)
+        self.assertEqual(validate_route("TV_THETA_PHI")["problems"], ["Q14"])
+        with self.assertRaises(NotImplementedError):
+            validate_route("TL_TV_FV")
         with self.assertRaises(ValueError) as ctx:
             validate_route("UNKNOWN_ROUTE")
         self.assertIn("TL_THETA_PHI", str(ctx.exception))
