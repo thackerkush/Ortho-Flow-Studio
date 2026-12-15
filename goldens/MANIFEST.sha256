@@ -1,0 +1,12 @@
+# OrthoFlow Approved Goldens Manifest
+# tol: ex4_q06/q06_B5.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q06/q06_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q06/q06_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex4_q06/q06_SLIDE_B.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex4_q06/q06_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# note: Intentional update: Q12 outer-sector angle-label candidate addition moved phi=45 deg label in Q6 B5/B7/SLIDE_C (204 px / 0.0885% diff vs pre-refactor; min clearance improved 2.005 -> 2.067 mm).
+ec64552e848640b5af71eba8f6b77663f038f823d4d70eb199930c80722df20a  ex4_q06/q06_B5.png
+9cdb81db1ca3c8e20ba722f05fe8292e753b67af808570444e1547999659bbe5  ex4_q06/q06_B7.png
+1bc1384ca0fe3e8884e15c6369eedbc2293c7e1c27ecd8a21f62a05e456f5c5a  ex4_q06/q06_SLIDE_A.png
+efd058ee7ebbcb0b139bce992d677229195a872b06b1777aed3678231e27bcc4  ex4_q06/q06_SLIDE_B.png
+7ed461388b943016e454db68fb76c8a3977d2e6b39286343f92dcb0b977bb405  ex4_q06/q06_SLIDE_C.png

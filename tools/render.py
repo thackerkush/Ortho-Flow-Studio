@@ -112,17 +112,70 @@ def run_pre_gates(pack_path: Path) -> None:
             raise RuntimeError(f"Pre-render gate failed ({script.name}):\n{proc.stdout}\n{proc.stderr}")
 
 
-def run_manim(cmd: list[str], env: dict[str, str], dry_run: bool) -> float:
-    """Run one Manim command and return peak child RSS in MB when available."""
+def run_proc_with_peak_ram(cmd: list[str], env: dict[str, str], check: bool = True) -> tuple[int, float, bool]:
+    """Run subprocess and return `(returncode, peak_ram_mb, includes_children)` via Windows JobObject when available."""
+    job_handle = None
+    includes_children = False
+    if os.name == "nt":
+        class IO_COUNTERS(ctypes.Structure):
+            _fields_ = [(n, ctypes.c_ulonglong) for n in ("ReadOperationCount", "WriteOperationCount", "OtherOperationCount", "ReadTransferCount", "WriteTransferCount", "OtherTransferCount")]
+
+        class JOBOBJECT_BASIC_LIMIT_INFORMATION(ctypes.Structure):
+            _fields_ = [
+                ("PerProcessUserTimeLimit", ctypes.c_longlong), ("PerJobUserTimeLimit", ctypes.c_longlong),
+                ("LimitFlags", ctypes.c_ulong), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", ctypes.c_ulong),
+                ("Affinity", ctypes.c_size_t), ("PriorityClass", ctypes.c_ulong), ("SchedulingClass", ctypes.c_ulong),
+            ]
+
+        class JOBOBJECT_EXTENDED_LIMIT_INFORMATION(ctypes.Structure):
+            _fields_ = [
+                ("BasicLimitInformation", JOBOBJECT_BASIC_LIMIT_INFORMATION),
+                ("IoInfo", IO_COUNTERS),
+                ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
+                ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t),
+            ]
+
+        job_handle = ctypes.windll.kernel32.CreateJobObjectW(None, None)  # type: ignore[attr-defined]
+    proc = subprocess.Popen(cmd, env=env, cwd=str(REPO_ROOT))
+    if job_handle and getattr(proc, "_handle", None):
+        if ctypes.windll.kernel32.AssignProcessToJobObject(job_handle, int(proc._handle)):  # type: ignore[attr-defined]
+            includes_children = True
+    ret = proc.wait()
+    peak_mb = get_peak_ram_mb(int(proc._handle)) if os.name == "nt" and getattr(proc, "_handle", None) else 0.0
+    if job_handle:
+        if includes_children:
+            info = JOBOBJECT_EXTENDED_LIMIT_INFORMATION()
+            out_len = ctypes.c_ulong()
+            if ctypes.windll.kernel32.QueryInformationJobObject(job_handle, 9, ctypes.byref(info), ctypes.sizeof(info), ctypes.byref(out_len)):  # type: ignore[attr-defined]
+                peak_mb = max(peak_mb, info.PeakJobMemoryUsed / (1024 ** 2))
+        ctypes.windll.kernel32.CloseHandle(job_handle)  # type: ignore[attr-defined]
+    if check and ret != 0:
+        raise RuntimeError(f"Command failed (exit {ret}): {' '.join(cmd)}")
+    return ret, peak_mb, includes_children
+
+
+def probe_duration(media_path: Path) -> float | None:
+    """Return stream/format duration in seconds via ffprobe, or None on error."""
+    res = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(media_path)],
+        capture_output=True, text=True,
+    )
+    if res.returncode == 0 and res.stdout.strip():
+        try:
+            return float(res.stdout.strip())
+        except ValueError:
+            return None
+    return None
+
+
+def run_manim(cmd: list[str], env: dict[str, str], dry_run: bool) -> tuple[float, bool]:
+    """Run one Manim command and return `(peak_ram_mb, includes_children)`."""
     if dry_run:
         print("DRY-RUN:", " ".join(cmd), f"[PROBLEM_PATH={env.get('PROBLEM_PATH')} STOP_AT={env.get('STOP_AT','')}]")
-        return 0.0
-    proc = subprocess.Popen(cmd, env=env, cwd=str(REPO_ROOT))
-    ret = proc.wait()
-    pk = get_peak_ram_mb(int(proc._handle)) if os.name == "nt" and getattr(proc, "_handle", None) else 0.0
-    if ret != 0:
-        raise RuntimeError(f"Manim command failed (exit {ret}): {' '.join(cmd)}")
-    return pk
+        return 0.0, False
+    _, pk, inc = run_proc_with_peak_ram(cmd, env, check=True)
+    return pk, inc
 
 
 def main() -> int:
@@ -138,8 +191,12 @@ def main() -> int:
     parser.add_argument("--parallel", "--workers", dest="workers", type=int, default=2, help="Max 2 keyframe workers (videos always 1)")
     parser.add_argument("--contact-sheet", action="store_true", help="Generate labeled keyframe grid PNG")
     parser.add_argument("--dry-run", action="store_true", help="Print commands without executing")
-    parser.add_argument("--out", default="", help="Override output directory")
-    parser.add_argument("--audio", default="", help="Optional audio file for plain ffmpeg mux (no sync)")
+    parser.add_argument(
+        "--out",
+        default="",
+        help="Output directory (stores keyframe PNGs/contact sheet when --keyframes is set, or video MP4 when rendering video)",
+    )
+    parser.add_argument("--audio", default="", help="Optional audio file for plain ffmpeg mux (-map 0:v:0 -map 1:a:0, no sync)")
     args = parser.parse_args()
 
     t0 = time.perf_counter()
@@ -166,14 +223,15 @@ def main() -> int:
     q_tag = f"q{int(verified['question']):02d}"
 
     peak_mb = 0.0
+    ram_includes_children = False
     rendered_pngs: list[tuple[str, Path]] = []
 
     if args.keyframes:
-        def render_one_kf(stop_id: str) -> tuple[str, Path, float]:
+        def render_one_kf(stop_id: str) -> tuple[str, Path, float, bool]:
             m_dir = REPO_ROOT / "media" / f"_kf_{stop_id}"
             env = {**os.environ, "PROBLEM_PATH": str(pack_path), "STOP_AT": stop_id, "OUT_DIR": str(out_dir)}
             cmd = [sys.executable, "-m", "manim", "-r", f"{w},{h}", "--fps", str(fps), "-s", "--media_dir", str(m_dir), str(scene_py), "Ex4LineScene"]
-            pk = run_manim(cmd, env, args.dry_run)
+            pk, inc = run_manim(cmd, env, args.dry_run)
             dest = out_dir / f"{q_tag}_{stop_id}.png"
             if not args.dry_run:
                 pngs = sorted(m_dir.rglob("*.png"))
@@ -181,18 +239,20 @@ def main() -> int:
                     raise FileNotFoundError(f"No PNG generated in {m_dir}")
                 shutil.copy2(pngs[-1], dest)
                 shutil.rmtree(m_dir, ignore_errors=True)
-            return stop_id, dest, pk
+            return stop_id, dest, pk, inc
 
         if workers == 1:
             for s in args.stop_at:
-                sid, dst, pk = render_one_kf(s)
+                sid, dst, pk, inc = render_one_kf(s)
                 rendered_pngs.append((sid, dst))
                 peak_mb = max(peak_mb, pk)
+                ram_includes_children = ram_includes_children or inc
         else:
             with ThreadPoolExecutor(max_workers=workers) as pool:
-                for sid, dst, pk in pool.map(render_one_kf, args.stop_at):
+                for sid, dst, pk, inc in pool.map(render_one_kf, args.stop_at):
                     rendered_pngs.append((sid, dst))
                     peak_mb = max(peak_mb, pk)
+                    ram_includes_children = ram_includes_children or inc
 
         if args.contact_sheet and not args.dry_run:
             cs_path = build_contact_sheet(rendered_pngs, out_dir / f"{q_tag}_contact_sheet.png")
@@ -204,7 +264,9 @@ def main() -> int:
         env = {**os.environ, "PROBLEM_PATH": str(pack_path), "OUT_DIR": str(out_dir)}
         env.pop("STOP_AT", None)
         cmd = [sys.executable, "-m", "manim", "-r", f"{w},{h}", "--fps", str(fps), "--media_dir", str(media_dir), str(scene_py), "Ex4LineScene"]
-        peak_mb = max(peak_mb, run_manim(cmd, env, args.dry_run))
+        pk, inc = run_manim(cmd, env, args.dry_run)
+        peak_mb = max(peak_mb, pk)
+        ram_includes_children = ram_includes_children or inc
         if not args.dry_run:
             mp4s = sorted((media_dir / "videos").rglob("Ex4LineScene.mp4"), key=lambda p: p.stat().st_mtime)
             if not mp4s:
@@ -212,8 +274,17 @@ def main() -> int:
             target_mp4 = renders_dir / f"{verified['id']}_{prof_tag}.mp4"
             shutil.copy2(mp4s[-1], target_mp4)
             if args.audio:
+                audio_path = Path(args.audio).resolve()
+                v_dur = probe_duration(target_mp4)
+                a_dur = probe_duration(audio_path)
+                print(f"Durations: video={v_dur:.3f}s audio={a_dur:.3f}s" if (v_dur is not None and a_dur is not None) else f"Durations: video={v_dur} audio={a_dur}")
+                if v_dur is not None and a_dur is not None and abs(v_dur - a_dur) > 0.1:
+                    print(f"WARNING: video ({v_dur:.3f}s) and audio ({a_dur:.3f}s) durations differ by {abs(v_dur - a_dur):.3f}s (> 0.1s)")
                 muxed = renders_dir / f"{verified['id']}_{prof_tag}_muxed.mp4"
-                subprocess.run(["ffmpeg", "-y", "-i", str(target_mp4), "-i", args.audio, "-c:v", "copy", "-c:a", "aac", "-shortest", str(muxed)], check=True)
+                mux_cmd = ["ffmpeg", "-y", "-i", str(target_mp4), "-i", str(audio_path), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", str(muxed)]
+                _, ff_pk, ff_inc = run_proc_with_peak_ram(mux_cmd, dict(os.environ), check=True)
+                peak_mb = max(peak_mb, ff_pk)
+                ram_includes_children = ram_includes_children or ff_inc
                 target_mp4 = muxed
             for pmf in media_dir.rglob("partial_movie_files"):
                 shutil.rmtree(pmf, ignore_errors=True)
@@ -223,7 +294,8 @@ def main() -> int:
                 print(probe.stdout.strip())
 
     elapsed = time.perf_counter() - t0
-    print(f"DONE in {elapsed:.2f}s | peak_ram_mb={max(peak_mb, get_peak_ram_mb()):.1f} | workers={workers}")
+    ram_scope = "incl_children(ffmpeg)" if ram_includes_children else "manim_proc_only(child_ffmpeg_excluded)"
+    print(f"DONE in {elapsed:.2f}s | peak_ram_mb={max(peak_mb, get_peak_ram_mb()):.1f} ({ram_scope}) | workers={workers}")
     return 0
 
 

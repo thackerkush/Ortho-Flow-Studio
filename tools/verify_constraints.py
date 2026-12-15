@@ -17,7 +17,7 @@ TOKENS_PATH = CORE_DIR / "style_tokens.json"
 PROFILES_PATH = CORE_DIR / "render_profiles.json"
 ASSETS_DIR = REPO_ROOT / "scenes" / "assets"
 
-LEGACY_RE = re.compile(r"(-ql|-qm|-qh|480p|720p|1080p60|240p10)")
+LEGACY_RE = re.compile(r"(?<![A-Za-z0-9_-])(-ql|-qm|-qh)(?![A-Za-z0-9_-])|\b(480p\d*|720p\d*|1080p60|240p10)\b")
 LEGACY_EXCL_DIRS = {
     "media",
     "renders",
@@ -66,6 +66,10 @@ def check_tokens_and_profiles(errors: list[str]) -> dict:
     z = tokens["layout"]["z_order"]
     if not (z["lines_arcs"] < z["instruments"] < z["dots"] < z["halo_labels"] < z["locus_labels"] < z["cards"]):
         errors.append("style_tokens: z_order must satisfy lines < instruments < dots < halo_labels < locus_labels < cards")
+    if float(tokens["layout"].get("roller_edge_gap", 0)) < 0.04:
+        errors.append("style_tokens: layout.roller_edge_gap must be >= 0.04")
+    if float(tokens["instruments"].get("roller_length_mm", 0)) < 140:
+        errors.append("style_tokens: instruments.roller_length_mm must be >= 140")
 
     if profiles.get("renderer") != "cairo":
         errors.append("render_profiles: renderer must be 'cairo'")
@@ -146,6 +150,41 @@ def check_legacy_flags(errors: list[str]) -> None:
                 errors.append(f"unmarked legacy render flag at {p.relative_to(REPO_ROOT)}:{lineno}: {line.strip()[:90]}")
 
 
+def check_skill_and_solver_uniqueness(errors: list[str]) -> None:
+    """Enforce single SKILL.md under .agent/skills/orthoflow and single solver file."""
+    orthoflow_dir = REPO_ROOT / ".agent" / "skills" / "orthoflow"
+    skill_mds = sorted(orthoflow_dir.rglob("SKILL.md"))
+    if skill_mds != [orthoflow_dir / "SKILL.md"]:
+        rels = [str(p.relative_to(REPO_ROOT)) for p in skill_mds]
+        errors.append(f"expected exactly one SKILL.md under .agent/skills/orthoflow, found: {rels}")
+    for p in sorted(REPO_ROOT.rglob("*solver*.py")):
+        if any(part in LEGACY_EXCL_DIRS for part in p.parts) or "tests" in p.parts:
+            continue
+        sp = str(p)
+        if any(sp.startswith(pref) for pref in LEGACY_EXCL_PREFIXES):
+            continue
+        if p.resolve() != (REPO_ROOT / "tools" / "solve_lines.py").resolve():
+            errors.append(f"unexpected second solver file: {p.relative_to(REPO_ROOT)}")
+
+
+def check_qc_reports(errors: list[str]) -> tuple[int, list[dict]]:
+    """Scan scenes/**/qc_report_*.json for zero violations and collect angle-label fallbacks."""
+    reports = sorted((REPO_ROOT / "scenes").rglob("qc_report_*.json"))
+    fallbacks: list[dict] = []
+    for rep_path in reports:
+        rep = json.loads(rep_path.read_text(encoding="utf-8"))
+        rel = rep_path.relative_to(REPO_ROOT)
+        for key in ("violations", "angle_leader_violations", "instrument_overlaps", "locus_regression_violations"):
+            vals = rep.get(key) or []
+            if vals:
+                errors.append(f"{rel}: {key} non-empty ({len(vals)}): {vals[:2]}")
+        for fb in rep.get("angle_label_fallbacks") or []:
+            entry = {"problem_id": fb.get("problem_id", rep.get("problem_id")), "label": fb.get("label"), "report": str(rel)}
+            if entry not in fallbacks:
+                fallbacks.append(entry)
+    return len(reports), fallbacks
+
+
 def check_pack(pack_path: Path, errors: list[str]) -> None:
     """Validate a problem verified.json pack."""
     v = json.loads(pack_path.read_text(encoding="utf-8"))
@@ -161,6 +200,7 @@ def check_pack(pack_path: Path, errors: list[str]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="OrthoFlow pre-render constraint verifier")
     parser.add_argument("--pack", type=str, default="", help="Optional path to verified.json or problem folder")
+    parser.add_argument("--no-reports", action="store_true", help="Skip scanning scenes/**/qc_report_*.json")
     args = parser.parse_args()
 
     errors: list[str] = []
@@ -168,6 +208,9 @@ def main() -> int:
     check_svg_assets(errors)
     check_python_sources(errors, tokens)
     check_legacy_flags(errors)
+    check_skill_and_solver_uniqueness(errors)
+
+    report_count, fallbacks = (0, []) if args.no_reports else check_qc_reports(errors)
 
     if args.pack:
         p = Path(args.pack)
@@ -184,6 +227,8 @@ def main() -> int:
         else:
             check_pack(p, errors)
 
+    if report_count:
+        print(f"QC reports scanned: {report_count} | angle_label_fallbacks: {len(fallbacks)} {fallbacks}")
     if errors:
         print("CONSTRAINTS FAIL:")
         for e in errors:

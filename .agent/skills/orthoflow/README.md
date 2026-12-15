@@ -3,16 +3,17 @@
 Modular BIS SP-46 / ADTW Study video pipeline for 102ES Engineering Graphics (Ex.4).
 
 ## Directory Map
-- `.agent/skills/orthoflow/SKILL.md`: Top-level default entrypoint (~90 lines).
+- `.agent/skills/orthoflow/SKILL.md`: Top-level default entrypoint (only `SKILL.md` under `.agent/skills/orthoflow/`).
 - `.agent/skills/orthoflow/CONSTRAINTS.md`: Engine & QC constraint reference (loaded only on engine edits or QC failures).
-- `.agent/skills/orthoflow/core/`: `style_tokens.json`, `render_profiles.json`, `SKILL.md` (`v1.1` bible).
-- `orthoflow_engine/`: Reusable Python package (`tokens.py`, `instruments.py`, `geometry.py`, `labels.py`, `slides.py`, `qc.py`).
-- `scenes/phase_1_lines_and_points/ex4_line_scene.py`: Slim parameterized `Ex4LineScene` (~250 lines).
+- `.agent/skills/orthoflow/core/`: `style_tokens.json`, `render_profiles.json`, `layout.md`, `instruments.md`, `label_placement.md`, `qc_checklist.md`.
+- `orthoflow_engine/`: Lazy Manim-free-at-import package (`tokens.py`, `instruments.py`, `geometry.py`, `labels.py`, `slides.py`, `qc.py`).
+- `scenes/phase_1_lines_and_points/ex4_line_scene.py`: Slim parameterized `Ex4LineScene`.
 - `scenes/assets/`: Calibrated SVGs (`adtw_*.svg`, no `<text>` tags) & `adtw_instruments.py`.
-- `tools/`: `solve_lines.py` (R/O), `diff_actual.py` (R/O), `verify_constraints.py`, `doctor.py`, `render.py`.
+- `goldens/ex4_q06/` & `goldens/MANIFEST.sha256`: Approved `640x360` golden keyframes and tolerances (updated only by `tools/approve_golden.py`).
+- `tools/`: `solve_lines.py` (R/O), `diff_actual.py` (R/O), `approve_golden.py`, `verify_constraints.py`, `doctor.py`, `render.py`.
 - `problems/ex4/qNN/`: `verified.json` (R/O geometry), `spec.md`, `ref.png`, and `_index.json`.
 - `voiceovers/<problem_id>/`: Future voiceover assets (`script.md`, audio, optional `.srt`; see `docs/ROADMAP.md`).
-- `tests/`: Solver verification tests across all 11 routes and golden pixel-drift tests.
+- `tests/`: `expected_ex4.json`, `test_solvers.py` (all 11 routes), `test_golden_drift.py`.
 
 ## Routing Table (Problem Type -> Route -> Scene Status)
 | Problem Type / Given Set | Route | Problems | Frame Path | Scene Status |
@@ -32,9 +33,10 @@ Modular BIS SP-46 / ADTW Study video pipeline for 102ES Engineering Graphics (Ex
 ## How to Add a Route or Family
 1. Add givens entry to `tools/givens/*.json` and run `tools/solve_lines.py` (pack owner) to emit `verified.json`, `spec.md`, `ref.png`.
 2. Implement any new frame builders (e.g., `B3-T1`, `B3-α`, `B8`) in `orthoflow_engine/` + `ex4_line_scene.py`, flip `implemented: True` in `orthoflow_engine/tokens.py`, and update `docs/STANDARDS.md`.
-3. Add a solver test in `tests/test_solvers.py`, run `tools/render.py --keyframes --stop-at B5 B7 SLIDE_A SLIDE_B SLIDE_C --contact-sheet`, check `diff_actual.py` (`DIFF PASS`), and approve goldens before video renders.
+3. Add expected values to `tests/expected_ex4.json` and tests in `tests/test_solvers.py`, render keyframes via `tools/render.py --keyframes --stop-at B5 B7 SLIDE_A SLIDE_B SLIDE_C --contact-sheet`, verify `diff_actual.py` (`DIFF PASS`), then approve goldens with `tools/approve_golden.py`.
 
 ## Changelog
-- **v1.2:** Extracted `orthoflow_engine/`, slimmed `ex4_line_scene.py` (~242 lines), added `tools/render.py`, `tools/verify_constraints.py`, `tools/doctor.py`, `SLIDE_A/B/C` `STOP_AT` goldens, angle-label fallback QC tracking, `beat_timestamps.json`, and `docs/ROADMAP.md`.
+- **v1.2.1 (v1.0.1-skill):** Added `goldens/ex4_q06/` + `MANIFEST.sha256` + `tools/approve_golden.py`, removed legacy `core/lib/`, `core/SKILL.md`, `families/`, `ex4_q06_trial/`, and bootstrap script; made `orthoflow_engine` lazy (Manim-free import); expanded `verify_constraints.py` (reports scan, token bounds, nested SKILL/solver guards) & `tests/`.
+- **v1.2:** Extracted `orthoflow_engine/`, slimmed `ex4_line_scene.py`, added `tools/render.py`, `tools/verify_constraints.py`, `tools/doctor.py`, `SLIDE_A/B/C` `STOP_AT` goldens, angle-label fallback QC tracking, `beat_timestamps.json`, and `docs/ROADMAP.md`.
 - **v1.1:** Modular `core/lib`, 9-point QC gate, instrument canvas-clamping & UI fade/park, 3-slide ending, `360p15`/`1080p30` profiles.
 - **v1.0:** Frozen `edg-adtw-core` baseline (superseded).

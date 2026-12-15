@@ -1,59 +1,91 @@
-"""Solver verification tests across all 11 Ex.4 route families (read-only against verified.json)."""
+"""Independent solver, coordinate-recomputation, and Manim-free import tests for Ex.4."""
 
 from __future__ import annotations
 
 import json
 import math
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PROBLEMS_DIR = REPO_ROOT / "problems" / "ex4"
-
-ROUTE_PROBLEMS = {
-    "TL_THETA_PHI": ["q06", "q12"],
-    "TL_TV_FV": ["q07"],
-    "TL_FV_BZ": ["q08"],
-    "ENDPROJ_POS": ["q09"],
-    "TL_THETA_BETA": ["q10"],
-    "ENDPROJ_PHI": ["q11"],
-    "ALPHA_BETA_FV": ["q13"],
-    "TV_THETA_PHI": ["q14"],
-    "ENDPROJ_FV_THETA": ["q15"],
-    "TL_FV_ALPHA": ["q16"],
-    "PHI_TV_BY": ["q17"],
-}
+EXPECTED_PATH = REPO_ROOT / "tests" / "expected_ex4.json"
 
 
-class TestEx4RouteFamilies(unittest.TestCase):
-    """Verify analytical identities and faculty-verified values for all 11 routes."""
+class TestEx4Solvers(unittest.TestCase):
+    """Verify all 12 Ex.4 problems against independent values, coordinates, and solver determinism."""
 
-    def test_q06_faculty_verified_values(self) -> None:
-        v = json.loads((PROBLEMS_DIR / "q06" / "verified.json").read_text(encoding="utf-8"))
-        d = v["derived"]
-        self.assertAlmostEqual(d["FV"], 56.57, places=2)
-        self.assertAlmostEqual(d["TV"], 69.28, places=2)
-        self.assertAlmostEqual(d["alpha"], 45.00, places=2)
-        self.assertAlmostEqual(d["beta"], 54.74, places=2)
-        self.assertIn("b: 60 mm above HP", v["result_lines"])
-        self.assertIn("b: 66.57 mm in front of VP", v["result_lines"])
+    def test_manim_free_engine_import(self) -> None:
+        code = (
+            "import sys, orthoflow_engine; "
+            "from orthoflow_engine import tokens, validate_route, beat_hold; "
+            "assert 'manim' not in sys.modules, 'manim was imported eagerly'"
+        )
+        res = subprocess.run([sys.executable, "-c", code], cwd=str(REPO_ROOT), capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, msg=res.stderr or res.stdout)
 
-    def test_all_11_routes_analytical_identities(self) -> None:
-        for route, q_list in ROUTE_PROBLEMS.items():
-            for q in q_list:
-                with self.subTest(route=route, problem=q):
-                    v = json.loads((PROBLEMS_DIR / q / "verified.json").read_text(encoding="utf-8"))
-                    self.assertEqual(v["route"], route)
-                    self.assertTrue(v["checks"]["pass"])
-                    d = v["derived"]
-                    tl = float(d["TL"])
-                    th = math.radians(float(d["theta"]))
-                    ph = math.radians(float(d["phi"]))
-                    self.assertLessEqual(math.sin(th) ** 2 + math.sin(ph) ** 2, 1.0 + 1e-6)
-                    self.assertAlmostEqual(float(d["TV"]), tl * math.cos(th), delta=0.1)
-                    self.assertAlmostEqual(float(d["FV"]), tl * math.cos(ph), delta=0.1)
-                    self.assertAlmostEqual(tl ** 2, float(d["TV"]) ** 2 + float(d["dz"]) ** 2, delta=2.0)
-                    self.assertAlmostEqual(tl ** 2, float(d["FV"]) ** 2 + float(d["dy"]) ** 2, delta=2.0)
+    def test_expected_ex4_derived_values(self) -> None:
+        expected = json.loads(EXPECTED_PATH.read_text(encoding="utf-8"))
+        for q_tag, exp in expected.items():
+            with self.subTest(problem=q_tag):
+                v = json.loads((PROBLEMS_DIR / q_tag / "verified.json").read_text(encoding="utf-8"))
+                self.assertTrue(v["checks"]["pass"])
+                for key, exp_val in exp.items():
+                    self.assertAlmostEqual(float(v["derived"][key]), float(exp_val), delta=0.05)
+
+    def test_recompute_from_coordinates_and_projector_alignment(self) -> None:
+        expected = json.loads(EXPECTED_PATH.read_text(encoding="utf-8"))
+        for q_tag in expected:
+            with self.subTest(problem=q_tag):
+                v = json.loads((PROBLEMS_DIR / q_tag / "verified.json").read_text(encoding="utf-8"))
+                p1, p2 = v.get("ends", ["a", "b"])
+                c = v["coordinates_mm_xy_relative"]
+                ap, bp = c[f"{p1}'"], c[f"{p2}'"]
+                a, b = c[p1], c[p2]
+                b1p, b1 = c[f"{p2}1'"], c[f"{p2}1"]
+                b2p, b2 = c[f"{p2}2'"], c[f"{p2}2"]
+
+                # Vertical projector x-alignment
+                self.assertAlmostEqual(ap[0], a[0], delta=0.05)
+                self.assertAlmostEqual(bp[0], b[0], delta=0.05)
+                self.assertAlmostEqual(b1p[0], b1[0], delta=0.05)
+                self.assertAlmostEqual(b2p[0], b2[0], delta=0.05)
+
+                dx = bp[0] - ap[0]
+                dz = abs(bp[1] - ap[1])
+                dy = abs(b[1] - a[1])
+                fv = math.hypot(dx, dz)
+                tv = math.hypot(dx, dy)
+                tl = math.sqrt(dx * dx + dz * dz + dy * dy)
+                theta = math.degrees(math.atan2(dz, tv))
+                phi = math.degrees(math.atan2(dy, fv))
+                alpha = math.degrees(math.atan2(dz, abs(dx)))
+                beta = math.degrees(math.atan2(dy, abs(dx)))
+
+                d = v["derived"]
+                for name, val in (("TL", tl), ("FV", fv), ("TV", tv), ("theta", theta), ("phi", phi), ("alpha", alpha), ("beta", beta)):
+                    self.assertAlmostEqual(val, float(d[name]), delta=0.05, msg=f"{q_tag} {name}")
+
+    def test_solve_lines_matches_committed_verified_json(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_out = Path(tmp)
+            for givens_name in ("ex4_lines_q06_q12.json", "ex4_lines_q13_q17.json"):
+                cmd = [
+                    sys.executable,
+                    str(REPO_ROOT / "tools" / "solve_lines.py"),
+                    "--givens", str(REPO_ROOT / "tools" / "givens" / givens_name),
+                    "--out", str(tmp_out),
+                    "--no-png",
+                ]
+                res = subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True, text=True)
+                self.assertEqual(res.returncode, 0, msg=res.stderr or res.stdout)
+            for q_dir in sorted(tmp_out.glob("q*")):
+                gen = json.loads((q_dir / "verified.json").read_text(encoding="utf-8"))
+                ref = json.loads((PROBLEMS_DIR / q_dir.name / "verified.json").read_text(encoding="utf-8"))
+                self.assertEqual(gen, ref, msg=f"Mismatch in {q_dir.name}/verified.json")
 
     def test_unknown_route_rejected(self) -> None:
         from orthoflow_engine.tokens import validate_route

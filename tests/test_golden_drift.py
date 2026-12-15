@@ -1,11 +1,12 @@
-"""Golden PNG pixel-drift comparison utility/test for Q6 (B5, B7, SLIDE_A/B/C)."""
+"""Golden PNG checksum (unit) and live Manim drift (integration) tests for Q6."""
 
 from __future__ import annotations
 
-import argparse
 import hashlib
-import shutil
+import importlib.util
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -13,12 +14,50 @@ import numpy as np
 from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-Q6_DIR = REPO_ROOT / "scenes" / "phase_1_lines_and_points" / "ex4_q06"
+GOLDENS_DIR = REPO_ROOT / "goldens"
+Q6_GOLDENS_DIR = GOLDENS_DIR / "ex4_q06"
+MANIFEST_PATH = GOLDENS_DIR / "MANIFEST.sha256"
+DIFF_MASK_DIR = REPO_ROOT / "media" / "diff_masks"
 STOPS = ("B5", "B7", "SLIDE_A", "SLIDE_B", "SLIDE_C")
 
 
-def compare_images(ref_path: Path, cur_path: Path, max_mean_abs: float = 1.5, max_pct_diff_px: float = 0.25) -> tuple[bool, dict]:
-    """Compare two PNGs with small pixel tolerance; return `(passed, metrics)`."""
+def _manim_available() -> bool:
+    return importlib.util.find_spec("manim") is not None
+
+
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _parse_manifest(path: Path) -> tuple[dict[str, tuple[float, float]], dict[str, str]]:
+    tols: dict[str, tuple[float, float]] = {}
+    hashes: dict[str, str] = {}
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("# tol:"):
+            parts = line[6:].strip().split()
+            kv = dict(p.split("=", 1) for p in parts[1:])
+            tols[parts[0]] = (float(kv["max_mean_abs"]), float(kv["max_pct_diff_px"]))
+        elif not line.startswith("#"):
+            digest, rel = line.split(None, 1)
+            hashes[rel.strip()] = digest.strip()
+    return tols, hashes
+
+
+def compare_images(
+    ref_path: Path,
+    cur_path: Path,
+    max_mean_abs: float,
+    max_pct_diff_px: float,
+    diff_mask_out: Path | None = None,
+) -> tuple[bool, dict]:
+    """Compare two PNGs; write a diff-mask PNG whenever any pixel differs."""
     with Image.open(ref_path) as im_a, Image.open(cur_path) as im_b:
         a = np.asarray(im_a.convert("RGB"), dtype=np.int16)
         b = np.asarray(im_b.convert("RGB"), dtype=np.int16)
@@ -26,60 +65,65 @@ def compare_images(ref_path: Path, cur_path: Path, max_mean_abs: float = 1.5, ma
         return False, {"error": f"shape mismatch {a.shape} vs {b.shape}"}
     diff = np.abs(a - b)
     mean_abs = float(diff.mean())
-    pct_diff = float((diff.max(axis=2) > 5).mean() * 100.0)
+    mask = diff.max(axis=2) > 5
+    pct_diff = float(mask.mean() * 100.0)
+    if (mean_abs > 0.0 or pct_diff > 0.0) and diff_mask_out is not None:
+        diff_mask_out.parent.mkdir(parents=True, exist_ok=True)
+        vis = b.astype(np.uint8).copy()
+        vis[mask] = [255, 0, 0]
+        Image.fromarray(vis).save(diff_mask_out)
     passed = mean_abs <= max_mean_abs and pct_diff <= max_pct_diff_px
-    return passed, {
-        "mean_abs": round(mean_abs, 4),
-        "pct_diff_px": round(pct_diff, 4),
-        "sha_match": hashlib.sha256(ref_path.read_bytes()).hexdigest() == hashlib.sha256(cur_path.read_bytes()).hexdigest(),
-    }
+    return passed, {"mean_abs": round(mean_abs, 4), "pct_diff_px": round(pct_diff, 4)}
 
 
-def snapshot_goldens(snapshot_dir: Path) -> None:
-    """Copy current Q6 goldens into snapshot_dir before post-refactor comparison."""
-    snapshot_dir.mkdir(parents=True, exist_ok=True)
-    for s in STOPS:
-        shutil.copy2(Q6_DIR / f"q06_{s}.png", snapshot_dir / f"q06_{s}.png")
+class TestGoldensUnit(unittest.TestCase):
+    """Fast unit tests (no Manim): goldens exist at 640x360 and checksums match MANIFEST.sha256."""
 
-
-def verify_against_snapshot(snapshot_dir: Path) -> int:
-    """Compare Q6 goldens in Q6_DIR against pre-refactor snapshots."""
-    all_ok = True
-    for s in STOPS:
-        ref = snapshot_dir / f"q06_{s}.png"
-        cur = Q6_DIR / f"q06_{s}.png"
-        ok, metrics = compare_images(ref, cur)
-        print(f"DRIFT {s}: {'PASS' if ok else 'FAIL'} {metrics}")
-        if not ok:
-            all_ok = False
-    return 0 if all_ok else 1
-
-
-class TestGoldensPresent(unittest.TestCase):
-    """Verify Q6 360p15 goldens exist at 640x360."""
-
-    def test_q06_goldens_exist_360p(self) -> None:
+    def test_manifest_and_goldens_match(self) -> None:
+        self.assertTrue(MANIFEST_PATH.exists(), f"Missing {MANIFEST_PATH}")
+        tols, hashes = _parse_manifest(MANIFEST_PATH)
         for s in STOPS:
-            p = Q6_DIR / f"q06_{s}.png"
+            rel = f"ex4_q06/q06_{s}.png"
+            p = GOLDENS_DIR / rel
             self.assertTrue(p.exists(), f"Missing golden: {p}")
+            self.assertIn(rel, hashes, f"Missing checksum in MANIFEST.sha256 for {rel}")
+            self.assertIn(rel, tols, f"Missing tolerance in MANIFEST.sha256 for {rel}")
+            self.assertEqual(_sha256(p), hashes[rel], f"Checksum mismatch for {rel}")
             with Image.open(p) as im:
                 self.assertEqual(im.size, (640, 360))
 
 
+@unittest.skipUnless(_manim_available(), "Manim CE is not installed")
+class TestGoldensIntegration(unittest.TestCase):
+    """Integration test: render Q6 keyframes into temp dir and compare against goldens/ex4_q06."""
+
+    def test_render_q06_keyframes_no_drift(self) -> None:
+        tols, _ = _parse_manifest(MANIFEST_PATH)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            cmd = [
+                sys.executable,
+                str(REPO_ROOT / "tools" / "render.py"),
+                "--pack", "q06",
+                "--keyframes",
+                "--stop-at", *STOPS,
+                "--parallel", "1",
+                "--out", str(tmp_dir),
+            ]
+            res = subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, msg=res.stderr or res.stdout)
+            for s in STOPS:
+                rel = f"ex4_q06/q06_{s}.png"
+                max_ma, max_pct = tols[rel]
+                ok, metrics = compare_images(
+                    GOLDENS_DIR / rel,
+                    tmp_dir / f"q06_{s}.png",
+                    max_ma,
+                    max_pct,
+                    diff_mask_out=DIFF_MASK_DIR / f"q06_{s}_diff.png",
+                )
+                self.assertTrue(ok, msg=f"Golden drift failed for {rel}: {metrics}")
+
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--snapshot", default="", help="Copy Q6 goldens to snapshot dir")
-    ap.add_argument("--compare", default="", help="Compare Q6 goldens against snapshot dir")
-    args = ap.parse_args()
-    if args.snapshot:
-        snapshot_goldens(Path(args.snapshot))
-        print(f"Snapshotted {len(STOPS)} Q6 goldens to {args.snapshot}")
-    elif args.compare:
-        sys.exit(verify_against_snapshot(Path(args.compare)))
-    else:
-        for s in STOPS:
-            p = Q6_DIR / f"q06_{s}.png"
-            if not p.exists():
-                print(f"MISSING GOLDEN: {p}")
-                sys.exit(1)
-        print("All 5 Q6 goldens present.")
+    unittest.main()
