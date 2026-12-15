@@ -1,0 +1,206 @@
+{
+  "id": "ex4_q13",
+  "exercise": "Ex.4",
+  "question": 13,
+  "title": "MN, FV 50, alpha 30, beta 40, M in first quadrant",
+  "status": "AWAITING_FACULTY_CONFIRM",
+  "projection": "first_angle",
+  "units": "mm",
+  "route": "ALPHA_BETA_FV",
+  "ends": [
+    "m",
+    "n"
+  ],
+  "problem_text": "The front view and top view of a line MN is inclined at an angle of 30° and 40° respectively to reference line XY. The front view of line MN measures 50 mm. Point M is 15 mm above H.P. and 10 mm in front of V.P. Draw the projections of line MN and find its true length and true inclinations with the H.P. and the V.P. Assume line MN to be in the first quadrant.",
+  "given": {
+    "alpha": 30,
+    "beta": 40,
+    "FV": 50,
+    "A": {
+      "z": 15,
+      "y": 10
+    }
+  },
+  "asked": [
+    "TL",
+    "theta",
+    "phi"
+  ],
+  "derived": {
+    "TL": 61.81,
+    "theta": 23.86,
+    "phi": 36.01,
+    "FV": 50.0,
+    "TV": 56.53,
+    "alpha": 30.0,
+    "beta": 40.0,
+    "dz": 25.0,
+    "dy": 36.33
+  },
+  "positions": {
+    "z_A": 15.0,
+    "y_A": 10.0,
+    "z_B": 40.0,
+    "y_B": 46.33,
+    "x_span": 43.3
+  },
+  "quadrants": {
+    "M": "I",
+    "N": "I"
+  },
+  "coordinates_mm_xy_relative": {
+    "m'": [
+      0.0,
+      15.0
+    ],
+    "n'": [
+      43.3,
+      40.0
+    ],
+    "m": [
+      0.0,
+      -10.0
+    ],
+    "n": [
+      43.3,
+      -46.33
+    ],
+    "n1'": [
+      56.53,
+      40.0
+    ],
+    "n1": [
+      56.53,
+      -10.0
+    ],
+    "n2'": [
+      50.0,
+      15.0
+    ],
+    "n2": [
+      50.0,
+      -46.33
+    ]
+  },
+  "coordinates_note": "x from the end-A projector (A at x=0, line runs to +x); y: FV above XY = +z (height above HP), TV below XY = -y (y = distance in front of VP; behind VP plots ABOVE XY).",
+  "loci": {
+    "Locus of n'": {
+      "y": 40.0,
+      "through": "n1'"
+    },
+    "Locus of n": {
+      "y": -46.33,
+      "through": "n2"
+    }
+  },
+  "arcs": [
+    {
+      "centre": "m'",
+      "radius": 50.0,
+      "from": "n2'",
+      "to": "n'",
+      "class": "2H continuous"
+    },
+    {
+      "centre": "m",
+      "radius": 56.53,
+      "from": "n1",
+      "to": "n",
+      "class": "2H continuous"
+    }
+  ],
+  "traces": {
+    "HT": {
+      "t": -0.6,
+      "x": -25.98,
+      "y_front": -11.8,
+      "h": [
+        -25.98,
+        11.8
+      ],
+      "h'": [
+        -25.98,
+        0.0
+      ],
+      "on_segment": false,
+      "is_end_A": false
+    },
+    "VT": {
+      "t": -0.2752,
+      "x": -11.92,
+      "z_above": 8.12,
+      "v'": [
+        -11.92,
+        8.12
+      ],
+      "v": [
+        -11.92,
+        0.0
+      ],
+      "on_segment": false,
+      "is_end_A": false
+    }
+  },
+  "result_lines": [
+    "TL = 61.81 mm",
+    "θ = 23.86° (to HP)",
+    "φ = 36.01° (to VP)"
+  ],
+  "layout": {
+    "extent_mm": {
+      "xmin": 0.0,
+      "xmax": 56.53,
+      "ymin": -46.33,
+      "ymax": 40.0,
+      "width": 56.53,
+      "height": 86.33
+    },
+    "scale_units_per_mm_max": 0.05,
+    "result_box": "bottom-right",
+    "givens_box": "top-left"
+  },
+  "checks": {
+    "given_FV_diff": 0.0,
+    "given_alpha_diff": 0.0,
+    "given_beta_diff": 0.0,
+    "recompute_max_abs_diff": 0.0,
+    "sin2_theta_plus_sin2_phi": 0.509184,
+    "identity_TL2_eq_TV2_plus_dz2": 0.0,
+    "identity_TL2_eq_FV2_plus_dy2": 0.0,
+    "assumed_quadrant_ok": true,
+    "pass": true
+  },
+  "tolerance": {
+    "mm": 0.1,
+    "deg": 0.1
+  },
+  "scene_class_suggested": "Ex4LineScene (reads this file; no geometry computed in scene code)",
+  "faculty_sheet": {
+    "values": {
+      "theta": 23,
+      "phi": 36
+    },
+    "diffs": {
+      "theta": 0.86,
+      "phi": 0.01
+    },
+    "tolerance": {
+      "mm": 2.0,
+      "deg": 3.0
+    },
+    "status": "MATCH",
+    "note": ""
+  },
+  "frame_path": [
+    "B1",
+    "B2",
+    "B3-α",
+    "B3-β",
+    "B4",
+    "B5",
+    "B6",
+    "B3-θ",
+    "B3-φ",
+    "B7"
+  ]
+}

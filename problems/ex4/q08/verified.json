@@ -175,6 +175,24 @@
     "deg": 0.1
   },
   "scene_class_suggested": "Ex4LineScene (reads this file; no geometry computed in scene code)",
+  "faculty_sheet": {
+    "values": {
+      "theta": 17,
+      "phi": 42,
+      "TV": 96
+    },
+    "diffs": {
+      "theta": 0.46,
+      "phi": 0.59,
+      "TV": 0.61
+    },
+    "tolerance": {
+      "mm": 2.0,
+      "deg": 3.0
+    },
+    "status": "MATCH",
+    "note": ""
+  },
   "frame_path": [
     "B1",
     "B2",

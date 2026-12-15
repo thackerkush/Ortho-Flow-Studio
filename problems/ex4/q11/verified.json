@@ -178,6 +178,22 @@
     "deg": 0.1
   },
   "scene_class_suggested": "Ex4LineScene (reads this file; no geometry computed in scene code)",
+  "faculty_sheet": {
+    "values": {
+      "TL": 140,
+      "theta": 45
+    },
+    "diffs": {
+      "TL": 26.86,
+      "theta": 17.11
+    },
+    "tolerance": {
+      "mm": 2.0,
+      "deg": 3.0
+    },
+    "status": "CONFLICT",
+    "note": "Sheet applies the 45° as θ (at a'), but the question gives φ = 45° to the V.P. (depth difference 80 mm gives TL = 113.14 mm)."
+  },
   "frame_path": [
     "B1",
     "B2",

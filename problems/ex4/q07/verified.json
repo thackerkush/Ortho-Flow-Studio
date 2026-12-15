@@ -162,7 +162,7 @@
     "given_TV_diff": 0.0,
     "given_FV_diff": 0.0,
     "recompute_max_abs_diff": 0.0,
-    "sin2_theta_plus_sin2_phi": 0.867188,
+    "sin2_theta_plus_sin2_phi": 0.867187,
     "identity_TL2_eq_TV2_plus_dz2": 0.0,
     "identity_TL2_eq_FV2_plus_dy2": 0.0,
     "assumed_quadrant_ok": true,
@@ -173,6 +173,22 @@
     "deg": 0.1
   },
   "scene_class_suggested": "Ex4LineScene (reads this file; no geometry computed in scene code)",
+  "faculty_sheet": {
+    "values": {
+      "theta": 35,
+      "phi": 48
+    },
+    "diffs": {
+      "theta": 0.66,
+      "phi": 1.43
+    },
+    "tolerance": {
+      "mm": 2.0,
+      "deg": 3.0
+    },
+    "status": "MATCH",
+    "note": ""
+  },
   "frame_path": [
     "B1",
     "B2",

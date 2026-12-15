@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -7 20 107">
+  <!-- Needle arm: hinge pivot at (0, 0), sharp steel needle tip at (0, 100) -->
+  <path d="M -5.2,0 A 5.2,5.2 0 0,1 5.2,0 L 2.5,84.0 L -2.5,84.0 Z"
+        fill="#CBD5E1" stroke="#1E293B" stroke-width="1.15" stroke-linejoin="round"/>
+  <!-- Brushed metallic highlight strip -->
+  <line x1="-2.2" y1="4.0" x2="-1.1" y2="82.5" stroke="#F8FAFC" stroke-width="1.0" stroke-opacity="0.85"/>
+  <!-- Steel chuck collar -->
+  <polygon points="-2.9,84.0 2.9,84.0 2.1,88.5 -2.1,88.5"
+           fill="#64748B" stroke="#1E293B" stroke-width="1.0" stroke-linejoin="round"/>
+  <!-- Sharp steel needle point landing at (0, 100) -->
+  <polygon points="-1.5,88.5 1.5,88.5 0,100.0"
+           fill="#E2E8F0" stroke="#1E293B" stroke-width="0.95" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,16 @@
+{
+  "draft": {
+    "resolution": "640x360",
+    "fps": 15,
+    "static_png_allowed": true
+  },
+  "final": {
+    "resolution": "1920x1080",
+    "fps": 30,
+    "static_png_allowed": false
+  },
+  "renderer": "cairo",
+  "one_parallel_render_max": 1,
+  "world_units": "mm_via_scale",
+  "fonts_scale_with_resolution": true
+}

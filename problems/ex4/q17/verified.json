@@ -1,0 +1,204 @@
+{
+  "id": "ex4_q17",
+  "exercise": "Ex.4",
+  "question": 17,
+  "title": "AB, phi 30, TV 60, A 10 above HP 60 in front, B 20 in front",
+  "status": "AWAITING_FACULTY_CONFIRM",
+  "projection": "first_angle",
+  "units": "mm",
+  "route": "PHI_TV_BY",
+  "ends": [
+    "a",
+    "b"
+  ],
+  "problem_text": "A line AB, inclined at 30° to the V.P. has its end A 10 mm above the H.P. and 60 mm in front of the V.P., while the end B is 20 mm in front of the V.P. The top view of the line measures 60 mm. Draw the projections of the line and find its true length and true inclination with the H.P. Assume line AB to be in the first quadrant.",
+  "given": {
+    "phi": 30,
+    "TV": 60,
+    "A": {
+      "z": 10,
+      "y": 60
+    },
+    "B": {
+      "y": 20
+    }
+  },
+  "asked": [
+    "TL",
+    "theta"
+  ],
+  "derived": {
+    "TL": 80.0,
+    "theta": 41.41,
+    "phi": 30.0,
+    "FV": 69.28,
+    "TV": 60.0,
+    "alpha": 49.8,
+    "beta": 41.81,
+    "dz": 52.92,
+    "dy": -40.0
+  },
+  "positions": {
+    "z_A": 10.0,
+    "y_A": 60.0,
+    "z_B": 62.92,
+    "y_B": 20.0,
+    "x_span": 44.72
+  },
+  "quadrants": {
+    "A": "I",
+    "B": "I"
+  },
+  "coordinates_mm_xy_relative": {
+    "a'": [
+      0.0,
+      10.0
+    ],
+    "b'": [
+      44.72,
+      62.92
+    ],
+    "a": [
+      0.0,
+      -60.0
+    ],
+    "b": [
+      44.72,
+      -20.0
+    ],
+    "b1'": [
+      60.0,
+      62.92
+    ],
+    "b1": [
+      60.0,
+      -60.0
+    ],
+    "b2'": [
+      69.28,
+      10.0
+    ],
+    "b2": [
+      69.28,
+      -20.0
+    ]
+  },
+  "coordinates_note": "x from the end-A projector (A at x=0, line runs to +x); y: FV above XY = +z (height above HP), TV below XY = -y (y = distance in front of VP; behind VP plots ABOVE XY).",
+  "loci": {
+    "Locus of b'": {
+      "y": 62.92,
+      "through": "b1'"
+    },
+    "Locus of b": {
+      "y": -20.0,
+      "through": "b2"
+    }
+  },
+  "arcs": [
+    {
+      "centre": "a'",
+      "radius": 69.28,
+      "from": "b2'",
+      "to": "b'",
+      "class": "2H continuous"
+    },
+    {
+      "centre": "a",
+      "radius": 60.0,
+      "from": "b1",
+      "to": "b",
+      "class": "2H continuous"
+    }
+  ],
+  "traces": {
+    "HT": {
+      "t": -0.189,
+      "x": -8.45,
+      "y_front": 67.56,
+      "h": [
+        -8.45,
+        -67.56
+      ],
+      "h'": [
+        -8.45,
+        0.0
+      ],
+      "on_segment": false,
+      "is_end_A": false
+    },
+    "VT": {
+      "t": 1.5,
+      "x": 67.08,
+      "z_above": 89.37,
+      "v'": [
+        67.08,
+        89.37
+      ],
+      "v": [
+        67.08,
+        0.0
+      ],
+      "on_segment": false,
+      "is_end_A": false
+    }
+  },
+  "result_lines": [
+    "TL = 80 mm",
+    "θ = 41.41° (to HP)"
+  ],
+  "layout": {
+    "extent_mm": {
+      "xmin": 0.0,
+      "xmax": 69.28,
+      "ymin": -60.0,
+      "ymax": 62.92,
+      "width": 69.28,
+      "height": 122.92
+    },
+    "scale_units_per_mm_max": 0.05,
+    "result_box": "bottom-right",
+    "givens_box": "top-left"
+  },
+  "checks": {
+    "given_TV_diff": 0.0,
+    "given_phi_diff": 0.0,
+    "given_B_y_diff": 0.0,
+    "recompute_max_abs_diff": 0.0,
+    "sin2_theta_plus_sin2_phi": 0.6875,
+    "identity_TL2_eq_TV2_plus_dz2": 0.0,
+    "identity_TL2_eq_FV2_plus_dy2": 0.0,
+    "assumed_quadrant_ok": true,
+    "pass": true
+  },
+  "tolerance": {
+    "mm": 0.1,
+    "deg": 0.1
+  },
+  "scene_class_suggested": "Ex4LineScene (reads this file; no geometry computed in scene code)",
+  "faculty_sheet": {
+    "values": {
+      "TL": 80,
+      "theta": 40
+    },
+    "diffs": {
+      "TL": 0.0,
+      "theta": 1.41
+    },
+    "tolerance": {
+      "mm": 2.0,
+      "deg": 3.0
+    },
+    "status": "MATCH",
+    "note": "Sheet writes B as 10 mm below XY; the question says 20 mm in front of the V.P. (only 20 mm gives TL = 80)."
+  },
+  "frame_path": [
+    "B1",
+    "B2",
+    "B3-φ",
+    "B4",
+    "B5",
+    "B6",
+    "B3-θ",
+    "B7"
+  ]
+}

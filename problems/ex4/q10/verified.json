@@ -171,6 +171,20 @@
     "deg": 0.1
   },
   "scene_class_suggested": "Ex4LineScene (reads this file; no geometry computed in scene code)",
+  "faculty_sheet": {
+    "values": {
+      "phi": 33
+    },
+    "diffs": {
+      "phi": 0.2
+    },
+    "tolerance": {
+      "mm": 2.0,
+      "deg": 3.0
+    },
+    "status": "MATCH",
+    "note": ""
+  },
   "frame_path": [
     "B1",
     "B2",

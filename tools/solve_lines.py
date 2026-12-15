@@ -2,9 +2,10 @@
 # -*- coding: utf-8 -*-
 """OrthoFlow Ex.4 straight-line solver (First Angle, mm).
 givens JSON -> problems/ex4/qNN/{verified.json, spec.md, ref.png}
+spec.md format v1 + routes for Q13-Q17 + faculty_sheet comparison (2026-12-14): follows docs/STANDARDS.md; verified.json schema unchanged.
 Usage: python tools/solve_lines.py --givens tools/givens/<file>.json --out problems/ex4 [--no-png]
 """
-import argparse, json, pathlib, sys
+import argparse, json, pathlib, re, sys
 from math import sin, cos, radians, degrees, hypot, sqrt, asin, atan2
 
 TOL_MM, TOL_DEG, EPS = 0.1, 0.1, 1e-9
@@ -51,6 +52,21 @@ def solve(p):
     elif rt == "ENDPROJ_PHI":
         ph = radians(g["phi"]); dy = g["B"]["y"] - yA; TL = abs(dy) / sin(ph)
         dz = sz * sqrt((TL * cos(ph)) ** 2 - g["dx"] ** 2); dx2 = g["dx"] ** 2
+    elif rt == "ALPHA_BETA_FV":
+        al, be, FV = radians(g["alpha"]), radians(g["beta"]), g["FV"]
+        dz = sz * FV * sin(al); dx = FV * cos(al); tvl = dx / cos(be); dy = sy * tvl * sin(be); dx2 = dx ** 2
+    elif rt == "TV_THETA_PHI":
+        TV, th, ph = g["TV"], radians(g["theta"]), radians(g["phi"]); TL = TV / cos(th)
+        dz, dy = sz * TL * sin(th), sy * TL * sin(ph); dx2 = TV ** 2 - dy ** 2
+    elif rt == "ENDPROJ_FV_THETA":
+        FV, th = g["FV"], radians(g["theta"]); dz = sz * sqrt(FV ** 2 - g["dx"] ** 2); TL = abs(dz) / sin(th)
+        dy = sy * sqrt(TL ** 2 - FV ** 2); dx2 = g["dx"] ** 2
+    elif rt == "TL_FV_ALPHA":
+        TL, FV, al = g["TL"], g["FV"], radians(g["alpha"])
+        dz = sz * FV * sin(al); dy = sy * sqrt(TL ** 2 - FV ** 2); dx2 = (FV * cos(al)) ** 2
+    elif rt == "PHI_TV_BY":
+        ph, TV = radians(g["phi"]), g["TV"]; dy = g["B"]["y"] - yA; TL = abs(dy) / sin(ph)
+        dz = sz * sqrt(TL ** 2 - TV ** 2); dx2 = TV ** 2 - dy ** 2
     else:
         raise ValueError("unknown route " + rt)
     if dx2 < -EPS: raise ValueError("infeasible: negative x-span")
@@ -201,6 +217,40 @@ def frames(p, S, C, ends):
         dth = ("B3-θ", f"(derived) Compass centre {a}, r = {a}{b} = {TV}, swing {b} to TV baseline = {b}1; project to Locus of {b}' = {b}1' {pt(c, b+chr(49)+chr(39))}; {a}'{b}1' = TL = {TL}; protractor reads θ = {th}° at {a}'.",
                "2H 1.5 faint", f"{b}1, {b}1', θ")
         out += [lb, pm, ar, l6, dth, fin]
+    elif rt == "ALPHA_BETA_FV":
+        ta = ("B3-α", f"Protractor at {a}' sets α = {al}° to the FV baseline; scale marks FV = {FV} mm to {b}' {pt(c, b+chr(39))}.", "2H 1.5 faint", f"α, {b}'")
+        tb = ("B3-β", f"Vertical projector from {b}' down; protractor at {a} sets β = {be}° to the TV baseline; the ray meets the projector at {b} {pt(c, b)}.", "2H 1.5 faint", f"β, {b}")
+        lb = ("B4", f"Locus of {b}': horizontal through {b}' ({p_fv(zB)}); Locus of {b}: horizontal through {b} ({p_tv(yB)}).", "dash-dot 1.5 #B91C1C", f"Locus of {b}', Locus of {b}")
+        ar = ("B5", f"Compass centre {a}, r = {a}{b} = TV = {TV}, swing {b} to the TV baseline = {b}1; centre {a}', r = {a}'{b}' = FV = {FV}, swing {b}' to the FV baseline = {b}2'.", "2H 1.5 continuous arcs", f"{b}1, {b}2'")
+        pr = ("B6", f"Vertical projector from {b}1 up to Locus of {b}' = {b}1' {pt(c, b+chr(49)+chr(39))}; from {b}2' down to Locus of {b} = {b}2 {pt(c, b+'2')}; join {a}'{b}1' and {a}{b}2 (both = TL = {TL}).", "2H 1.5", f"{b}1', {b}2")
+        dth = ("B3-θ", f"(derived) Protractor at {a}' reads θ = {th}° on {a}'{b}1'.", "2H 1.5 faint", "θ, TL")
+        dph = ("B3-φ", f"(derived) Protractor at {a} reads φ = {ph}° on {a}{b}2.", "2H 1.5 faint", "φ, TL")
+        out += [ta, tb, lb, ar, pr, dth, dph, fin]
+    elif rt == "TV_THETA_PHI":
+        t1 = ("B3-TV", f"Mark {b}1 on the TV baseline ({a}{b}1 = TV = {TV}); raise the projector at {b}1; protractor at {a}' sets θ = {th}°; the ray cuts the projector at {b}1' {pt(c, b+chr(49)+chr(39))}: {a}'{b}1' = TL = {TL}.", "2H 1.5 faint", f"{b}1, {b}1', θ")
+        out += [t1, ph_mark, loci, arcs, loc, fin]
+    elif rt == "ENDPROJ_FV_THETA":
+        e2 = ("B2", f"Plot {a}' {p_fv(zA)}, {a} {p_tv(yA)}; end projector {dx} mm to the right; compass centre {a}', r = FV = {FV} cuts it at {b}' {pt(c, b+chr(39))}.", "2H 1.5 + dots 4.0", f"{a}', {a}, {b}', aligned mm dims")
+        t1 = ("B3-θ", f"Locus of {b}': horizontal through {b}' ({p_fv(zB)}); protractor at {a}' sets θ = {th}°; scale meets Locus of {b}' at {b}1' {pt(c, b+chr(49)+chr(39))}: {a}'{b}1' = TL = {TL}.", "dash-dot 1.5 #B91C1C", f"θ, {b}1', Locus of {b}'")
+        l4 = ("B4", f"Project {b}1' to the TV baseline through {a} = {b}1 ({a}{b}1 = TV = {TV}); compass centre {a}, r = TV cuts the end projector at {b} {pt(c, b)}; Locus of {b}: horizontal through {b} ({p_tv(yB)}).", "dash-dot 1.5 #B91C1C", f"{b}1, {b}, Locus of {b}")
+        l5 = ("B5", f"Draw thin {a}'{b}' and {a}{b}; check end projector alignment ({dx} mm).", "2H 1.5", f"{b}', {b}")
+        dph = ("B3-φ", f"(derived) Compass centre {a}', r = FV = {FV} swing {b}' to the FV baseline = {b}2'; project to Locus of {b} = {b}2 {pt(c, b+'2')}; {a}{b}2 = TL = {TL}; protractor reads φ = {ph}° at {a}.", "2H 1.5 faint", f"{b}2', {b}2, φ")
+        out = [B1, e2, t1, l4, l5, dph, fin]
+    elif rt == "TL_FV_ALPHA":
+        pa2 = ("B3-α", f"Protractor at {a}' sets α = {al}° to the FV baseline; scale marks FV = {FV} mm to {b}' {pt(c, b+chr(39))}.", "2H 1.5 faint", f"α, {b}'")
+        t2 = ("B3-T2", f"Mark {b}2' on the FV baseline, {a}'{b}2' = FV = {FV}; raise the perpendicular at {b}2'; compass centre {a}, r = TL = {TL} cuts it at {b}2 {pt(c, b+'2')}; protractor reads φ = {ph}° at {a}.", "2H 1.5 faint", f"{b}2', {b}2, φ")
+        l4 = ("B4", f"Locus of {b}': horizontal through {b}' ({p_fv(zB)}); Locus of {b}: horizontal through {b}2 ({p_tv(yB)}).", "dash-dot 1.5 #B91C1C", f"Locus of {b}', Locus of {b}")
+        l5 = ("B5", f"Vertical projector from {b}' cuts Locus of {b} at {b} {pt(c, b)}.", "2H 1.5", f"{b}")
+        l6 = ("B6", f"Draw thin {a}'{b}' and {a}{b} (TV = {TV}).", "2H 1.5", f"{b}', {b}")
+        dth = ("B3-θ", f"(derived) Compass centre {a}, r = {a}{b} = {TV}, swing {b} to the TV baseline = {b}1; project to Locus of {b}' = {b}1' {pt(c, b+chr(49)+chr(39))}; {a}'{b}1' = TL = {TL}; protractor reads θ = {th}° at {a}'.", "2H 1.5 faint", f"{b}1, {b}1', θ")
+        out += [pa2, t2, l4, l5, l6, dth, fin]
+    elif rt == "PHI_TV_BY":
+        pm = ("B3-φ", f"Protractor at {a} sets φ = {ph}° to the TV baseline (rising toward the front line of {b}); scale runs until it meets Locus of {b} ({p_tv(yB)}) at {b}2 {pt(c, b+'2')}: {a}{b}2 = TL = {TL}.", "2H 1.5 faint", f"φ, {b}2")
+        l4 = ("B4", f"Locus of {b}: horizontal through {b}2 ({p_tv(yB)}); compass centre {a}, r = TV = {TV} cuts Locus of {b} at {b} {pt(c, b)}.", "dash-dot 1.5 #B91C1C", f"Locus of {b}, {b}")
+        ar = ("B5", f"Project {b}2 to the FV baseline through {a}' = {b}2' ({a}'{b}2' = FV = {FV}); compass centre {a}', r = FV cuts the vertical projector through {b} at {b}' {pt(c, b+chr(39))}.", "2H 1.5 continuous arc", f"{b}2', {b}'")
+        l6 = ("B6", f"Draw thin {a}'{b}' ; Locus of {b}': horizontal through {b}' ({p_fv(zB)}).", "2H 1.5 / dash-dot", f"{b}', Locus of {b}'")
+        dth = ("B3-θ", f"(derived) Compass centre {a}, r = {a}{b} = {TV}, swing {b} to the TV baseline = {b}1; project to Locus of {b}' = {b}1' {pt(c, b+chr(49)+chr(39))}; {a}'{b}1' = TL = {TL}; protractor reads θ = {th}° at {a}'.", "2H 1.5 faint", f"{b}1, {b}1', θ")
+        out += [pm, l4, ar, l6, dth, fin]
     if "quadrants" in p["asked"]:
         T = S["traces"]; txt = []
         side = lambda x: f"{n(abs(x))} mm {'left' if x < 0 else 'right'} of the {a}'{a} projector" if abs(x) > EPS else f"on the {a}'{a} projector"
@@ -248,6 +298,15 @@ def build(p, out_dir, png=True):
                     "scale_units_per_mm_max": scale, "result_box": "bottom-right", "givens_box": "top-left"},
          "checks": ck, "tolerance": {"mm": TOL_MM, "deg": TOL_DEG},
          "scene_class_suggested": "Ex4LineScene (reads this file; no geometry computed in scene code)"}
+    if "sheet" in p:
+        tol = {"mm": 2.0, "deg": 3.0}; diffs = {}
+        for k, v in p["sheet"].items():
+            got = S["zB"] if k == "B_z" else (S["yB"] if k == "B_y" else S[k])
+            diffs[k] = rnd(abs(v - got))
+        lim = lambda k: tol["deg"] if k in ("theta", "phi", "alpha", "beta") else tol["mm"]
+        d["faculty_sheet"] = {"values": p["sheet"], "diffs": diffs, "tolerance": tol,
+                              "status": "MATCH" if all(diffs[k] <= lim(k) for k in diffs) else "CONFLICT",
+                              "note": p.get("sheet_note", "")}
     fr = frames(p, S, C, ends)
     d["frame_path"] = [f[0] for f in fr]
     qn = f"q{p['question']:02d}"; folder = pathlib.Path(out_dir) / qn; folder.mkdir(parents=True, exist_ok=True)
@@ -259,10 +318,31 @@ def build(p, out_dir, png=True):
     return d
 
 
+IMPLEMENTED = ["B1", "B2", "B3-θ", "B3-φ", "B4", "B5", "B6", "B7"]  # Ex4LineScene frames per docs/STANDARDS.md section 5
+
+
+def _wclass(w):
+    """Weight column: class names only (numbers and colours live in docs/STANDARDS.md + style_tokens.json)."""
+    w = re.sub(r"#[0-9A-Fa-f]{6}", "", w)
+    w = re.sub(r"(?<![\w.])\d+(\.\d+)?(?![\w.])", "", w)
+    return re.sub(r"\s+", " ", w).replace("dash-dot", "Locus dash-dot").strip(" +/") or "-"
+
+
 def spec_md(p, d, fr, ends):
     a, b = ends; D, P, ck = d["derived"], d["positions"], d["checks"]
+    missing = [f for f in d["frame_path"] if f not in IMPLEMENTED]
+    if d["frame_path"] == IMPLEMENTED:
+        support = "SUPPORTED by Ex4LineScene (Q6 frame path)"
+    else:
+        support = ("PENDING: this route's frame path (" + " → ".join(d["frame_path"]) + ") differs from the implemented Q6 path (" + " → ".join(IMPLEMENTED) + ")"
+                   + (f"; frames not implemented at all: {', '.join(missing)}" if missing else "; same frame IDs but different order/content")
+                   + " (see docs/frames_extension.md)")
+    fs = d.get("faculty_sheet")
+    fac = ([f"Faculty sheet (handwritten, reference only): {fs['status']} | diffs {fs['diffs']} (tolerance {fs['tolerance']['mm']} mm / {fs['tolerance']['deg']}°)"
+            + (f" | {fs['note']}" if fs["note"] else "") + " | This pack follows the question text, not the drawing."] if fs else [])
     L = [f"# Ex.4 Q{p['question']:02d} — {p['title']}", "",
-         f"STATUS: {d['status']} (faculty must confirm against the lab-manual answer) | route: {d['route']} | First Angle, mm", "",
+         f"STATUS: {d['status']} (faculty must confirm against the lab-manual answer) | route: {d['route']} | First Angle, mm",
+         f"STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: {support}", "",
          "## 1. Given & Required (Parameters)", f"- Problem: {p['problem_text']}",
          f"- Given: {json.dumps(p['given'], ensure_ascii=False)}",
          f"- Required: {', '.join(p['asked'])}",
@@ -274,11 +354,34 @@ def spec_md(p, d, fr, ends):
     for k, v in d["coordinates_mm_xy_relative"].items(): L.append(f"| {k} | {v[0]:.2f} | {v[1]:.2f} |")
     L += ["", f"Arcs: centre {a}' r = {D['FV']} ({b}2'→{b}'); centre {a} r = {D['TV']} ({b}1→{b}). Loci: {b}' at y = {P['z_B']}; {b} at y = {-P['y_B']:.2f}.",
           f"QC: sin²θ+sin²φ = {ck['sin2_theta_plus_sin2_phi']} (≤1) | recompute diff = {ck['recompute_max_abs_diff']} | given-checks pass = {ck['pass']}",
-          f"Step order: {' → '.join(d['frame_path'])}", "",
-          "## 3. Antigravity Scene Spec", "wait = max(min hold, VO length) + 0.5 s. ≤2 simultaneous animations, run_time ≤1.5.", "",
-          "| # | Frame | Instrument action | Line weight | Labels | Min hold (s) |", "|---|---|---|---|---|---|"]
-    for i, f in enumerate(fr, 1):
-        L.append(f"| {i} | {f[0]} | {f[1]} | {f[2]} | {f[3]} | {HOLD[f[0][:2]]} |")
+          *fac,
+          f"Step order: Intro → {' → '.join(d['frame_path'])} → End A → End B → End C", "",
+          "## 3. Antigravity Scene Spec",
+          "Holds are fixed in code (STANDARDS §1: 0.9–1.2 s construction, 2.0 s at B7, end slides 3.2/2.8/2.2 s); voiceover timing is added later. ≤2 simultaneous animations, run_time ≤1.5.",
+          "Line classes, colours, radii and label rules are NOT repeated here: see STANDARDS §2–§5 and style_tokens.json.", "",
+          "| # | Frame | Instrument action | Line class | Labels |", "|---|---|---|---|---|",
+          "| 0 | Intro | Title + wrapped problem card + Given card; fade Title/Question, dock Given top-left, reveal Step card top-right (one detailed step at a time). | - | Title, Given |"]
+    rows = []
+    for f in fr:
+        fid, txt, w, lab = f
+        if fid == "B1":
+            txt = "Roller scale draws XY (Given already docked top-left)."; lab = "X, Y"
+        if fid == "B7":
+            txt = txt.replace("RESULT box bottom-right: ", "RESULT card (appears only after all steps; bottom-right): ")
+            if "B_pos" in p["asked"]:
+                r1, r2 = f"{b}: {hp_t(P['z_B'])}", f"{b}: {vp_t(P['y_B'])}"
+                txt = txt.replace(f"{r1}; {r2}", f"{b.upper()}: {hp_t(P['z_B'])}, with an indented second line \"{vp_t(P['y_B'])}\"")
+            txt = txt.rstrip(".") + "; angle arcs are staggered and colour-matched (θ/φ inner, α/β outer), no leaders or arrows; tag FV, TV, TL."
+            lab = ("α, β, " if "α" in txt else "") + "FV/TV/TL tags, RESULT"
+        rows.append(f"| {len(rows) + 1} | {fid} | {txt} | {_wclass(w)} | {lab} |")
+    L += rows
+    n0 = len(rows) + 1
+    L += [f"| {n0} | End A | Full white backdrop; unabbreviated step summary in 2 columns. | - | Step summary |",
+          f"| {n0 + 1} | End B | Split GIVEN / RESULT slide. | - | GIVEN, RESULT |",
+          f"| {n0 + 2} | End C | Remove STEP card, fade backdrop out to reveal the clean final figure. | - | - |", "",
+          "## 4. Carried-over geometry rules (from v0; pending merge into STANDARDS.md)",
+          "- Behind VP: TV plots ABOVE XY. Below HP: FV plots BELOW XY. A point on a plane (z = 0 or y = 0) sits ON XY and gets no zero dimension.",
+          f"- Scale = layout.scale_units_per_mm_max from verified.json ({d['layout']['scale_units_per_mm_max']} for this problem)."]
     return "\n".join(L) + "\n"
 
 
@@ -315,9 +418,12 @@ def main():
     items = json.loads(pathlib.Path(a.givens).read_text(encoding="utf-8")); bad = 0; idx = []
     for p in items:
         d = build(p, a.out, png=not a.no_png); ok = d["checks"]["pass"]; bad += (not ok)
-        idx.append({"id": d["id"], "question": d["question"], "route": d["route"], "status": d["status"], "qc_pass": ok})
+        idx.append({"id": d["id"], "question": d["question"], "route": d["route"], "status": d["status"], "qc_pass": ok,
+                    "faculty_sheet": d.get("faculty_sheet", {}).get("status")})
         print(f"{d['id']}: QC {'PASS' if ok else 'FAIL'}  TL={d['derived']['TL']} theta={d['derived']['theta']} phi={d['derived']['phi']} FV={d['derived']['FV']} TV={d['derived']['TV']}")
-    pathlib.Path(a.out, "_index.json").write_text(json.dumps(idx, indent=2) + "\n", encoding="utf-8")
+    ip = pathlib.Path(a.out, "_index.json"); old_idx = json.loads(ip.read_text(encoding="utf-8")) if ip.exists() else []
+    merged = {e["id"]: e for e in old_idx}; merged.update({e["id"]: e for e in idx})
+    ip.write_text(json.dumps(sorted(merged.values(), key=lambda e: e["question"]), indent=2) + "\n", encoding="utf-8")
     return 1 if bad else 0
 
 

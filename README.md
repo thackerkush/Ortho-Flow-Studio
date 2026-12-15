@@ -1,4 +1,6 @@
-OrthoFlow pack: Ex.4 straight lines Q6-Q12 (STATUS: awaiting faculty confirmation of answers)
-Install: put install_pack.py next to this zip, run:  python install_pack.py --target "F:\Projects\OrthoFlow Studio"
-Regenerate (needs matplotlib):  python tools/solve_lines.py --givens tools/givens/ex4_lines_q06_q12.json --out problems/ex4
-New problem: add an entry to a givens JSON (route + given values), run the solver. Routes: TL_THETA_PHI, TL_TV_FV, TL_FV_BZ, ENDPROJ_POS, TL_THETA_BETA, ENDPROJ_PHI.
+OrthoFlow pack v2: Ex.4 straight lines Q6-Q17 (STATUS: awaiting faculty confirmation of answers). spec.md follows docs/STANDARDS.md (current). Q6-Q12 verified.json/ref.png geometry is unchanged from v1; Q13-Q17 are new. The pack follows the QUESTION TEXT; the handwritten sheet answers are stored as faculty_sheet (reference only) with a MATCH/CONFLICT status (CONFLICT: Q11, Q16).
+Install: put install_pack.py next to ONLY this zip (remove older orthoflow_pack_*.zip from that folder), run:  python install_pack.py --target "F:\Projects\OrthoFlow Studio" --force
+(--force is needed because spec.md, verified.json, docs and tools/solve_lines.py changed from earlier packs; this pack never touches docs/STANDARDS*.md, docs/ASSET_MAP.md, scenes/ or skills.)
+Regenerate everything (ref.png needs matplotlib; add --no-png to skip):  python tools/solve_lines.py --givens tools/givens/ex4_lines_q06_q12.json --out problems/ex4   then the same with ex4_lines_q13_q17.json (the _index.json is merged, not overwritten).
+New problem: add an entry to a givens JSON (optional "sheet" values + "sheet_note"), run the solver. Routes: TL_THETA_PHI, TL_TV_FV, TL_FV_BZ, ENDPROJ_POS, TL_THETA_BETA, ENDPROJ_PHI, ALPHA_BETA_FV, TV_THETA_PHI, ENDPROJ_FV_THETA, TL_FV_ALPHA, PHI_TV_BY.
+Scene support: only route TL_THETA_PHI (Q6, Q12) is implemented in Ex4LineScene; every other route needs the frames listed in docs/frames_extension.md.

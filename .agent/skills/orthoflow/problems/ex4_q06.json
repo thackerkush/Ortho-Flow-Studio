@@ -1,0 +1,49 @@
+{
+  "id": "ex4_q06",
+  "family": "line_TL_theta_phi",
+  "mode": "numerical",
+  "given": {
+    "TL_mm": 80,
+    "theta_deg": 30,
+    "phi_deg": 45,
+    "A_above_HP_mm": 20,
+    "A_in_front_VP_mm": 10
+  },
+  "required": [
+    "projections",
+    "FV_length",
+    "TV_length",
+    "alpha_deg",
+    "beta_deg",
+    "B_position"
+  ],
+  "quadrant": "first",
+  "projection": "first",
+  "sheet_frame": false,
+  "construction_fade_step": "B7",
+  "notation": {
+    "space_ends": ["A", "B"],
+    "fv_ends": ["a'", "b'"],
+    "tv_ends": ["a", "b"],
+    "aux_fv": ["b1'", "b2'"],
+    "aux_tv": ["b1", "b2"],
+    "loci": ["Locus of b'", "Locus of b"],
+    "angles": {
+      "theta": "θ",
+      "phi": "φ",
+      "alpha": "α",
+      "beta": "β"
+    }
+  },
+  "problem_text": "An 80 mm long line AB is inclined at an angle of 30° to the H.P. and 45° to the V.P. Its one end A is 20 mm above the H.P. and 10 mm in front of the V.P. Draw its projections. Find the position of the point B from the HP & the VP. Assume line AB to be in the first quadrant.",
+  "voiceover_waits": {
+    "B1": 1.5,
+    "B2": 1.5,
+    "B3-theta": 1.8,
+    "B3-phi": 1.8,
+    "B4": 1.2,
+    "B5": 1.5,
+    "B6": 1.2,
+    "B7": 2.0
+  }
+}

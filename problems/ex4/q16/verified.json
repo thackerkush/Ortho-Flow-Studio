@@ -1,0 +1,205 @@
+{
+  "id": "ex4_q16",
+  "exercise": "Ex.4",
+  "question": 16,
+  "title": "AB, TL 90, FV 65 at 45 to XY, A in VP below HP, B in third quadrant",
+  "status": "AWAITING_FACULTY_CONFIRM",
+  "projection": "first_angle",
+  "units": "mm",
+  "route": "TL_FV_ALPHA",
+  "ends": [
+    "a",
+    "b"
+  ],
+  "problem_text": "The front view of a line AB, 90 mm long, measures 65 mm and is inclined at 45° to the XY line. The point A is 20 mm below the H.P. and in the V.P. The point B is in the third quadrant. Draw the projections of the line and find its inclinations with the H.P. and the V.P.",
+  "given": {
+    "TL": 90,
+    "FV": 65,
+    "alpha": 45,
+    "dz_sign": -1,
+    "dy_sign": -1,
+    "A": {
+      "z": -20,
+      "y": 0
+    }
+  },
+  "asked": [
+    "theta",
+    "phi"
+  ],
+  "derived": {
+    "TL": 90.0,
+    "theta": 30.71,
+    "phi": 43.76,
+    "FV": 65.0,
+    "TV": 77.38,
+    "alpha": 45.0,
+    "beta": 53.56,
+    "dz": -45.96,
+    "dy": -62.25
+  },
+  "positions": {
+    "z_A": -20.0,
+    "y_A": 0.0,
+    "z_B": -65.96,
+    "y_B": -62.25,
+    "x_span": 45.96
+  },
+  "quadrants": {
+    "A": "in VP, below HP (boundary III/IV)",
+    "B": "III"
+  },
+  "coordinates_mm_xy_relative": {
+    "a'": [
+      0.0,
+      -20.0
+    ],
+    "b'": [
+      45.96,
+      -65.96
+    ],
+    "a": [
+      0.0,
+      0.0
+    ],
+    "b": [
+      45.96,
+      62.25
+    ],
+    "b1'": [
+      77.38,
+      -65.96
+    ],
+    "b1": [
+      77.38,
+      0.0
+    ],
+    "b2'": [
+      65.0,
+      -20.0
+    ],
+    "b2": [
+      65.0,
+      62.25
+    ]
+  },
+  "coordinates_note": "x from the end-A projector (A at x=0, line runs to +x); y: FV above XY = +z (height above HP), TV below XY = -y (y = distance in front of VP; behind VP plots ABOVE XY).",
+  "loci": {
+    "Locus of b'": {
+      "y": -65.96,
+      "through": "b1'"
+    },
+    "Locus of b": {
+      "y": 62.25,
+      "through": "b2"
+    }
+  },
+  "arcs": [
+    {
+      "centre": "a'",
+      "radius": 65.0,
+      "from": "b2'",
+      "to": "b'",
+      "class": "2H continuous"
+    },
+    {
+      "centre": "a",
+      "radius": 77.38,
+      "from": "b1",
+      "to": "b",
+      "class": "2H continuous"
+    }
+  ],
+  "traces": {
+    "HT": {
+      "t": -0.4351,
+      "x": -20.0,
+      "y_front": 27.09,
+      "h": [
+        -20.0,
+        -27.09
+      ],
+      "h'": [
+        -20.0,
+        0.0
+      ],
+      "on_segment": false,
+      "is_end_A": false
+    },
+    "VT": {
+      "t": 0.0,
+      "x": 0.0,
+      "z_above": -20.0,
+      "v'": [
+        0.0,
+        -20.0
+      ],
+      "v": [
+        0.0,
+        0.0
+      ],
+      "on_segment": true,
+      "is_end_A": true
+    }
+  },
+  "result_lines": [
+    "θ = 30.71° (to HP)",
+    "φ = 43.76° (to VP)"
+  ],
+  "layout": {
+    "extent_mm": {
+      "xmin": 0.0,
+      "xmax": 77.38,
+      "ymin": -65.96,
+      "ymax": 62.25,
+      "width": 77.38,
+      "height": 128.21
+    },
+    "scale_units_per_mm_max": 0.0499,
+    "result_box": "bottom-right",
+    "givens_box": "top-left"
+  },
+  "checks": {
+    "given_TL_diff": 0.0,
+    "given_FV_diff": 0.0,
+    "given_alpha_diff": 0.0,
+    "recompute_max_abs_diff": 0.0,
+    "sin2_theta_plus_sin2_phi": 0.739198,
+    "identity_TL2_eq_TV2_plus_dz2": 0.0,
+    "identity_TL2_eq_FV2_plus_dy2": 0.0,
+    "assumed_quadrant_ok": true,
+    "pass": true
+  },
+  "tolerance": {
+    "mm": 0.1,
+    "deg": 0.1
+  },
+  "scene_class_suggested": "Ex4LineScene (reads this file; no geometry computed in scene code)",
+  "faculty_sheet": {
+    "values": {
+      "theta": 50,
+      "phi": 28
+    },
+    "diffs": {
+      "theta": 19.29,
+      "phi": 15.76
+    },
+    "tolerance": {
+      "mm": 2.0,
+      "deg": 3.0
+    },
+    "status": "CONFLICT",
+    "note": "Sheet uses FV = 60 (question says 65) and shows θ and φ swapped; FV = 60 would give θ 28.13°, φ 48.19°."
+  },
+  "frame_path": [
+    "B1",
+    "B2",
+    "B3-α",
+    "B3-T2",
+    "B4",
+    "B5",
+    "B6",
+    "B3-θ",
+    "B7"
+  ]
+}

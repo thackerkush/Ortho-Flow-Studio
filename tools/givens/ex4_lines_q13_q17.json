@@ -1,0 +1,156 @@
+[
+ {
+  "id": "ex4_q13",
+  "question": 13,
+  "route": "ALPHA_BETA_FV",
+  "ends": [
+   "m",
+   "n"
+  ],
+  "assume_quadrant": "I",
+  "title": "MN, FV 50, alpha 30, beta 40, M in first quadrant",
+  "problem_text": "The front view and top view of a line MN is inclined at an angle of 30° and 40° respectively to reference line XY. The front view of line MN measures 50 mm. Point M is 15 mm above H.P. and 10 mm in front of V.P. Draw the projections of line MN and find its true length and true inclinations with the H.P. and the V.P. Assume line MN to be in the first quadrant.",
+  "given": {
+   "alpha": 30,
+   "beta": 40,
+   "FV": 50,
+   "A": {
+    "z": 15,
+    "y": 10
+   }
+  },
+  "asked": [
+   "TL",
+   "theta",
+   "phi"
+  ],
+  "sheet": {
+   "theta": 23,
+   "phi": 36
+  }
+ },
+ {
+  "id": "ex4_q14",
+  "question": 14,
+  "route": "TV_THETA_PHI",
+  "ends": [
+   "a",
+   "b"
+  ],
+  "assume_quadrant": null,
+  "title": "AB, TV 80, theta 45, phi 30, B in third quadrant",
+  "problem_text": "A line AB is having its end A 10 mm above the H.P. and 30 mm in front of the V.P. It is inclined at 45° to H.P. and 30° to V.P. The end B is below H.P. and behind V.P. Draw the projections of the line AB if the plan length is 80 mm. Also, find the true length of the line. (Plan = Top View, Elevation = Front View)",
+  "given": {
+   "TV": 80,
+   "theta": 45,
+   "phi": 30,
+   "dz_sign": -1,
+   "dy_sign": -1,
+   "A": {
+    "z": 10,
+    "y": 30
+   }
+  },
+  "asked": [
+   "TL"
+  ],
+  "sheet": {
+   "TL": 114
+  }
+ },
+ {
+  "id": "ex4_q15",
+  "question": 15,
+  "route": "ENDPROJ_FV_THETA",
+  "ends": [
+   "a",
+   "b"
+  ],
+  "assume_quadrant": null,
+  "title": "AB, end projectors 70, FV 90, theta 30, B below HP, both ends in front",
+  "problem_text": "The distance between the end projectors of a line AB is 70 mm and its elevation length is 90 mm. The line is inclined at 30° to the H.P. and both the ends of the line are in front of the V.P. The end A is 40 mm above the H.P. and the end B is below the H.P. Draw the projections of line AB if end A is 5 mm from V.P. Find the true length of the line and its inclination with V.P.",
+  "given": {
+   "dx": 70,
+   "FV": 90,
+   "theta": 30,
+   "dz_sign": -1,
+   "dy_sign": 1,
+   "A": {
+    "z": 40,
+    "y": 5
+   }
+  },
+  "asked": [
+   "TL",
+   "phi"
+  ],
+  "sheet": {
+   "TL": 112,
+   "phi": 37
+  }
+ },
+ {
+  "id": "ex4_q16",
+  "question": 16,
+  "route": "TL_FV_ALPHA",
+  "ends": [
+   "a",
+   "b"
+  ],
+  "assume_quadrant": null,
+  "title": "AB, TL 90, FV 65 at 45 to XY, A in VP below HP, B in third quadrant",
+  "problem_text": "The front view of a line AB, 90 mm long, measures 65 mm and is inclined at 45° to the XY line. The point A is 20 mm below the H.P. and in the V.P. The point B is in the third quadrant. Draw the projections of the line and find its inclinations with the H.P. and the V.P.",
+  "given": {
+   "TL": 90,
+   "FV": 65,
+   "alpha": 45,
+   "dz_sign": -1,
+   "dy_sign": -1,
+   "A": {
+    "z": -20,
+    "y": 0
+   }
+  },
+  "asked": [
+   "theta",
+   "phi"
+  ],
+  "sheet": {
+   "theta": 50,
+   "phi": 28
+  },
+  "sheet_note": "Sheet uses FV = 60 (question says 65) and shows θ and φ swapped; FV = 60 would give θ 28.13°, φ 48.19°."
+ },
+ {
+  "id": "ex4_q17",
+  "question": 17,
+  "route": "PHI_TV_BY",
+  "ends": [
+   "a",
+   "b"
+  ],
+  "assume_quadrant": "I",
+  "title": "AB, phi 30, TV 60, A 10 above HP 60 in front, B 20 in front",
+  "problem_text": "A line AB, inclined at 30° to the V.P. has its end A 10 mm above the H.P. and 60 mm in front of the V.P., while the end B is 20 mm in front of the V.P. The top view of the line measures 60 mm. Draw the projections of the line and find its true length and true inclination with the H.P. Assume line AB to be in the first quadrant.",
+  "given": {
+   "phi": 30,
+   "TV": 60,
+   "A": {
+    "z": 10,
+    "y": 60
+   },
+   "B": {
+    "y": 20
+   }
+  },
+  "asked": [
+   "TL",
+   "theta"
+  ],
+  "sheet": {
+   "TL": 80,
+   "theta": 40
+  },
+  "sheet_note": "Sheet writes B as 10 mm below XY; the question says 20 mm in front of the V.P. (only 20 mm gives TL = 80)."
+ }
+]
