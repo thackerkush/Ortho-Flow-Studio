@@ -45,16 +45,16 @@ Emit a `verified.json` per problem (all 7 params TL, theta, phi, FV, TV, alpha, 
 - Bounding-box overlap check on every label (>=2 mm clearance); fail -> reposition.
 
 # Hardware guardrails (i3-6006U / 8 GB / HDD)
-- Iteration: `manim -ql scene.py SceneName` (480p15) only.
-- Layout checks: `manim -ql -s scene.py SceneName` (static PNG of last frame); use `self.wait` markers + `-s` per key frame instead of full video whenever possible.
+- Iteration / Draft: `python -m manim -r 640,360 --fps 15 scene.py SceneName` (`360p15`; legacy `-ql` / `480p15` deprecated).
+- Layout checks: `python -m manim -r 640,360 --fps 15 -s scene.py SceneName` (static PNG of key frame; use `STOP_AT` + `-s` instead of full video whenever possible).
 - `/swarm`: max 2 parallel CODING agents. NEVER parallel renders; render strictly one at a time (sequential queue).
-- Final approved render only: `-qm` (720p30), or `-qh` (1080p60) only if explicitly approved. Never both.
+- Final approved render only: `python -m manim -r 1920,1080 --fps 30 scene.py SceneName` (`1080p30`; legacy `-qm` `720p30` / `-qh` `1080p60` deprecated).
 - Single `media_dir` (e.g. `media/`), delete partial_movie_files after final render; no more than 1 ffmpeg job at a time (`-threads 2`).
 - Close browser/IDE previews during render; if RAM >6.5 GB or render >10 min for a <=60 s scene -> abort, split the scene.
-- Batch by problem: finish (spec -> verify -> -ql -> -s check -> approve) before starting the next.
+- Batch by problem: finish (spec -> verify -> `360p15 -s` check -> approve) before starting the next.
 
 # Workflow per problem
-1. Verify (QC gate) -> 2. Spec -> 3. Code (Antigravity) -> 4. `-ql -s` check -> 5. `-ql` video -> 6. Faculty/user approval -> 7. Final `-qm` -> 8. `/learn` updates this skill.
+1. Verify (QC gate) -> 2. Spec -> 3. Code (Antigravity) -> 4. `360p15 -s` check -> 5. `360p15` draft video -> 6. Faculty/user approval -> 7. Final `1080p30` -> 8. `/learn` updates this skill.
 
 # Branch A topics (theory)
 Point in quadrants I–IV; HP/VP rotation; line positions: ∥HP&VP, ⟂HP, ⟂VP, ∥ one & inclined to other, inclined to both; traces.
@@ -77,7 +77,7 @@ Q1–Q5 points; Q6–Q17 lines (7-parameter solver); Q18–Q21 + E4/E5 3D room/r
 - **Pack files:** `verified.json` (coordinates, loci, arcs, derived values, `result_lines`, `frame_path`, `layout.scale_units_per_mm_max`, `checks`), `spec.md` (frame table), `ref.png` (reference plot).
 - **Per-problem loop (sequential):**
   1. Export `actual.json` (`coordinates_mm_xy_relative` + `derived`) and run `python tools/diff_actual.py problems/ex4/qNN/verified.json <actual.json>` -> must print `DIFF PASS`.
-  2. Static PNGs only (`STOP_AT=B5`, `STOP_AT=B7`, plus densest frame): `python -m manim -ql -s --media_dir media <scene.py> Ex4LineScene`.
+  2. Static PNGs only (`STOP_AT=B5`, `STOP_AT=B7`, plus densest frame): `python -m manim -r 640,360 --fps 15 -s --media_dir media <scene.py> Ex4LineScene`.
   3. Compare each PNG with `ref.png` (coordinates, line classes).
   4. Write `qc_report_<frame>.json` (`min_label_label_mm >= 2`, `min_label_stroke_mm >= 2`, `semantic_violations == []`) and stop for approval before video.
 

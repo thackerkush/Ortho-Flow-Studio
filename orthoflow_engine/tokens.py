@@ -1,0 +1,83 @@
+"""Token, render profile, route registry, and beat-hold loader for OrthoFlow."""
+
+from __future__ import annotations
+
+import json
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+CORE_DIR = REPO_ROOT / ".agent" / "skills" / "orthoflow" / "core"
+TOKENS_PATH = CORE_DIR / "style_tokens.json"
+PROFILES_PATH = CORE_DIR / "render_profiles.json"
+
+SUPPORTED_ROUTES: dict[str, dict[str, Any]] = {
+    "TL_THETA_PHI": {"implemented": True, "problems": ["Q6", "Q12"]},
+    "TL_TV_FV": {"implemented": False, "problems": ["Q7"]},
+    "TL_FV_BZ": {"implemented": False, "problems": ["Q8"]},
+    "ENDPROJ_POS": {"implemented": False, "problems": ["Q9"]},
+    "TL_THETA_BETA": {"implemented": False, "problems": ["Q10"]},
+    "ENDPROJ_PHI": {"implemented": False, "problems": ["Q11"]},
+    "ALPHA_BETA_FV": {"implemented": False, "problems": ["Q13"]},
+    "TV_THETA_PHI": {"implemented": False, "problems": ["Q14"]},
+    "ENDPROJ_FV_THETA": {"implemented": False, "problems": ["Q15"]},
+    "TL_FV_ALPHA": {"implemented": False, "problems": ["Q16"]},
+    "PHI_TV_BY": {"implemented": False, "problems": ["Q17"]},
+}
+IMPLEMENTED_ROUTES = tuple(k for k, v in SUPPORTED_ROUTES.items() if v["implemented"])
+
+
+@lru_cache(maxsize=1)
+def load_tokens() -> dict[str, Any]:
+    """Load and cache `.agent/skills/orthoflow/core/style_tokens.json`."""
+    return json.loads(TOKENS_PATH.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def load_profiles() -> dict[str, Any]:
+    """Load and cache `.agent/skills/orthoflow/core/render_profiles.json`."""
+    return json.loads(PROFILES_PATH.read_text(encoding="utf-8"))
+
+
+def validate_route(route: str) -> dict[str, Any]:
+    """Validate a problem route against supported routes; raise with supported list if unknown."""
+    if route not in SUPPORTED_ROUTES:
+        supported = ", ".join(SUPPORTED_ROUTES.keys())
+        raise ValueError(f"Unknown route {route!r}. Supported routes: {supported}")
+    info = SUPPORTED_ROUTES[route]
+    if not info["implemented"]:
+        impl = ", ".join(IMPLEMENTED_ROUTES)
+        raise NotImplementedError(
+            f"Route {route!r} is PENDING in Ex4LineScene (see docs/frames_extension.md). "
+            f"Implemented routes: {impl}"
+        )
+    return info
+
+
+def beat_hold(beat_id: str, segment_length: float | None = None) -> float:
+    """Return the wait hold (seconds) for a beat.
+
+    Today: returns fixed token holds from `style_tokens.json`.
+    Future (voiceover): `max(min_hold, segment_length + 0.5)` when audio sync is enabled.
+    """
+    timings = load_tokens()["timings"]
+    wait_defaults = timings.get("wait_defaults", {})
+    fixed_map = {
+        "INTRO_QUESTION": 1.2,
+        "INTRO_GIVEN": 1.2,
+        "B1": 1.0,
+        "B2": 0.9,
+        "B3-θ": 0.9,
+        "B3-φ": 0.9,
+        "B4": 0.9,
+        "B5": 0.9,
+        "B6": 0.9,
+        "B7": float(wait_defaults.get("B7", 2.0)),
+        "SLIDE_A": float(timings.get("end_slide_a_wait", 3.2)),
+        "SLIDE_B": float(timings.get("end_slide_b_wait", 2.8)),
+        "SLIDE_C": float(timings.get("end_slide_c_wait", 2.2)),
+    }
+    min_hold = fixed_map.get(beat_id, float(wait_defaults.get(beat_id, 0.9)))
+    _ = segment_length  # Reserved for future voiceover sync in docs/ROADMAP.md
+    return min_hold

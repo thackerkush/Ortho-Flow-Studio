@@ -1,3 +1,4 @@
+# LEGACY bootstrap script (v0); retained for historical setup reference only.
 import os
 from pathlib import Path
 
@@ -65,17 +66,17 @@ Emit a `verified.json` per problem (all 7 params TL, theta, phi, FV, TV, alpha, 
 - Cairo renderer only (never OpenGL on HD 520).
 - Bounding-box overlap check on every label (>=2 mm clearance); fail -> reposition.
 
-# Hardware guardrails (i3-6006U / 8 GB / HDD)
-- Iteration: `manim -ql scene.py SceneName` (480p15) only.
-- Layout checks: `manim -ql -s scene.py SceneName` (static PNG of last frame); use `self.wait` markers + `-s` per key frame instead of full video whenever possible.
+# Hardware guardrails (legacy v0 notes)
+- Iteration (legacy): `manim -ql scene.py SceneName` (legacy 480p15) only.
+- Layout checks (legacy): `manim -ql -s scene.py SceneName` (static PNG of last frame); use `self.wait` markers + `-s` per key frame instead of full video whenever possible.
 - `/swarm`: max 2 parallel CODING agents. NEVER parallel renders; render strictly one at a time (sequential queue).
-- Final approved render only: `-qm` (720p30), or `-qh` (1080p60) only if explicitly approved. Never both.
+- Final approved render (legacy): `-qm` (legacy 720p30), or `-qh` (legacy 1080p60) only if explicitly approved. Never both.
 - Single `media_dir` (e.g. `media/`), delete partial_movie_files after final render; no more than 1 ffmpeg job at a time (`-threads 2`).
 - Close browser/IDE previews during render; if RAM >6.5 GB or render >10 min for a <=60 s scene -> abort, split the scene.
-- Batch by problem: finish (spec -> verify -> -ql -> -s check -> approve) before starting the next.
+- Batch by problem (legacy): finish (spec -> verify -> -ql -> -s check -> approve) before starting the next.
 
-# Workflow per problem
-1. Verify (QC gate) -> 2. Spec -> 3. Code (Antigravity) -> 4. `-ql -s` check -> 5. `-ql` video -> 6. Faculty/user approval -> 7. Final `-qm` -> 8. `/learn` updates this skill.
+# Workflow per problem (legacy)
+1. Verify (QC gate) -> 2. Spec -> 3. Code (Antigravity) -> 4. legacy `-ql -s` check -> 5. legacy `-ql` video -> 6. Faculty/user approval -> 7. Final legacy `-qm` -> 8. `/learn` updates this skill.
 """
 
 GITIGNORE_CONTENT = """# Heavy media & cache
@@ -93,12 +94,12 @@ venv/
 README_STRUCTURE = """# OrthoFlow Studio — 102ES Pipeline Directory Map
 
 - `.agent/skills/` -> Reusable Antigravity `SKILL.md` modules (`edg-projections-points-lines`, etc.)
-- `adtw_references/` -> Local 480p ADTW Study reference MP4s, `.srt` captions, and `.info.json`
+- `adtw_references/` -> Local legacy 480p ADTW Study reference MP4s, `.srt` captions, and `.info.json`
 - `style_bible/` -> Extracted visual rules (`edg-adtw-core.md` + per-video JSONs)
 - `docs/` -> `102es_syllabus_rules.txt` (shared curriculum & problem bank)
 - `scenes/` -> Deterministic Manim CE scripts & `verified.json` per problem
 - `voiceovers/` -> Recorded human `.wav`/`.mp3` narration tracks per video
-- `renders/` -> Separated `drafts_ql/` (480p15) and `final_qm/` (720p30) exports
+- `renders/` -> Separated legacy `drafts_ql/` (480p15) and legacy `final_qm/` (720p30) exports
 - `media/` -> Single Manim working directory (clean `partial_movie_files` after renders)
 """
 

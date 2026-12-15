@@ -12,7 +12,9 @@
 | `scenes/assets/*.svg` | `scenes/assets/` | Asset author | `adtw_instruments.py` | Asset updates | Static SVGs (no `<text>` tags) |
 | `STANDARDS.md` | `docs/STANDARDS.md` | Maintainer | All agents | Before coding/QC | Sync with `style_tokens.json` |
 | `STANDARDS_v0.md` | `docs/archive/` | Archivist (**FROZEN**) | Audit / Diff | Historical reference | Do not edit or read from code |
-| Golden PNGs | `scenes/.../ex4_qNN/qNN_B5.png`, `_B7.png` | `manim` (`360p15`, `-s`) | Reviewer | Per-problem QC | `$env:STOP_AT="B7"; python -m manim -r 640,360 --fps 15 -s ...` |
+| `orthoflow_engine/` | `orthoflow_engine/*.py` | Engine author | `ex4_line_scene.py` | Engine updates | Tokens, instruments, geometry, labels, slides, QC |
+| `render.py`, `verify_constraints.py`, `doctor.py` | `tools/` | Pipeline author | CLI / CI | Pre-render & render | `python tools/render.py --pack q06 --keyframes` |
+| Golden PNGs | `scenes/.../ex4_qNN/qNN_*.png` | `tools/render.py` (`360p15`, `-s`) | Reviewer / Drift test | Per-problem QC | `python tools/render.py --pack q06 --keyframes --stop-at B5 B7 SLIDE_A SLIDE_B SLIDE_C` |
 | `actual.json` | `scenes/.../ex4_qNN/` | `Ex4LineScene` | `diff_actual.py` | At `STOP_AT` exit | Written automatically in `_export_and_qc` |
 | `qc_report_<frame>.json` | `scenes/.../ex4_qNN/` | `Ex4LineScene` | QC / Reviewer | At `STOP_AT` exit | Inspect `violations == []` |
 | `diff_actual.py` | `tools/diff_actual.py` | Tool author (**R/O**) | QC / Reviewer | After `actual.json` | `python tools/diff_actual.py problems/ex4/qNN/verified.json .../actual.json` |
@@ -20,18 +22,18 @@
 ## (a) Data Flow: Question to Final MP4
 1. Enter problem parameters in `tools/givens/<batch>.json`.
 2. Run `solve_lines.py` → outputs `problems/ex4/qNN/{verified.json, spec.md, ref.png}` and updates `_index.json`.
-3. Set `PROBLEM_PATH` and run `python -m manim -r 640,360 --fps 15 -s` (`360p15` profile; never `-ql`) at `STOP_AT=B5`, then `STOP_AT=B7` → writes `actual.json`, `qc_report_*.json`, and PNGs.
+3. Set `PROBLEM_PATH` and run `python -m manim -r 640,360 --fps 15 -s` (`360p15` profile; legacy `-ql` forbidden) at `STOP_AT=B5`, then `STOP_AT=B7` → writes `actual.json`, `qc_report_*.json`, and PNGs.
 4. Run `diff_actual.py` (`DIFF PASS`), verify `0` QC/semantic violations, and visually check PNGs vs `ref.png`.
 5. Unset `STOP_AT`; render draft (`360p15`: `-r 640,360 --fps 15`) or final (`1080p30`: `-r 1920,1080 --fps 30`, Cairo + `libx264`) one video at a time into `renders/`, then remove `partial_movie_files`.
 
 ## (b) Edit Permissions for Antigravity
-- **May edit:** `scenes/`, `scenes/assets/`, `docs/STANDARDS.md`, `docs/ASSET_MAP.md`, `.agent/skills/orthoflow/core/style_tokens.json`, `renders/`, conversation artifacts.
+- **May edit:** `orthoflow_engine/`, `tools/render.py`, `tools/verify_constraints.py`, `tools/doctor.py`, `tests/`, `scenes/`, `scenes/assets/`, `docs/STANDARDS.md`, `docs/ASSET_MAP.md`, `docs/ROADMAP.md`, `.agent/skills/orthoflow/`, `renders/`, conversation artifacts.
 - **Read-Only (NEVER edit):** `tools/solve_lines.py`, `tools/diff_actual.py`, geometry/derived fields in `problems/ex4/qNN/verified.json`, `docs/archive/STANDARDS_v0.md`, frozen `edg-adtw-core` v1.0.
 
 ## (c) Installing & Validating a Claude-Delivered Pack
 1. Place `install_pack.py` beside the zip and run: `python install_pack.py --target "F:\Projects\OrthoFlow Studio"` (verify zip `MANIFEST` and `problems/ex4/_index.json` once `install_pack.py` is shipped).
 2. Confirm solver integrity: `python -c "import json,pathlib; v=json.loads(pathlib.Path('problems/ex4/qNN/verified.json').read_text()); assert v['checks']['pass']"`
-3. Run static QC & coordinate diff (`360p15` profile, not `-ql`): `$env:PROBLEM_PATH="problems/ex4/qNN/verified.json"; $env:STOP_AT="B7"; python -m manim -r 640,360 --fps 15 -s --media_dir media scenes/phase_1_lines_and_points/ex4_line_scene.py Ex4LineScene` followed by `python tools/diff_actual.py problems/ex4/qNN/verified.json scenes/phase_1_lines_and_points/ex4_qNN/actual.json`.
+3. Run static QC & coordinate diff (`360p15` profile; legacy `-ql` forbidden): `$env:PROBLEM_PATH="problems/ex4/qNN/verified.json"; $env:STOP_AT="B7"; python -m manim -r 640,360 --fps 15 -s --media_dir media scenes/phase_1_lines_and_points/ex4_line_scene.py Ex4LineScene` followed by `python tools/diff_actual.py problems/ex4/qNN/verified.json scenes/phase_1_lines_and_points/ex4_qNN/actual.json`.
 
 ## (d) Standard-Change Co-Update Checklist
 - [ ] `.agent/skills/orthoflow/core/style_tokens.json` (and `render_profiles.json` if render/FPS changes)

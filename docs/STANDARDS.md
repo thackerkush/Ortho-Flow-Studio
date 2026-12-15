@@ -13,7 +13,7 @@ Machine-readable tokens live in `.agent/skills/orthoflow/core/style_tokens.json`
 
 ## 3. Angle Arcs & View Labels (No Leaders)
 - **Hybrid staggered arcs:** True inclinations `θ`/`φ` use inner radius `angles.r1_mm` (`colors.angle`); apparent inclinations `α`/`β` use outer radius `angles.r2_mm` (`colors.accent`).
-- **Label placement (`angles.no_leaders=true`):** Multi-candidate radial/opposite-pocket search keeps every angle label directly beside its own color-matched arc with **no leader pointers**, outside other angle sectors (`check_angle_semantic`), `>= 2.0 mm` from all strokes/labels. `FV`, `TV`, and `TL` tags are placed at `B7` via `place_segment_label_smart`.
+- **Label placement (`angles.no_leaders=true`):** Angle labels use the full form (e.g. `"θ=30°"`) by default and fall back to the symbol only (`"θ"`) when the full label cannot keep `>= 2.0 mm` clearance; QC must list every fallback (`label`, `problem_id`). Multi-candidate radial/opposite-pocket search keeps every angle label beside its own color-matched arc with **no leader pointers**, outside other angle sectors (`check_angle_semantic`), `>= 2.0 mm` from all strokes/labels. `FV`, `TV`, and `TL` tags are placed at `B7` via `place_segment_label_smart`.
 
 ## 4. Virtual Instruments (`scenes/assets/*.svg`)
 - **Roller scale (`adtw_roller_scale.svg`):** Curved-corner trapezoid body; graduated `0..max(instruments.roller_length_mm, vertical_span + scale_margin_mm)` mm so long vertical end-projectors (`b'↔b`) fit; placed with `layout.roller_edge_gap` perpendicular offset so lines stay visible; glides via `Transform`, parks scaled (`instruments.roller_park_scale`) bottom-left (`B5`), fades out at `B7`.
@@ -25,7 +25,7 @@ Machine-readable tokens live in `.agent/skills/orthoflow/core/style_tokens.json`
 - **Result card (`B7` only):** Appears **only after all steps complete**, corner `DOWN+RIGHT` (`DOWN+LEFT` on overlap; `card_presets.result`). `format_result_lines` outputs `verified["result_lines"]` as data, normalizing paired `"b: ..."` space-point lines to uppercase `"B: <z> mm above HP,"` + `"   <y> mm in front of VP"` (`result_format`).
 - **Implemented `Ex4LineScene` steps:** `B1` (`XY`) -> `B2` (end-A projector, `a'`, `a`, dims `dim_offset_a_mm`) -> `B3-θ` (`ref_ap`, protractor + TL `b1'`) -> `B3-φ` (`ref_a`, protractor + TL `b2`) -> `B4` (fade TL dims, draw loci) -> `B5` (project `b1'→b1`, `b2→b2'`, park roller, compass arcs) -> `B6` (`b'`, `b`, end projector, faint views) -> `B7` (HB `FV`/`TV`, `α`/`β`, `FV`/`TV`/`TL` tags, `RESULT`).
 - **3-Slide Ending (`STOP_AT` unset):** Full `#FFFFFF` backdrop (`layout.backdrop_width x height`, `scene_z_order.backdrop`) -> **Slide A** (2-column unabbreviated `full_step_records`, `card_presets.summary_card`) -> **Slide B** (split `GIVEN | RESULT`, `card_presets.slide_b`) -> **Slide C** (remove `steps_box` & content behind backdrop, fade backdrop out to reveal clean final figure).
-- **Render profiles (`profiles`):** Keyframe/draft `360p15` (`640x360`, 15 fps; static PNGs via `-r 640,360 --fps 15 -s`, never `-ql`); Final `1080p30` (`1920x1080`, 30 fps); Cairo + CPU `libx264`; sequential renders (`profiles.one_parallel_render_max=1`).
+- **Render profiles (`profiles`):** Keyframe/draft `360p15` (`640x360`, 15 fps; static PNGs via `-r 640,360 --fps 15 -s`, legacy `-ql` forbidden); Final `1080p30` (`1920x1080`, 30 fps); Cairo + CPU `libx264`; sequential renders (`profiles.one_parallel_render_max=1`).
 
 ## 6. Route Coverage (`Ex4LineScene` vs `docs/frames_extension.md`)
 | Route | Frame Path | Scene Status |
@@ -42,9 +42,9 @@ Machine-readable tokens live in `.agent/skills/orthoflow/core/style_tokens.json`
 | `TL_FV_ALPHA` (Q16) | `B1 → B2 → B3-α → B3-T2 → B4 → B5 → B6 → B3-θ → B7` | Pending (`B3-α`, `B3-T2`, post-B6 `B3-θ`) |
 | `PHI_TV_BY` (Q17) | `B1 → B2 → B3-φ → B4 → B5 → B6 → B3-θ → B7` | Pending (order, TV radius, post-B6 `B3-θ`) |
 
-## 7. Pack Schema (`problems/ex4/qNN/`)
+## 7. Pack Schema (`problems/ex4/qNN/`, `schema_version` `"1.0"`)
 - **`verified.json` fields read by `ex4_line_scene.py`:**
-  - `id: str`, `exercise: str`, `question: int`, `ends: list[str]` (default `["a","b"]`), `problem_text: str`, `frame_path: list[str]` (step IDs).
+  - `schema_version?: str` (default `"1.0"`), `id: str`, `exercise: str`, `question: int`, `ends: list[str]` (default `["a","b"]`), `problem_text: str`, `frame_path: list[str]` (step IDs).
   - `layout: {scale_units_per_mm_max: float (units/mm), extent_mm: {xmax: float, ymin: float, ymax: float} (mm)}`.
   - `given: {TL?: float, theta?: float, phi?: float, FV?: float, TV?: float, A?: {z: float, y: float}}` (mm/deg; builds `Given` card).
   - `derived: dict[str, float]` (`TL`, `theta`, `phi`, `alpha`, `beta` in mm/deg; echoed to `actual.json`).
@@ -52,4 +52,5 @@ Machine-readable tokens live in `.agent/skills/orthoflow/core/style_tokens.json`
   - `loci: dict[str, {y: float}]` (keys `"Locus of <b'>"`, `"Locus of <b>"` in mm); `arcs: list[{centre: str, from: str, to: str, radius: float}]` (mm).
   - `result_lines: list[str]` (scalar lines e.g. `"FV (a'b') = 56.57 mm"`, `"α = 45.00°"`, plus two `"b: <val> mm ..."` HP/VP lines normalized by `format_result_lines` to `"B: <z>,\n   <y>"`).
   - `faculty_sheet?: dict` (optional handwritten-sheet comparison with `values`, `diffs`, `status`: `MATCH`/`CONFLICT`; informational only — follow `problem_text`, never change geometry to match it).
+  - `voiceover?: {file: str, segments: list[{beat: str, start: float, end: float}]}` (optional, currently ignored; reserved per `docs/ROADMAP.md`).
 - **`spec.md` & `ref.png`:** `spec.md` provides `1. Given & Required`, `2. Verified Coordinates & Step Order`, and `3. Antigravity Scene Spec`; `ref.png` is the Matplotlib ground-truth plot checked against B7 renders.

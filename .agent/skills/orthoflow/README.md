@@ -1,36 +1,40 @@
-# OrthoFlow Studio (`orthoflow` v1.1)
+# OrthoFlow Studio (`orthoflow` Skill)
 
 Modular BIS SP-46 / ADTW Study video pipeline for 102ES Engineering Graphics (Ex.4).
 
-## Tree
-```text
-.agent/skills/orthoflow/
-├── README.md
-├── core/ (SKILL.md, style_tokens.json, render_profiles.json, layout.md, instruments.md, qc_checklist.md, lib/)
-├── families/ (pts_quadrants, line_TL_theta_phi, line_two_of_six, line_endproj_multiquadrant, line_3d_word)
-└── problems/ (ex4_qNN.json)
-```
+## Directory Map
+- `.agent/skills/orthoflow/SKILL.md`: Top-level default entrypoint (~90 lines).
+- `.agent/skills/orthoflow/CONSTRAINTS.md`: Engine & QC constraint reference (loaded only on engine edits or QC failures).
+- `.agent/skills/orthoflow/core/`: `style_tokens.json`, `render_profiles.json`, `SKILL.md` (`v1.1` bible).
+- `orthoflow_engine/`: Reusable Python package (`tokens.py`, `instruments.py`, `geometry.py`, `labels.py`, `slides.py`, `qc.py`).
+- `scenes/phase_1_lines_and_points/ex4_line_scene.py`: Slim parameterized `Ex4LineScene` (~250 lines).
+- `scenes/assets/`: Calibrated SVGs (`adtw_*.svg`, no `<text>` tags) & `adtw_instruments.py`.
+- `tools/`: `solve_lines.py` (R/O), `diff_actual.py` (R/O), `verify_constraints.py`, `doctor.py`, `render.py`.
+- `problems/ex4/qNN/`: `verified.json` (R/O geometry), `spec.md`, `ref.png`, and `_index.json`.
+- `voiceovers/<problem_id>/`: Future voiceover assets (`script.md`, audio, optional `.srt`; see `docs/ROADMAP.md`).
+- `tests/`: Solver verification tests across all 11 routes and golden pixel-drift tests.
 
-## Family Routing (Ex.4 Q1–Q21, E1–E5)
-| Family | Problems | Status |
-|---|---|---|
-| `pts_quadrants` | Q1–Q5 | Stub |
-| `line_TL_theta_phi` | Q6, Q12 | Active |
-| `line_two_of_six` | Q7–Q9, Q10, Q13, Q16, E1–E3 | Stub |
-| `line_endproj_multiquadrant` | Q11, Q14, Q15, Q17 | Stub |
-| `line_3d_word` | Q18–Q21, E4, E5 | Stub |
+## Routing Table (Problem Type -> Route -> Scene Status)
+| Problem Type / Given Set | Route | Problems | Frame Path | Scene Status |
+|---|---|---|---|---|
+| `TL, θ, φ, A` | `TL_THETA_PHI` | Q6, Q12 | `B1→B2→B3-θ→B3-φ→B4→B5→B6→B7` | **Implemented** (`Ex4LineScene`) |
+| `TL, TV, FV, A` | `TL_TV_FV` | Q7 | `B1→B2→B3-T1→B3-T2→B4→B5→B6→B7` | Pending (`B3-T1`, `B3-T2`) |
+| `TL, FV, A, B.z` | `TL_FV_BZ` | Q8 | `B1→B2→B3-T2→B4→B5→B6→B3-θ→B7` | Pending (`B3-T2`, post-B6 `B3-θ`) |
+| `dx, A, B` | `ENDPROJ_POS` | Q9 | `B1→B2→B4→B5→B6→B3-θ→B3-φ→B7→B8` | Pending (post-B6 `B3-θ/φ`, `B8`) |
+| `TL, θ, β, A` | `TL_THETA_BETA` | Q10 | `B1→B2→B3-θ→B4→B3-β→B6→B3-φ→B7` | Pending (`B3-β`, post-B6 `B3-φ`) |
+| `dx, φ, A, B.y` | `ENDPROJ_PHI` | Q11 | `B1→B2→B4→B3-φ→B5→B6→B3-θ→B7→B8` | Pending (order, post-B6 `B3-θ`, `B8`) |
+| `α, β, FV, A` | `ALPHA_BETA_FV` | Q13 | `B1→B2→B3-α→B3-β→B4→B5→B6→B3-θ→B3-φ→B7` | Pending (`B3-α`, `B3-β`) |
+| `TV, θ, φ, A` | `TV_THETA_PHI` | Q14 | `B1→B2→B3-TV→B3-φ→B4→B5→B6→B7` | Pending (`B3-TV`) |
+| `dx, FV, θ, A` | `ENDPROJ_FV_THETA` | Q15 | `B1→B2→B3-θ→B4→B5→B3-φ→B7` | Pending (`B2` variant, order) |
+| `TL, FV, α, A` | `TL_FV_ALPHA` | Q16 | `B1→B2→B3-α→B3-T2→B4→B5→B6→B3-θ→B7` | Pending (`B3-α`, `B3-T2`) |
+| `φ, TV, A, B.y` | `PHI_TV_BY` | Q17 | `B1→B2→B3-φ→B4→B5→B6→B3-θ→B7` | Pending (order, TV radius) |
 
-## 5-Command Workflow
-1. Validate JSON & solver: `python -m unittest` (QC gate `sin^2(theta)+sin^2(phi)<=1`).
-2. Static mid-frame PNG: `python -m manim -ql -s --media_dir media <scene.py> <Scene> # STOP_AT=B5`.
-3. Static final-frame PNG: `python -m manim -ql -s --media_dir media <scene.py> <Scene> # STOP_AT=B7, 0 QC violations`.
-4. Draft video (360p15): `python -m manim -r 640,360 --fps 15 --media_dir media <scene.py> <Scene>`.
-5. Final video (1080p30): `python -m manim -r 1920,1080 --fps 30 --media_dir media <scene.py> <Scene>` (1 parallel render max, Cairo only).
-
-## Token & New-Family Rules
-- **Tokens:** Never hardcode hexes/sizes/timings; load `core/style_tokens.json` & `core/render_profiles.json` via `OrthoFlowBaseScene`.
-- **New Family:** Add `families/<name>/SKILL.md`, `solver.py`, `scene_template.py` (subclassing `OrthoFlowBaseScene`), and `tests/`.
+## How to Add a Route or Family
+1. Add givens entry to `tools/givens/*.json` and run `tools/solve_lines.py` (pack owner) to emit `verified.json`, `spec.md`, `ref.png`.
+2. Implement any new frame builders (e.g., `B3-T1`, `B3-α`, `B8`) in `orthoflow_engine/` + `ex4_line_scene.py`, flip `implemented: True` in `orthoflow_engine/tokens.py`, and update `docs/STANDARDS.md`.
+3. Add a solver test in `tests/test_solvers.py`, run `tools/render.py --keyframes --stop-at B5 B7 SLIDE_A SLIDE_B SLIDE_C --contact-sheet`, check `diff_actual.py` (`DIFF PASS`), and approve goldens before video renders.
 
 ## Changelog
-- **v1.1:** Modular `core/lib`, 9-point QC gate (`qc.py`), instrument canvas-clamping & UI fade/park, centered Intro, `"Required:"` in Given, uppercase Result, 3-slide ending.
+- **v1.2:** Extracted `orthoflow_engine/`, slimmed `ex4_line_scene.py` (~242 lines), added `tools/render.py`, `tools/verify_constraints.py`, `tools/doctor.py`, `SLIDE_A/B/C` `STOP_AT` goldens, angle-label fallback QC tracking, `beat_timestamps.json`, and `docs/ROADMAP.md`.
+- **v1.1:** Modular `core/lib`, 9-point QC gate, instrument canvas-clamping & UI fade/park, 3-slide ending, `360p15`/`1080p30` profiles.
 - **v1.0:** Frozen `edg-adtw-core` baseline (superseded).

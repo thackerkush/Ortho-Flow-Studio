@@ -2,6 +2,7 @@
 adtw_references/
 media/
 renders/
+partial_movie_files/
 voiceovers/*.wav
 voiceovers/*.mp3
 __pycache__/
