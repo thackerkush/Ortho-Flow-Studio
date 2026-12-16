@@ -50,7 +50,8 @@ This file is the **only** skill file loaded by default. Load additional files st
 - Implemented in `Ex4LineScene`: `TL_THETA_PHI` (`q06`, `q12`).
 - Unknown routes raise `ValueError` listing all 11 supported routes; pending routes (`q07`–`q11`, `q13`–`q17`) raise `NotImplementedError` pointing to `docs/frames_extension.md`.
 
-## Tests
+## Tests & Review
 ```powershell
 python -m unittest discover -s tests -v
 ```
+Review: `python tools/push_review.py --name <slug> --pack <ids>`

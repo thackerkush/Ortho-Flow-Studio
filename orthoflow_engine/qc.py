@@ -9,9 +9,9 @@ from typing import Callable
 import numpy as np
 from manim import LEFT, Text
 
-from .geometry import aabb_to_segments_mm, bbox_clearance_units, extract_segments_from_mobject
+from .geometry import aabb_to_segments_mm, bbox_clearance_units, extract_segments_from_mobject, polyline_min_dist_mm
 from .instruments import check_instrument_overlaps
-from .labels import check_angle_semantic
+from .labels import check_angle_semantic, check_label_side
 from .tokens import load_tokens
 
 
@@ -80,6 +80,7 @@ def export_and_qc(
     active_instrument: object | None,
     ui_cards: list[tuple[str, object]],
     locus_max_x_mm: float,
+    stagger_info: dict | None = None,
 ) -> dict[str, object]:
     """Export `actual.json` (when all dots exist) and `qc_report_<frame>.json`; fail on violations."""
     tok = load_tokens()
@@ -137,6 +138,54 @@ def export_and_qc(
         for k, (_, owner) in strokes_tracked.items()
         if owner in angle_specs
     ]
+    angle_arc_keys = {"θ": "arc_theta", "φ": "arc_phi", "α": "arc_alpha", "β": "arc_beta"}
+    max_arc_dist_mm = float(tok["angles"]["max_label_arc_dist_mm"])
+    min_arc_gap_mm = float(tok["angles"]["arc_arc_min_gap_mm"])
+    wedge_margin_deg = float(tok["angles"]["label_wedge_margin_deg"])
+
+    arc_arc_gap_violations: list[dict[str, object]] = []
+    active_arcs = [(sym, stroke_segments[k][0]) for sym, k in angle_arc_keys.items() if k in stroke_segments]
+    for i in range(len(active_arcs)):
+        sym_i, segs_i = active_arcs[i]
+        for j in range(i + 1, len(active_arcs)):
+            sym_j, segs_j = active_arcs[j]
+            gap_mm = polyline_min_dist_mm(segs_i, segs_j, scale)
+            if gap_mm < min_arc_gap_mm:
+                arc_arc_gap_violations.append(
+                    {"pair": [sym_i, sym_j], "gap_mm": round(gap_mm, 3), "min_allowed_mm": min_arc_gap_mm}
+                )
+
+    label_side_violations: list[dict[str, object]] = []
+    for lbl_name, lbl_mob in labels_tracked:
+        if lbl_name in angle_specs:
+            v = check_label_side(lbl_name, pt_to_mm(lbl_mob.get_center()), angle_specs[lbl_name], wedge_margin_deg)
+            if v is not None:
+                label_side_violations.append(v)
+
+    label_arc_distance_violations: list[dict[str, object]] = []
+    for lbl_name, lbl_mob in labels_tracked:
+        own_key = angle_arc_keys.get(lbl_name)
+        if not own_key or own_key not in stroke_segments:
+            continue
+        own_dist = aabb_to_segments_mm(lbl_mob, stroke_segments[own_key][0], scale)
+        other_dists = {
+            other_sym: aabb_to_segments_mm(lbl_mob, stroke_segments[other_key][0], scale)
+            for other_sym, other_key in angle_arc_keys.items()
+            if other_sym != lbl_name and other_key in stroke_segments
+        }
+        closest_other_sym = min(other_dists, key=other_dists.get) if other_dists else None
+        closest_other_mm = other_dists[closest_other_sym] if closest_other_sym else float("inf")
+        if own_dist > max_arc_dist_mm or own_dist >= closest_other_mm:
+            label_arc_distance_violations.append(
+                {
+                    "label": lbl_name,
+                    "own_arc_mm": round(own_dist, 3),
+                    "max_allowed_mm": max_arc_dist_mm,
+                    "closest_other_arc": closest_other_sym,
+                    "closest_other_mm": round(closest_other_mm, 3) if closest_other_sym else None,
+                }
+            )
+
     instrument_overlaps = check_instrument_overlaps(active_instrument, ui_cards, labels_tracked, exported_dots)
     locus_violations = check_locus_regression(verified, labels_tracked, pt_to_mm, locus_max_x_mm)
 
@@ -145,6 +194,9 @@ def export_and_qc(
         + label_stroke_violations
         + semantic_violations
         + angle_leader_violations
+        + arc_arc_gap_violations
+        + label_side_violations
+        + label_arc_distance_violations
         + instrument_overlaps
         + locus_violations
     )
@@ -161,6 +213,10 @@ def export_and_qc(
         "label_stroke_violations": label_stroke_violations,
         "semantic_violations": semantic_violations,
         "angle_leader_violations": angle_leader_violations,
+        "arc_arc_gap_violations": arc_arc_gap_violations,
+        "label_side_violations": label_side_violations,
+        "label_arc_distance_violations": label_arc_distance_violations,
+        "arc_stagger": stagger_info or {},
         "instrument_overlaps": instrument_overlaps,
         "locus_regression_violations": locus_violations,
         "angle_label_fallbacks": list(angle_label_fallbacks),

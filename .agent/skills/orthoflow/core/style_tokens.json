@@ -169,9 +169,21 @@
     "draw_run_time": 0.8
   },
   "angles": {
+    "radii_mm": {
+      "theta": 20.0,
+      "phi": 26.0,
+      "alpha": 36.0,
+      "beta": 42.0
+    },
+    "arc_stagger_step_mm": 6.0,
+    "max_stagger_step_mm": 10.0,
+    "arc_arc_min_gap_mm": 4.0,
+    "label_wedge_margin_deg": 8.0,
+    "label_bisector_offset_mm": 5.0,
     "r1_mm": 20.0,
     "r2_mm": 36.0,
     "r2_legacy_mm": 34.0,
+    "max_label_arc_dist_mm": 9.0,
     "no_leaders": true
   },
   "halo_mm": 0.6,
@@ -233,7 +245,10 @@
     "roller_edge_gap": 0.045,
     "x0_compact": -1.55,
     "x0_wide": -1.85,
+    "x0_wide_min": -3.05,
     "xmax_wide_threshold_mm": 75.0,
+    "locus_label_width_est_mm": 28.0,
+    "drawing_zone_right_safe": 3.55,
     "xy_min_x_mm": -22.0,
     "xy_max_x_min_mm": 84.0,
     "xy_max_x_extra_mm": 16.0,

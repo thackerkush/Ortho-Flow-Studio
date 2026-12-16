@@ -37,6 +37,7 @@ Modular BIS SP-46 / ADTW Study video pipeline for 102ES Engineering Graphics (Ex
 
 ## Changelog
 - **v1.3 (v1.1-q14):** Implemented route `TV_THETA_PHI` (Ex.4 Q14, `B3-TV` step + pre-B7 TL suppression).
+- Review: `python tools/push_review.py --name <slug> --pack <ids>`
 - **v1.2.1 (v1.0.1-skill):** Added `goldens/ex4_q06/` + `MANIFEST.sha256` + `tools/approve_golden.py`, removed legacy `core/lib/`, `core/SKILL.md`, `families/`, `ex4_q06_trial/`, and bootstrap script; made `orthoflow_engine` lazy (Manim-free import); expanded `verify_constraints.py` (reports scan, token bounds, nested SKILL/solver guards) & `tests/`.
 - **v1.2:** Extracted `orthoflow_engine/`, slimmed `ex4_line_scene.py`, added `tools/render.py`, `tools/verify_constraints.py`, `tools/doctor.py`, `SLIDE_A/B/C` `STOP_AT` goldens, angle-label fallback QC tracking, `beat_timestamps.json`, and `docs/ROADMAP.md`.
 - **v1.1:** Modular `core/lib`, 9-point QC gate, instrument canvas-clamping & UI fade/park, 3-slide ending, `360p15`/`1080p30` profiles.

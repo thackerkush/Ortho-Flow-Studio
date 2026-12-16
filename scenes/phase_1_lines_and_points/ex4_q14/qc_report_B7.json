@@ -2,17 +2,37 @@
   "problem_id": "ex4_q14",
   "stop_at": "B7",
   "label_count": 25,
-  "min_clearance_mm": 2.203,
-  "min_label_label_mm": 2.57,
-  "min_label_stroke_mm": 2.203,
+  "min_clearance_mm": 2.04,
+  "min_label_label_mm": 2.672,
+  "min_label_stroke_mm": 2.04,
   "violations": [],
   "label_label_violations": [],
   "label_stroke_violations": [],
   "semantic_violations": [],
   "angle_leader_violations": [],
+  "arc_arc_gap_violations": [],
+  "label_side_violations": [],
+  "label_arc_distance_violations": [],
+  "arc_stagger": {
+    "base_step_mm": 6.0,
+    "stagger_step_mm": 9.0,
+    "adjusted": true,
+    "min_arc_gap_mm": 4.478,
+    "radii_mm": {
+      "\u03b8": 20.0,
+      "\u03c6": 26.0,
+      "\u03b1": 30.0,
+      "\u03b2": 48.0
+    }
+  },
   "instrument_overlaps": [],
   "locus_regression_violations": [],
-  "angle_label_fallbacks": [],
+  "angle_label_fallbacks": [
+    {
+      "label": "\u03c6",
+      "problem_id": "ex4_q14"
+    }
+  ],
   "line_class_check": {
     "hb_4_0": [
       "a'b' FV (4.0, #0F172A)",

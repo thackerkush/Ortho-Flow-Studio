@@ -55,6 +55,13 @@ def check_tokens_and_profiles(errors: list[str]) -> dict:
         errors.append("style_tokens: font.italics_allowed must be false")
     if tokens["angles"].get("no_leaders") is not True:
         errors.append("style_tokens: angles.no_leaders must be true")
+    radii = tokens["angles"].get("radii_mm", {})
+    if radii != {"theta": 20.0, "phi": 26.0, "alpha": 36.0, "beta": 42.0}:
+        errors.append(f"style_tokens: angles.radii_mm mismatch: {radii}")
+    if float(tokens["angles"].get("arc_stagger_step_mm", 0)) != 6.0:
+        errors.append("style_tokens: angles.arc_stagger_step_mm must be 6.0")
+    if float(tokens["angles"].get("arc_arc_min_gap_mm", 0)) < 4.0:
+        errors.append("style_tokens: angles.arc_arc_min_gap_mm must be >= 4.0")
     if int(tokens["timings"].get("max_simultaneous_animations", 99)) > 2:
         errors.append("style_tokens: timings.max_simultaneous_animations must be <= 2")
     if float(tokens["timings"].get("max_run_time", 99)) > 1.5:
@@ -167,6 +174,29 @@ def check_skill_and_solver_uniqueness(errors: list[str]) -> None:
             errors.append(f"unexpected second solver file: {p.relative_to(REPO_ROOT)}")
 
 
+def check_push_review_tool(errors: list[str]) -> None:
+    """Verify tools/push_review.py exists and cannot target protected branch main."""
+    pr = REPO_ROOT / "tools" / "push_review.py"
+    if not pr.exists():
+        errors.append("missing tools/push_review.py")
+        return
+    src = pr.read_text(encoding="utf-8")
+    tree = ast.parse(src, filename=str(pr))
+    default_ok = False
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for tgt in node.targets:
+                if isinstance(tgt, ast.Name) and tgt.id == "DEFAULT_BRANCH":
+                    if isinstance(node.value, ast.Constant) and node.value.value == "review":
+                        default_ok = True
+                    else:
+                        errors.append("tools/push_review.py: DEFAULT_BRANCH must be 'review'")
+    if not default_ok:
+        errors.append("tools/push_review.py: missing DEFAULT_BRANCH = 'review'")
+    if '"main"' not in src or "FORBIDDEN_BRANCHES" not in src:
+        errors.append("tools/push_review.py: must guard against targeting 'main'")
+
+
 def check_qc_reports(errors: list[str]) -> tuple[int, list[dict]]:
     """Scan scenes/**/qc_report_*.json for zero violations and collect angle-label fallbacks."""
     reports = sorted((REPO_ROOT / "scenes").rglob("qc_report_*.json"))
@@ -174,7 +204,15 @@ def check_qc_reports(errors: list[str]) -> tuple[int, list[dict]]:
     for rep_path in reports:
         rep = json.loads(rep_path.read_text(encoding="utf-8"))
         rel = rep_path.relative_to(REPO_ROOT)
-        for key in ("violations", "angle_leader_violations", "instrument_overlaps", "locus_regression_violations"):
+        for key in (
+            "violations",
+            "angle_leader_violations",
+            "instrument_overlaps",
+            "locus_regression_violations",
+            "label_arc_distance_violations",
+            "arc_arc_gap_violations",
+            "label_side_violations",
+        ):
             vals = rep.get(key) or []
             if vals:
                 errors.append(f"{rel}: {key} non-empty ({len(vals)}): {vals[:2]}")
@@ -209,6 +247,7 @@ def main() -> int:
     check_python_sources(errors, tokens)
     check_legacy_flags(errors)
     check_skill_and_solver_uniqueness(errors)
+    check_push_review_tool(errors)
 
     report_count, fallbacks = (0, []) if args.no_reports else check_qc_reports(errors)
 

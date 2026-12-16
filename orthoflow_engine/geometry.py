@@ -24,8 +24,14 @@ def compute_sheet_transform(
     if xmax <= thresh:
         x0 = float(layout_tok["x0_compact"])
     else:
-        locus_right_est_mm = max(float(layout_tok["ref_max_x_min_mm"]), xmax + float(layout_tok["ref_max_x_extra_mm"])) + 28.0
-        x0 = max(-3.05, min(float(layout_tok["x0_wide"]), 3.55 - locus_right_est_mm * scale))
+        locus_right_est_mm = (
+            max(float(layout_tok["ref_max_x_min_mm"]), xmax + float(layout_tok["ref_max_x_extra_mm"]))
+            + float(layout_tok["locus_label_width_est_mm"])
+        )
+        x0 = max(
+            float(layout_tok["x0_wide_min"]),
+            min(float(layout_tok["x0_wide"]), float(layout_tok["drawing_zone_right_safe"]) - locus_right_est_mm * scale),
+        )
 
     def mm_pt(x_mm: float, y_mm: float) -> np.ndarray:
         return np.array([x0 + x_mm * scale, xy_y + y_mm * scale, 0.0])
@@ -339,6 +345,107 @@ def aabb_to_segments_mm(mob: Text, segments: list[tuple[float, float, float, flo
     return best / scale
 
 
+def segment_to_segment_dist(
+    ax1: float, ay1: float, ax2: float, ay2: float,
+    bx1: float, by1: float, bx2: float, by2: float,
+) -> float:
+    """Minimum 2D Euclidean distance between two line segments."""
+    if _segments_intersect(ax1, ay1, ax2, ay2, bx1, by1, bx2, by2):
+        return 0.0
+    return min(
+        _point_to_seg_dist(ax1, ay1, bx1, by1, bx2, by2),
+        _point_to_seg_dist(ax2, ay2, bx1, by1, bx2, by2),
+        _point_to_seg_dist(bx1, by1, ax1, ay1, ax2, ay2),
+        _point_to_seg_dist(bx2, by2, ax1, ay1, ax2, ay2),
+    )
+
+
+def polyline_min_dist_mm(
+    segs_a: list[tuple[float, float, float, float]],
+    segs_b: list[tuple[float, float, float, float]],
+    scale: float,
+) -> float:
+    """Minimum 2D distance in mm between two sampled polylines."""
+    if not segs_a or not segs_b:
+        return float("inf")
+    best = float("inf")
+    for ax1, ay1, ax2, ay2 in segs_a:
+        for bx1, by1, bx2, by2 in segs_b:
+            d = segment_to_segment_dist(ax1, ay1, ax2, ay2, bx1, by1, bx2, by2)
+            if d == 0.0:
+                return 0.0
+            if d < best:
+                best = d
+    return best / scale
+
+
+def resolve_angle_arcs(
+    problem_id: str,
+    tok: dict,
+    pt_ap: np.ndarray,
+    pt_a: np.ndarray,
+    theta_deg: float,
+    phi_deg: float,
+    alpha_deg: float,
+    beta_deg: float,
+    scale: float,
+) -> tuple[dict[str, float], dict[str, Arc], dict[str, list[tuple[float, float, float, float]]], dict]:
+    """Build staggered angle arcs; raise stagger step up to max_stagger_step_mm if arc_arc_gap fails."""
+    col, sw, ang_tok = tok["colors"], tok["strokes"], tok["angles"]
+    radii_cfg = ang_tok["radii_mm"]
+    r_th0, r_ph0 = float(radii_cfg["theta"]), float(radii_cfg["phi"])
+    r_al0, r_be0 = float(radii_cfg["alpha"]), float(radii_cfg["beta"])
+    base_step = float(ang_tok["arc_stagger_step_mm"])
+    max_step = float(ang_tok["max_stagger_step_mm"])
+    min_gap_mm = float(ang_tok["arc_arc_min_gap_mm"])
+
+    def build_and_measure(r_th: float, r_ph: float, r_al: float, r_be: float):
+        arcs = {
+            "θ": Arc(radius=r_th * scale, start_angle=0.0, angle=math.radians(theta_deg), arc_center=pt_ap, stroke_width=float(sw["two_h"]), color=str(col["angle"])),
+            "φ": Arc(radius=r_ph * scale, start_angle=0.0, angle=math.radians(phi_deg), arc_center=pt_a, stroke_width=float(sw["two_h"]), color=str(col["angle"])),
+            "α": Arc(radius=r_al * scale, start_angle=0.0, angle=math.radians(alpha_deg), arc_center=pt_ap, stroke_width=float(sw["two_h"]), color=str(col["accent"])),
+            "β": Arc(radius=r_be * scale, start_angle=0.0, angle=math.radians(beta_deg), arc_center=pt_a, stroke_width=float(sw["two_h"]), color=str(col["accent"])),
+        }
+        segs = {k: extract_segments_from_mobject(a) for k, a in arcs.items()}
+        names = list(segs.keys())
+        best_gap = float("inf")
+        for i in range(len(names)):
+            for j in range(i + 1, len(names)):
+                g = polyline_min_dist_mm(segs[names[i]], segs[names[j]], scale)
+                if g < best_gap:
+                    best_gap = g
+        return best_gap, {"θ": r_th, "φ": r_ph, "α": r_al, "β": r_be}, arcs, segs
+
+    best_seen_gap = -1.0
+    step = base_step
+    while step <= max_step + 1e-9:
+        delta = step - base_step
+        candidates = [(r_th0, r_ph0, r_al0 - 2.0 * delta, r_be0 + 2.0 * delta)]
+        if delta > 0:
+            candidates.append((r_th0 - delta, r_ph0, r_al0 - delta, r_be0 + delta))
+            candidates.append((r_th0, r_ph0 + delta, r_al0 + 2.0 * delta, r_be0 + 3.0 * delta))
+        for r_th, r_ph, r_al, r_be in candidates:
+            if min(r_th, r_ph, r_al, r_be) < 8.0:
+                continue
+            gap_mm, radii_map, arcs, segs = build_and_measure(r_th, r_ph, r_al, r_be)
+            best_seen_gap = max(best_seen_gap, gap_mm)
+            if gap_mm >= min_gap_mm:
+                info = {
+                    "base_step_mm": base_step,
+                    "stagger_step_mm": step,
+                    "adjusted": step > base_step,
+                    "min_arc_gap_mm": round(gap_mm, 3),
+                    "radii_mm": radii_map,
+                }
+                return radii_map, arcs, segs, info
+        step += 1.0
+
+    raise RuntimeError(
+        f"arc_arc_gap failed for {problem_id}: max achievable gap {best_seen_gap:.2f} mm < "
+        f"{min_gap_mm:.2f} mm within max stagger step {max_step:g} mm"
+    )
+
+
 def prepare_ex4_bundle(verified: dict, mm_pt: Callable[[float, float], np.ndarray], scale: float) -> dict:
     """Build all static Manim geometry objects and angle specs for an Ex.4 line problem."""
     tok = load_tokens()
@@ -382,17 +489,17 @@ def prepare_ex4_bundle(verified: dict, mm_pt: Callable[[float, float], np.ndarra
     sign_tv = -1.0 if (c_b[1] - c_a[1]) <= 0 else 1.0
     theta_deg, phi_deg = sign_fv * float(derived["theta"]), sign_tv * float(derived["phi"])
     alpha_deg, beta_deg = sign_fv * float(derived["alpha"]), sign_tv * float(derived["beta"])
-    r1, r2 = float(tok["angles"]["r1_mm"]), float(tok["angles"]["r2_mm"])
-    arc_theta = Arc(radius=r1 * scale, start_angle=0.0, angle=math.radians(theta_deg), arc_center=pt_ap, stroke_width=float(sw["two_h"]), color=str(col["angle"]))
-    arc_phi = Arc(radius=r1 * scale, start_angle=0.0, angle=math.radians(phi_deg), arc_center=pt_a, stroke_width=float(sw["two_h"]), color=str(col["angle"]))
-    arc_alpha = Arc(radius=r2 * scale, start_angle=0.0, angle=math.radians(alpha_deg), arc_center=pt_ap, stroke_width=float(sw["two_h"]), color=str(col["accent"]))
-    arc_beta = Arc(radius=r2 * scale, start_angle=0.0, angle=math.radians(beta_deg), arc_center=pt_a, stroke_width=float(sw["two_h"]), color=str(col["accent"]))
+    radii_map, arcs_map, arc_segs, stagger_info = resolve_angle_arcs(
+        str(verified["id"]), tok, pt_ap, pt_a, theta_deg, phi_deg, alpha_deg, beta_deg, scale
+    )
+    arc_theta, arc_phi, arc_alpha, arc_beta = arcs_map["θ"], arcs_map["φ"], arcs_map["α"], arcs_map["β"]
+    r_th, r_ph, r_al, r_be = radii_map["θ"], radii_map["φ"], radii_map["α"], radii_map["β"]
 
     angle_specs = {
-        "θ": {"vertex_mm": c_ap, "r_mm": r1, "start_deg": 0.0, "sweep_deg": theta_deg},
-        "φ": {"vertex_mm": c_a, "r_mm": r1, "start_deg": 0.0, "sweep_deg": phi_deg},
-        "α": {"vertex_mm": c_ap, "r_mm": r2, "start_deg": 0.0, "sweep_deg": alpha_deg},
-        "β": {"vertex_mm": c_a, "r_mm": r2, "start_deg": 0.0, "sweep_deg": beta_deg},
+        "θ": {"vertex_mm": c_ap, "r_mm": r_th, "start_deg": 0.0, "sweep_deg": theta_deg},
+        "φ": {"vertex_mm": c_a, "r_mm": r_ph, "start_deg": 0.0, "sweep_deg": phi_deg},
+        "α": {"vertex_mm": c_ap, "r_mm": r_al, "start_deg": 0.0, "sweep_deg": alpha_deg},
+        "β": {"vertex_mm": c_a, "r_mm": r_be, "start_deg": 0.0, "sweep_deg": beta_deg},
     }
     future_mobs = [xy_line, proj_a, tl_fv, tl_tv, locus_bp_line, locus_b_line, proj_b1, proj_b2, *compass_arcs, fv_faint, tv_faint, proj_b_end, arc_theta, arc_phi, arc_alpha, arc_beta]
     if has_ref_ap:
@@ -409,8 +516,10 @@ def prepare_ex4_bundle(verified: dict, mm_pt: Callable[[float, float], np.ndarra
         "has_ref": {"ap": has_ref_ap, "a": has_ref_a},
         "mobs": {"xy_left": xy_left, "xy_right": xy_right, "xy_line": xy_line, "proj_a": proj_a, "ref_ap": ref_ap, "ref_a": ref_a, "tl_fv": tl_fv, "tl_tv": tl_tv, "locus_bp_line": locus_bp_line, "locus_b_line": locus_b_line, "proj_b1": proj_b1, "proj_b2": proj_b2, "compass_arcs": compass_arcs, "fv_faint": fv_faint, "tv_faint": tv_faint, "proj_b_end": proj_b_end, "arc_theta": arc_theta, "arc_phi": arc_phi, "arc_alpha": arc_alpha, "arc_beta": arc_beta},
         "loci": {"bp_name": locus_bp_name, "b_name": locus_b_name, "bp_y": locus_bp_y, "b_y": locus_b_y},
-        "angles": {"theta": theta_deg, "phi": phi_deg, "alpha": alpha_deg, "beta": beta_deg, "r1": r1, "r2": r2},
+        "angles": {"theta": theta_deg, "phi": phi_deg, "alpha": alpha_deg, "beta": beta_deg, "r_theta": r_th, "r_phi": r_ph, "r_alpha": r_al, "r_beta": r_be, "r1": r_th, "r2": r_al},
+        "stagger_info": stagger_info,
         "angle_specs": angle_specs,
+        "arc_segs": arc_segs,
         "future_stroke_segs": future_stroke_segs,
     }
 

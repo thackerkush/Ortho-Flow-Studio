@@ -41,3 +41,4 @@
 - [ ] `scenes/assets/*.svg` & `scenes/assets/adtw_instruments.py` (if instruments change)
 - [ ] `scenes/phase_1_lines_and_points/ex4_line_scene.py` (and `tools/solve_lines.py` only by pack owner if schema/output changes)
 - [ ] Re-run `q06` `STOP_AT=B5`, `STOP_AT=B7`, `diff_actual.py`, and re-approve golden PNGs before video renders.
+- Review: `python tools/push_review.py --name <slug> --pack <ids>`
