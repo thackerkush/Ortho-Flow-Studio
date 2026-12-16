@@ -12,7 +12,7 @@ from manim import LEFT, Text
 from .geometry import aabb_to_segments_mm, bbox_clearance_units, extract_segments_from_mobject, polyline_min_dist_mm
 from .instruments import check_instrument_overlaps
 from .labels import check_angle_semantic, check_label_side
-from .tokens import load_tokens
+from .tokens import ANGLE_SYMBOL_TO_KEY, angle_label_text, is_angle_given, load_tokens
 
 
 def check_locus_regression(
@@ -81,6 +81,7 @@ def export_and_qc(
     ui_cards: list[tuple[str, object]],
     locus_max_x_mm: float,
     stagger_info: dict | None = None,
+    placement_violations: list[dict[str, object]] | None = None,
 ) -> dict[str, object]:
     """Export `actual.json` (when all dots exist) and `qc_report_<frame>.json`; fail on violations."""
     tok = load_tokens()
@@ -141,7 +142,7 @@ def export_and_qc(
     angle_arc_keys = {"θ": "arc_theta", "φ": "arc_phi", "α": "arc_alpha", "β": "arc_beta"}
     max_arc_dist_mm = float(tok["angles"]["max_label_arc_dist_mm"])
     min_arc_gap_mm = float(tok["angles"]["arc_arc_min_gap_mm"])
-    wedge_margin_deg = float(tok["angles"]["label_wedge_margin_deg"])
+    side_tol_deg = float(tok["angles"]["label_side_tolerance_deg"])
 
     arc_arc_gap_violations: list[dict[str, object]] = []
     active_arcs = [(sym, stroke_segments[k][0]) for sym, k in angle_arc_keys.items() if k in stroke_segments]
@@ -156,11 +157,25 @@ def export_and_qc(
                 )
 
     label_side_violations: list[dict[str, object]] = []
+    label_text_violations: list[dict[str, object]] = []
     for lbl_name, lbl_mob in labels_tracked:
         if lbl_name in angle_specs:
-            v = check_label_side(lbl_name, pt_to_mm(lbl_mob.get_center()), angle_specs[lbl_name], wedge_margin_deg)
+            v = check_label_side(lbl_name, pt_to_mm(lbl_mob.get_center()), angle_specs[lbl_name], side_tol_deg)
             if v is not None:
                 label_side_violations.append(v)
+        if lbl_name in ANGLE_SYMBOL_TO_KEY:
+            txt = str(getattr(lbl_mob, "_orthoflow_text", getattr(lbl_mob, "original_text", getattr(lbl_mob, "text", ""))))
+            given_flag = is_angle_given(verified, lbl_name)
+            exp_full = angle_label_text(verified, lbl_name)
+            if not given_flag:
+                if "=" in txt or txt != lbl_name:
+                    label_text_violations.append({"label": lbl_name, "text": txt, "reason": "computed_angle_shows_value"})
+            else:
+                if txt == lbl_name:
+                    if not any(fb.get("label") == lbl_name for fb in angle_label_fallbacks):
+                        label_text_violations.append({"label": lbl_name, "text": txt, "reason": "given_symbol_only_without_fallback"})
+                elif txt != exp_full:
+                    label_text_violations.append({"label": lbl_name, "text": txt, "expected": exp_full, "reason": "unexpected_label_text"})
 
     label_arc_distance_violations: list[dict[str, object]] = []
     for lbl_name, lbl_mob in labels_tracked:
@@ -188,6 +203,11 @@ def export_and_qc(
 
     instrument_overlaps = check_instrument_overlaps(active_instrument, ui_cards, labels_tracked, exported_dots)
     locus_violations = check_locus_regression(verified, labels_tracked, pt_to_mm, locus_max_x_mm)
+    angle_placement_violations = list(placement_violations or [])
+    arc_warnings = [
+        w for w in ((stagger_info or {}).get("warnings") or [])
+        if angle_arc_keys.get(str(w.get("arc"))) in stroke_segments
+    ]
 
     all_violations = (
         label_label_violations
@@ -196,6 +216,8 @@ def export_and_qc(
         + angle_leader_violations
         + arc_arc_gap_violations
         + label_side_violations
+        + label_text_violations
+        + angle_placement_violations
         + label_arc_distance_violations
         + instrument_overlaps
         + locus_violations
@@ -209,12 +231,15 @@ def export_and_qc(
         "min_label_label_mm": round(min_label_label_mm, 3),
         "min_label_stroke_mm": round(min_label_stroke_mm, 3),
         "violations": all_violations,
+        "warnings": arc_warnings,
         "label_label_violations": label_label_violations,
         "label_stroke_violations": label_stroke_violations,
         "semantic_violations": semantic_violations,
         "angle_leader_violations": angle_leader_violations,
         "arc_arc_gap_violations": arc_arc_gap_violations,
         "label_side_violations": label_side_violations,
+        "label_text_violations": label_text_violations,
+        "angle_placement_violations": angle_placement_violations,
         "label_arc_distance_violations": label_arc_distance_violations,
         "arc_stagger": stagger_info or {},
         "instrument_overlaps": instrument_overlaps,

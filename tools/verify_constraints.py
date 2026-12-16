@@ -62,6 +62,10 @@ def check_tokens_and_profiles(errors: list[str]) -> dict:
         errors.append("style_tokens: angles.arc_stagger_step_mm must be 6.0")
     if float(tokens["angles"].get("arc_arc_min_gap_mm", 0)) < 4.0:
         errors.append("style_tokens: angles.arc_arc_min_gap_mm must be >= 4.0")
+    if float(tokens["angles"].get("label_side_tolerance_deg", 99)) > 2.0:
+        errors.append("style_tokens: angles.label_side_tolerance_deg must be <= 2.0")
+    if float(tokens["angles"].get("arc_end_foreign_warn_mm", 0)) != 1.5:
+        errors.append("style_tokens: angles.arc_end_foreign_warn_mm must be 1.5")
     if int(tokens["timings"].get("max_simultaneous_animations", 99)) > 2:
         errors.append("style_tokens: timings.max_simultaneous_animations must be <= 2")
     if float(tokens["timings"].get("max_run_time", 99)) > 1.5:
@@ -197,10 +201,11 @@ def check_push_review_tool(errors: list[str]) -> None:
         errors.append("tools/push_review.py: must guard against targeting 'main'")
 
 
-def check_qc_reports(errors: list[str]) -> tuple[int, list[dict]]:
-    """Scan scenes/**/qc_report_*.json for zero violations and collect angle-label fallbacks."""
+def check_qc_reports(errors: list[str]) -> tuple[int, list[dict], list[dict]]:
+    """Scan scenes/**/qc_report_*.json for zero violations and collect angle-label fallbacks + warnings."""
     reports = sorted((REPO_ROOT / "scenes").rglob("qc_report_*.json"))
     fallbacks: list[dict] = []
+    warnings_list: list[dict] = []
     for rep_path in reports:
         rep = json.loads(rep_path.read_text(encoding="utf-8"))
         rel = rep_path.relative_to(REPO_ROOT)
@@ -212,6 +217,8 @@ def check_qc_reports(errors: list[str]) -> tuple[int, list[dict]]:
             "label_arc_distance_violations",
             "arc_arc_gap_violations",
             "label_side_violations",
+            "label_text_violations",
+            "angle_placement_violations",
         ):
             vals = rep.get(key) or []
             if vals:
@@ -220,7 +227,11 @@ def check_qc_reports(errors: list[str]) -> tuple[int, list[dict]]:
             entry = {"problem_id": fb.get("problem_id", rep.get("problem_id")), "label": fb.get("label"), "report": str(rel)}
             if entry not in fallbacks:
                 fallbacks.append(entry)
-    return len(reports), fallbacks
+        for w in rep.get("warnings") or []:
+            w_entry = {"problem_id": rep.get("problem_id"), "report": str(rel), **w}
+            if w_entry not in warnings_list:
+                warnings_list.append(w_entry)
+    return len(reports), fallbacks, warnings_list
 
 
 def check_pack(pack_path: Path, errors: list[str]) -> None:
@@ -249,7 +260,7 @@ def main() -> int:
     check_skill_and_solver_uniqueness(errors)
     check_push_review_tool(errors)
 
-    report_count, fallbacks = (0, []) if args.no_reports else check_qc_reports(errors)
+    report_count, fallbacks, warnings_list = (0, [], []) if args.no_reports else check_qc_reports(errors)
 
     if args.pack:
         p = Path(args.pack)
@@ -267,7 +278,7 @@ def main() -> int:
             check_pack(p, errors)
 
     if report_count:
-        print(f"QC reports scanned: {report_count} | angle_label_fallbacks: {len(fallbacks)} {fallbacks}")
+        print(f"QC reports scanned: {report_count} | angle_label_fallbacks: {len(fallbacks)} {fallbacks} | warnings: {len(warnings_list)}")
     if errors:
         print("CONSTRAINTS FAIL:")
         for e in errors:

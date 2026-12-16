@@ -45,13 +45,15 @@ def compute_sheet_transform(
 def make_text(content: str, font_size: int = 16, color: str | None = None, **kwargs) -> Text:
     """Create upright single-stroke sans-serif Text (no italics, no LaTeX)."""
     tok = load_tokens()
-    return Text(
+    mob = Text(
         content,
         font=str(tok["font"]["family"]),
         font_size=font_size,
         color=color or str(tok["colors"]["text"]),
         **kwargs,
     )
+    mob._orthoflow_text = content  # type: ignore[attr-defined]
+    return mob
 
 
 def make_dash_dot_line(
@@ -379,9 +381,48 @@ def polyline_min_dist_mm(
     return best / scale
 
 
+def find_arc_end_warnings(
+    vertices_mm: dict[str, tuple[float, float]],
+    sweeps_deg: dict[str, float],
+    radii_map: dict[str, float],
+    line_segs_mm: dict[str, tuple[float, float, float, float]],
+    own_lines: dict[str, set[str]],
+    warn_dist_mm: float,
+) -> list[dict[str, object]]:
+    """Return WARNING dicts for any arc endpoint within warn_dist_mm of a foreign line crossing."""
+    warns: list[dict[str, object]] = []
+    for k, r in radii_map.items():
+        vx, vy = vertices_mm[k]
+        sw_deg = sweeps_deg[k]
+        own = own_lines.get(k, set())
+        endpoints = (
+            ("start", (vx + r, vy)),
+            ("end", (vx + r * math.cos(math.radians(sw_deg)), vy + r * math.sin(math.radians(sw_deg)))),
+        )
+        for end_name, (px, py) in endpoints:
+            for lk, (x1, y1, x2, y2) in line_segs_mm.items():
+                if lk in own:
+                    continue
+                d = _point_to_seg_dist(px, py, x1, y1, x2, y2)
+                if d < warn_dist_mm:
+                    warns.append(
+                        {
+                            "arc": k,
+                            "end": end_name,
+                            "line": lk,
+                            "dist_mm": round(d, 3),
+                            "threshold_mm": warn_dist_mm,
+                            "point_mm": [round(px, 2), round(py, 2)],
+                        }
+                    )
+    return warns
+
+
 def resolve_angle_arcs(
     problem_id: str,
     tok: dict,
+    c_ap: tuple[float, float],
+    c_a: tuple[float, float],
     pt_ap: np.ndarray,
     pt_a: np.ndarray,
     theta_deg: float,
@@ -389,15 +430,24 @@ def resolve_angle_arcs(
     alpha_deg: float,
     beta_deg: float,
     scale: float,
+    line_segs_mm: dict[str, tuple[float, float, float, float]] | None = None,
+    own_lines: dict[str, set[str]] | None = None,
 ) -> tuple[dict[str, float], dict[str, Arc], dict[str, list[tuple[float, float, float, float]]], dict]:
-    """Build staggered angle arcs; raise stagger step up to max_stagger_step_mm if arc_arc_gap fails."""
+    """Build staggered angle arcs per formula (theta=20, phi=20+s, alpha=36+k, beta=36+s+k) + 1 mm warning avoidance."""
     col, sw, ang_tok = tok["colors"], tok["strokes"], tok["angles"]
     radii_cfg = ang_tok["radii_mm"]
-    r_th0, r_ph0 = float(radii_cfg["theta"]), float(radii_cfg["phi"])
-    r_al0, r_be0 = float(radii_cfg["alpha"]), float(radii_cfg["beta"])
+    r_th_base = float(radii_cfg["theta"])
+    r_al_base = float(radii_cfg["alpha"])
     base_step = float(ang_tok["arc_stagger_step_mm"])
     max_step = float(ang_tok["max_stagger_step_mm"])
+    shift_step = float(ang_tok.get("alpha_beta_shift_step_mm", 2.0))
     min_gap_mm = float(ang_tok["arc_arc_min_gap_mm"])
+    warn_dist_mm = float(ang_tok.get("arc_end_foreign_warn_mm", 1.5))
+
+    vertices_mm = {"θ": c_ap, "φ": c_a, "α": c_ap, "β": c_a}
+    sweeps_deg = {"θ": theta_deg, "φ": phi_deg, "α": alpha_deg, "β": beta_deg}
+    l_segs = line_segs_mm or {}
+    o_lines = own_lines or {}
 
     def build_and_measure(r_th: float, r_ph: float, r_al: float, r_be: float):
         arcs = {
@@ -414,36 +464,69 @@ def resolve_angle_arcs(
                 g = polyline_min_dist_mm(segs[names[i]], segs[names[j]], scale)
                 if g < best_gap:
                     best_gap = g
-        return best_gap, {"θ": r_th, "φ": r_ph, "α": r_al, "β": r_be}, arcs, segs
+        rmap = {"θ": r_th, "φ": r_ph, "α": r_al, "β": r_be}
+        warns = find_arc_end_warnings(vertices_mm, sweeps_deg, rmap, l_segs, o_lines, warn_dist_mm)
+        return best_gap, rmap, arcs, segs, warns
 
     best_seen_gap = -1.0
-    step = base_step
-    while step <= max_step + 1e-9:
-        delta = step - base_step
-        candidates = [(r_th0, r_ph0, r_al0 - 2.0 * delta, r_be0 + 2.0 * delta)]
-        if delta > 0:
-            candidates.append((r_th0 - delta, r_ph0, r_al0 - delta, r_be0 + delta))
-            candidates.append((r_th0, r_ph0 + delta, r_al0 + 2.0 * delta, r_be0 + 3.0 * delta))
-        for r_th, r_ph, r_al, r_be in candidates:
-            if min(r_th, r_ph, r_al, r_be) < 8.0:
-                continue
-            gap_mm, radii_map, arcs, segs = build_and_measure(r_th, r_ph, r_al, r_be)
-            best_seen_gap = max(best_seen_gap, gap_mm)
-            if gap_mm >= min_gap_mm:
-                info = {
-                    "base_step_mm": base_step,
-                    "stagger_step_mm": step,
-                    "adjusted": step > base_step,
-                    "min_arc_gap_mm": round(gap_mm, 3),
-                    "radii_mm": radii_map,
-                }
-                return radii_map, arcs, segs, info
-        step += 1.0
+    chosen: tuple[float, float, dict[str, float], dict[str, Arc], dict[str, list[tuple[float, float, float, float]]], list[dict[str, object]], float, float] | None = None
 
-    raise RuntimeError(
-        f"arc_arc_gap failed for {problem_id}: max achievable gap {best_seen_gap:.2f} mm < "
-        f"{min_gap_mm:.2f} mm within max stagger step {max_step:g} mm"
-    )
+    # 1. Try default shift = 0, raising s from base_step to max_step
+    shift_candidates = [0.0]
+    for m in range(1, 20):
+        shift_candidates.extend([m * shift_step, -m * shift_step])
+
+    for ab_shift in shift_candidates:
+        step = base_step
+        while step <= max_step + 1e-9:
+            r_th = r_th_base
+            r_ph = r_th_base + step
+            r_al = r_al_base + ab_shift
+            r_be = r_al_base + step + ab_shift
+            if min(r_th, r_ph, r_al, r_be) >= 8.0 and max(r_th, r_ph, r_al, r_be) <= 68.0:
+                gap_mm, rmap, arcs, segs, warns = build_and_measure(r_th, r_ph, r_al, r_be)
+                best_seen_gap = max(best_seen_gap, gap_mm)
+                if gap_mm >= min_gap_mm:
+                    chosen = (gap_mm, step, rmap, arcs, segs, warns, step, ab_shift)
+                    break
+            step += 1.0
+        if chosen is not None:
+            break
+
+    if chosen is None:
+        raise RuntimeError(
+            f"arc_arc_gap failed for {problem_id}: max achievable gap {best_seen_gap:.2f} mm < "
+            f"{min_gap_mm:.2f} mm within max stagger step {max_step:g} mm"
+        )
+
+    gap_mm, step_used, rmap, arcs, segs, warns, _, ab_shift_used = chosen
+    warn_shift: dict[str, float] = {}
+    if warns:
+        for wk in sorted({str(w["arc"]) for w in warns}):
+            for delta in (1.0, -1.0):
+                trial = dict(rmap)
+                trial[wk] = trial[wk] + delta
+                if trial[wk] < 8.0:
+                    continue
+                t_gap, t_rmap, t_arcs, t_segs, t_warns = build_and_measure(trial["θ"], trial["φ"], trial["α"], trial["β"])
+                if t_gap >= min_gap_mm and len(t_warns) < len(warns):
+                    gap_mm, rmap, arcs, segs, warns = t_gap, t_rmap, t_arcs, t_segs, t_warns
+                    warn_shift[wk] = delta
+                    break
+            if not warns:
+                break
+
+    info = {
+        "base_step_mm": base_step,
+        "stagger_step_mm": step_used,
+        "alpha_beta_shift_mm": ab_shift_used,
+        "adjusted": step_used > base_step or ab_shift_used != 0.0,
+        "warning_avoidance_shift_mm": warn_shift,
+        "min_arc_gap_mm": round(gap_mm, 3),
+        "radii_mm": rmap,
+        "warnings": warns,
+    }
+    return rmap, arcs, segs, info
 
 
 def prepare_ex4_bundle(verified: dict, mm_pt: Callable[[float, float], np.ndarray], scale: float) -> dict:
@@ -489,8 +572,32 @@ def prepare_ex4_bundle(verified: dict, mm_pt: Callable[[float, float], np.ndarra
     sign_tv = -1.0 if (c_b[1] - c_a[1]) <= 0 else 1.0
     theta_deg, phi_deg = sign_fv * float(derived["theta"]), sign_tv * float(derived["phi"])
     alpha_deg, beta_deg = sign_fv * float(derived["alpha"]), sign_tv * float(derived["beta"])
+    line_segs_mm = {
+        "xy": (float(lay["xy_min_x_mm"]), 0.0, xy_max_x, 0.0),
+        "proj_a": (c_ap[0], max(ymax_mm + 10.0, 45.0), c_a[0], min(ymin_mm - 10.0, -45.0)),
+        "tl_fv": (*c_ap, *c_b1p),
+        "tl_tv": (*c_a, *c_b2),
+        "locus_bp": (float(tok["locus"]["left_extent_mm"]), locus_bp_y, locus_max_x, locus_bp_y),
+        "locus_b": (float(tok["locus"]["left_extent_mm"]), locus_b_y, locus_max_x, locus_b_y),
+        "proj_b1": (*c_b1p, *c_b1),
+        "proj_b2": (*c_b2, *c_b2p),
+        "fv_faint": (*c_ap, *c_bp),
+        "tv_faint": (*c_a, *c_b),
+        "proj_b_end": (*c_bp, *c_b),
+    }
+    if has_ref_ap:
+        line_segs_mm["ref_ap"] = (*c_ap, ref_max_x, c_ap[1])
+    if has_ref_a:
+        line_segs_mm["ref_a"] = (*c_a, ref_max_x, c_a[1])
+    own_lines = {
+        "θ": {"tl_fv", "proj_a", "ref_ap" if has_ref_ap else "xy"},
+        "φ": {"tl_tv", "proj_a", "ref_a" if has_ref_a else "xy"},
+        "α": {"fv_faint", "proj_a", "ref_ap" if has_ref_ap else "xy"},
+        "β": {"tv_faint", "proj_a", "ref_a" if has_ref_a else "xy"},
+    }
     radii_map, arcs_map, arc_segs, stagger_info = resolve_angle_arcs(
-        str(verified["id"]), tok, pt_ap, pt_a, theta_deg, phi_deg, alpha_deg, beta_deg, scale
+        str(verified["id"]), tok, c_ap, c_a, pt_ap, pt_a, theta_deg, phi_deg, alpha_deg, beta_deg, scale,
+        line_segs_mm=line_segs_mm, own_lines=own_lines,
     )
     arc_theta, arc_phi, arc_alpha, arc_beta = arcs_map["θ"], arcs_map["φ"], arcs_map["α"], arcs_map["β"]
     r_th, r_ph, r_al, r_be = radii_map["θ"], radii_map["φ"], radii_map["α"], radii_map["β"]

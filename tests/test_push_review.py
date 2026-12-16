@@ -140,6 +140,27 @@ class TestPushReview(unittest.TestCase):
             )
             self.assertNotEqual(res_big.returncode, 0)
 
+    def test_feature_branch_diff_uses_merge_base_with_main(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            bare, work = _setup_temp_repo(base)
+            _git(["checkout", "-b", "feat/arc-test"], cwd=work)
+            (work / "committed_feature.txt").write_text("committed change on feature\n", encoding="utf-8")
+            _git(["add", "committed_feature.txt"], cwd=work)
+            _git(["commit", "-m", "feature commit"], cwd=work)
+
+            res = subprocess.run(
+                [sys.executable, str(PUSH_REVIEW), "--repo", str(work), "--name", "feat-diff", "--pack", "q06", "--stops", "B7", "--no-render", "--with-diff"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(res.returncode, 0, msg=res.stderr or res.stdout)
+            inspect = base / "inspect_feat"
+            _git(["clone", "--branch", "review", str(bare), str(inspect)], cwd=base)
+            folders = sorted(d.name for d in (inspect / "review").iterdir() if d.is_dir())
+            patch_txt = (inspect / "review" / folders[-1] / "working_tree.patch").read_text(encoding="utf-8")
+            self.assertIn("committed change on feature", patch_txt)
+            self.assertIn("uncommitted edit", patch_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

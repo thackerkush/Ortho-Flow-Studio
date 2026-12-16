@@ -2,32 +2,44 @@
   "problem_id": "ex4_q14",
   "stop_at": "B7",
   "label_count": 25,
-  "min_clearance_mm": 2.04,
-  "min_label_label_mm": 2.672,
-  "min_label_stroke_mm": 2.04,
+  "min_clearance_mm": 2.004,
+  "min_label_label_mm": 2.036,
+  "min_label_stroke_mm": 2.004,
   "violations": [],
+  "warnings": [],
   "label_label_violations": [],
   "label_stroke_violations": [],
   "semantic_violations": [],
   "angle_leader_violations": [],
   "arc_arc_gap_violations": [],
   "label_side_violations": [],
+  "label_text_violations": [],
+  "angle_placement_violations": [],
   "label_arc_distance_violations": [],
   "arc_stagger": {
     "base_step_mm": 6.0,
-    "stagger_step_mm": 9.0,
+    "stagger_step_mm": 6.0,
+    "alpha_beta_shift_mm": -22.0,
     "adjusted": true,
-    "min_arc_gap_mm": 4.478,
+    "warning_avoidance_shift_mm": {
+      "\u03b1": 1.0
+    },
+    "min_arc_gap_mm": 5.0,
     "radii_mm": {
       "\u03b8": 20.0,
       "\u03c6": 26.0,
-      "\u03b1": 30.0,
-      "\u03b2": 48.0
-    }
+      "\u03b1": 15.0,
+      "\u03b2": 20.0
+    },
+    "warnings": []
   },
   "instrument_overlaps": [],
   "locus_regression_violations": [],
   "angle_label_fallbacks": [
+    {
+      "label": "\u03b8",
+      "problem_id": "ex4_q14"
+    },
     {
       "label": "\u03c6",
       "problem_id": "ex4_q14"

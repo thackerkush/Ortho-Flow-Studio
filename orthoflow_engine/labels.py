@@ -108,14 +108,18 @@ def place_angle_label_smart(
     font_size: int | None = None,
     fallback_text: str | None = None,
     arc_segs_by_name: dict[str, list[tuple[float, float, float, float]]] | None = None,
+    is_given: bool | None = None,
+    placement_violations: list[dict[str, object]] | None = None,
 ) -> tuple[Text, None]:
-    """Place an angle label hugging its own arc (<= max_label_arc_dist_mm) with NO leaders."""
+    """Place an angle label via cascade (a) wedge band -> (b) outer side -> (c) given symbol fallback -> (d) violation."""
     tok = load_tokens()
     fs = int(tok["font"]["sizes"]["angle_label"] if font_size is None else font_size)
     min_clr = float(tok["layout"]["label_clearance_min_mm"])
     max_arc_dist_mm = float(tok["angles"]["max_label_arc_dist_mm"])
-    wedge_margin_deg = float(tok["angles"]["label_wedge_margin_deg"])
+    side_tol_deg = float(tok["angles"]["label_side_tolerance_deg"])
     bisector_off_mm = float(tok["angles"]["label_bisector_offset_mm"])
+
+    given_flag = is_given if is_given is not None else bool(fallback_text and fallback_text != label_text)
 
     vx, vy = vertex_mm
     own_spec = angle_specs.get(angle_name, {"vertex_mm": vertex_mm, "r_mm": r_mm, "start_deg": start_deg, "sweep_deg": sweep_deg})
@@ -127,7 +131,7 @@ def place_angle_label_smart(
     }
 
     def is_clear(cand: Text, anchor_mm: tuple[float, float], check_segs: list[tuple[float, float, float, float]]) -> bool:
-        if check_label_side(angle_name, anchor_mm, own_spec, wedge_margin_deg) is not None:
+        if check_label_side(angle_name, anchor_mm, own_spec, side_tol_deg) is not None:
             return False
         if check_angle_semantic(angle_name, anchor_mm, angle_specs):
             return False
@@ -139,40 +143,67 @@ def place_angle_label_smart(
         return True
 
     sign_y = 1.0 if sweep_deg >= 0 else -1.0
-    candidates_mm: list[tuple[float, float, float, float]] = []
-    # Restrict strictly to the arc's wedge side; prefer bisector at r_mm + bisector_off_mm
-    dr_options = (bisector_off_mm, 3.5, 6.5, 8.0, 2.5, -5.0, -7.0, -8.5)
-    frac_options = (0.50, 0.42, 0.58, 0.32, 0.68, 0.22, 0.78, 0.14, 0.86)
-    for dr in dr_options:
-        rr = r_mm + dr
-        if rr < 6.0:
-            continue
-        for frac in frac_options:
-            ang_deg = start_deg + frac * sweep_deg
-            ang = math.radians(ang_deg)
-            cand_pt = (vx + rr * math.cos(ang), vy + rr * math.sin(ang))
-            if check_label_side(angle_name, cand_pt, own_spec, wedge_margin_deg) is None:
-                candidates_mm.append((*cand_pt, abs(frac - 0.50), abs(dr - bisector_off_mm)))
-    # Extended-wedge candidates within ±wedge_margin_deg on the wedge side near tips
-    for rr in (r_mm + bisector_off_mm, r_mm + 3.0, r_mm, r_mm - 3.5):
-        if rr < 6.0:
-            continue
-        for delta in (4.0, wedge_margin_deg):
-            if delta > wedge_margin_deg + 1e-6:
-                continue
-            for ang_deg, frac_pen in (
-                (start_deg + sweep_deg + sign_y * delta, 0.55 + delta / 100.0),
-                (start_deg - sign_y * delta, 0.60 + delta / 100.0),
-            ):
-                ang = math.radians(ang_deg)
-                cand_pt = (vx + rr * math.cos(ang), vy + rr * math.sin(ang))
-                if check_label_side(angle_name, cand_pt, own_spec, wedge_margin_deg) is None:
-                    candidates_mm.append((*cand_pt, frac_pen, abs((rr - r_mm) - bisector_off_mm)))
+    abs_sweep = abs(sweep_deg)
+    other_outer = [
+        float(sp["r_mm"])
+        for ok, sp in angle_specs.items()
+        if ok != angle_name
+        and math.hypot(float(sp["vertex_mm"][0]) - vx, float(sp["vertex_mm"][1]) - vy) < 1e-3  # type: ignore[index]
+        and float(sp["sweep_deg"]) * sweep_deg > 0  # type: ignore[arg-type]
+        and float(sp["r_mm"]) > r_mm + 1e-6  # type: ignore[arg-type]
+    ]
+    band_max = min(other_outer) if other_outer else r_mm + 12.0
 
-    def try_place(txt: str) -> Text | None:
+    # Stage (a): inside the wedge [0, sweep] in radial band (r_mm, band_max)
+    stage_a_cands: list[tuple[float, float, float, float]] = []
+    target_r_a = min(r_mm + bisector_off_mm, 0.5 * (r_mm + band_max))
+    band_rs = sorted(
+        (r_mm + 0.5 * step for step in range(3, max(4, int((band_max - r_mm) * 2)) + 1) if r_mm + 0.5 * step < band_max),
+        key=lambda rr: abs(rr - target_r_a),
+    )
+    frac_options = (0.50, 0.44, 0.56, 0.36, 0.64, 0.28, 0.72, 0.18, 0.82, 0.10, 0.90)
+    for rr in band_rs:
+        for frac in frac_options:
+            ang = math.radians(start_deg + frac * sweep_deg)
+            pt_mm = (vx + rr * math.cos(ang), vy + rr * math.sin(ang))
+            stage_a_cands.append((*pt_mm, abs(frac - 0.50), abs(rr - target_r_a)))
+
+    # Stage (b): outer side of own arc (r > r_mm), still on the arc's side of the baseline (within side_tol_deg)
+    stage_b_cands: list[tuple[float, float, float, float]] = []
+    outer_rs = sorted(
+        (r_mm + 0.5 * step for step in range(1, 22)),
+        key=lambda rr: abs(rr - (r_mm + bisector_off_mm)),
+    )
+    deg_offsets: list[float] = []
+    for d_off in range(3, 176, 3):
+        deg_offsets.append(float(d_off))
+    deg_offsets.sort(key=lambda d: (0 if d <= abs_sweep + side_tol_deg else 1, abs(d - 0.5 * abs_sweep)))
+    for d_off in (0.0, -side_tol_deg):
+        if -side_tol_deg - 1e-6 <= d_off <= 0.0:
+            deg_offsets.append(d_off)
+    for rr in outer_rs:
+        for d_off in deg_offsets:
+            ang = math.radians(start_deg + sign_y * d_off)
+            pt_mm = (vx + rr * math.cos(ang), vy + rr * math.sin(ang))
+            if check_label_side(angle_name, pt_mm, own_spec, side_tol_deg) is None:
+                stage_b_cands.append((*pt_mm, abs(d_off - 0.5 * abs_sweep) / max(abs_sweep, 1.0), abs(rr - (r_mm + bisector_off_mm))))
+
+    # Stage (c): inside the wedge (both outer band and inner zone) for given-only symbol fallback
+    inner_rs = sorted(
+        (r_mm - 0.5 * step for step in range(3, max(4, int((r_mm - 6.0) * 2)) + 1) if r_mm - 0.5 * step >= 6.0),
+        key=lambda rr: abs((r_mm - rr) - bisector_off_mm),
+    )
+    stage_c_cands = list(stage_a_cands)
+    for rr in inner_rs:
+        for frac in frac_options:
+            ang = math.radians(start_deg + frac * sweep_deg)
+            pt_mm = (vx + rr * math.cos(ang), vy + rr * math.sin(ang))
+            stage_c_cands.append((*pt_mm, abs(frac - 0.50), abs(r_mm - rr)))
+
+    def try_place(txt: str, cands: list[tuple[float, float, float, float]]) -> Text | None:
         best_cand: Text | None = None
         best_key: tuple[float, float, float, float] | None = None
-        for cx_mm, cy_mm, frac_pen, dr_pen in candidates_mm:
+        for cx_mm, cy_mm, ang_pen, rad_pen in cands:
             cand = make_text(txt, font_size=fs, color=color).move_to(mm_pt(cx_mm, cy_mm))
             if not is_clear(cand, (cx_mm, cy_mm), other_segs):
                 continue
@@ -183,34 +214,47 @@ def place_angle_label_smart(
             d_oth = min((aabb_to_segments_mm(cand, segs, scale) for segs in other_arc_segs.values()), default=float("inf"))
             if d_own > max_arc_dist_mm or d_own >= d_oth:
                 continue
-            key = (round(frac_pen, 3), round(dr_pen, 3), round(d_own, 3), -round(d_all, 3))
+            key = (round(ang_pen, 3), round(rad_pen, 3), round(d_own, 3), -round(d_all, 3))
             if best_key is None or key < best_key:
                 best_key = key
                 best_cand = cand
         return best_cand
 
-    placed = try_place(label_text)
-    if placed is not None:
-        return placed, None
+    # Cascade: (a) -> (b) -> (c) (given only) -> (d) violation
+    placed_a = try_place(label_text, stage_a_cands)
+    if placed_a is not None:
+        return placed_a, None
 
-    chosen_text = label_text
-    if fallback_text and fallback_text != label_text:
+    placed_b = try_place(label_text, stage_b_cands)
+    if placed_b is not None:
+        return placed_b, None
+
+    if given_flag:
+        fb_txt = fallback_text or angle_name
         angle_label_fallbacks.append({"label": angle_name, "problem_id": str(problem_id)})
-        chosen_text = fallback_text
-        placed_fb = try_place(chosen_text)
-        if placed_fb is not None:
-            return placed_fb, None
+        placed_c = try_place(fb_txt, stage_c_cands)
+        if placed_c is not None:
+            return placed_c, None
+        chosen_text = fb_txt
+    else:
+        chosen_text = label_text
 
-    best_cand = make_text(chosen_text, font_size=fs, color=color).move_to(mm_pt(candidates_mm[0][0], candidates_mm[0][1]))
+    if placement_violations is not None:
+        placement_violations.append({"label": angle_name, "problem_id": str(problem_id), "text": chosen_text, "reason": "cascade_exhausted"})
+
+    fallback_pool = stage_c_cands or stage_b_cands or [(vx + r_mm, vy + sign_y * 2.0, 0.0, 0.0)]
+    best_cand = make_text(chosen_text, font_size=fs, color=color).move_to(mm_pt(fallback_pool[0][0], fallback_pool[0][1]))
     best_score = -1e9
-    for cx_mm, cy_mm, frac_pen, dr_pen in candidates_mm:
+    for cx_mm, cy_mm, ang_pen, rad_pen in fallback_pool:
         cand = make_text(chosen_text, font_size=fs, color=color).move_to(mm_pt(cx_mm, cy_mm))
+        if check_label_side(angle_name, (cx_mm, cy_mm), own_spec, side_tol_deg) is not None:
+            continue
         if check_angle_semantic(angle_name, (cx_mm, cy_mm), angle_specs):
             continue
         d_seg = aabb_to_segments_mm(cand, future_stroke_segs, scale)
         d_lbl = min((bbox_clearance_units(cand, ol) / scale for _, ol in labels_tracked), default=99.0)
         d_own = aabb_to_segments_mm(cand, own_arc_segs, scale)
-        score = min(d_seg, d_lbl) - 0.1 * d_own - 0.5 * frac_pen - 0.05 * dr_pen
+        score = min(d_seg, d_lbl) - 0.1 * d_own - 0.5 * ang_pen - 0.05 * rad_pen
         if score > best_score:
             best_score = score
             best_cand = cand

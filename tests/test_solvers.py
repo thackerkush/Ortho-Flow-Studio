@@ -115,6 +115,36 @@ class TestEx4Solvers(unittest.TestCase):
             validate_route("UNKNOWN_ROUTE")
         self.assertIn("TL_THETA_PHI", str(ctx.exception))
 
+    def test_angle_label_text_and_expected_given_angles(self) -> None:
+        from orthoflow_engine.tokens import ANGLE_KEY_TO_SYMBOL, angle_label_text, is_angle_given
+
+        expected_given = {
+            "q06": {"theta", "phi"},
+            "q07": set(),
+            "q08": set(),
+            "q09": set(),
+            "q10": {"theta", "beta"},
+            "q11": {"phi"},
+            "q12": {"theta", "phi"},
+            "q13": {"alpha", "beta"},
+            "q14": {"theta", "phi"},
+            "q15": {"theta"},
+            "q16": {"alpha"},
+            "q17": {"phi"},
+        }
+        for q_tag, exp_keys in expected_given.items():
+            with self.subTest(problem=q_tag):
+                v = json.loads((PROBLEMS_DIR / q_tag / "verified.json").read_text(encoding="utf-8"))
+                actual_given = {k for k in ANGLE_KEY_TO_SYMBOL if is_angle_given(v, k)}
+                self.assertEqual(actual_given, exp_keys)
+                for key, sym in ANGLE_KEY_TO_SYMBOL.items():
+                    txt = angle_label_text(v, key)
+                    if key in exp_keys:
+                        self.assertEqual(txt, f"{sym}={float(v['derived'][key]):g}°")
+                    else:
+                        self.assertEqual(txt, sym)
+                        self.assertNotIn("=", txt)
+
 
 if __name__ == "__main__":
     unittest.main()

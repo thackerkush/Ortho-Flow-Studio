@@ -248,17 +248,24 @@ def collect_review_bundle(
             encoding="utf-8",
         )
 
+    src_commit = run_git(["rev-parse", "--short", "HEAD"], cwd=repo_root).stdout.strip()
+    src_branch = run_git(["rev-parse", "--abbrev-ref", "HEAD"], cwd=repo_root).stdout.strip()
+    dirty = bool(run_git(["status", "--porcelain"], cwd=repo_root).stdout.strip())
+
     if with_diff:
-        diff_args = ["diff", "HEAD", "--no-color", "--", "."] + [f":(exclude){pat}" for pat in BINARY_EXCLUDES]
+        diff_base = "HEAD"
+        if src_branch != "main":
+            for main_ref in ("main", "origin/main"):
+                mb = run_git(["merge-base", main_ref, "HEAD"], cwd=repo_root, check=False)
+                if mb.returncode == 0 and mb.stdout.strip():
+                    diff_base = mb.stdout.strip()
+                    break
+        diff_args = ["diff", diff_base, "--no-color", "--", "."] + [f":(exclude){pat}" for pat in BINARY_EXCLUDES]
         diff_res = run_git(diff_args, cwd=repo_root, check=True)
         patch_bytes = diff_res.stdout.encode("utf-8")
         if len(patch_bytes) > MAX_PATCH_BYTES:
             raise RuntimeError(f"working_tree.patch exceeds 500 KB ({len(patch_bytes)} bytes)")
         (stage_dir / "working_tree.patch").write_bytes(patch_bytes)
-
-    src_commit = run_git(["rev-parse", "--short", "HEAD"], cwd=repo_root).stdout.strip()
-    src_branch = run_git(["rev-parse", "--abbrev-ref", "HEAD"], cwd=repo_root).stdout.strip()
-    dirty = bool(run_git(["status", "--porcelain"], cwd=repo_root).stdout.strip())
     qc_summary, fallbacks = parse_qc_summary(qc_targets)
 
     # Temporarily write REVIEW.md, then update with final file list & sizes

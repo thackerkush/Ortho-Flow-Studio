@@ -22,6 +22,7 @@ if str(REPO_ROOT) not in sys.path:
 from orthoflow_engine import (  # noqa: E402
     RollerController,
     StepCardManager,
+    angle_label_text,
     beat_hold,
     build_compass_at,
     build_intro_cards,
@@ -30,6 +31,7 @@ from orthoflow_engine import (  # noqa: E402
     compute_sheet_transform,
     draw_active_stroke,
     export_and_qc,
+    is_angle_given,
     load_tokens,
     make_aligned_dim,
     make_point_dot,
@@ -83,7 +85,7 @@ class Ex4LineScene(Scene):
             print(f"[STAGGER] {verified['id']}: step={stagger_info['stagger_step_mm']} mm radii={stagger_info['radii_mm']} min_gap={stagger_info['min_arc_gap_mm']} mm")
 
         labels_tracked, strokes_tracked, exported_dots = [], {}, {}
-        angle_label_fallbacks, hb_items, two_h_items, dash_dot_items, dashed_hidden_items = [], [], [], [], []
+        angle_label_fallbacks, angle_placement_violations, hb_items, two_h_items, dash_dot_items, dashed_hidden_items = [], [], [], [], [], []
         geometry_for_overlap, temp_dim_mobs, result_box_corner = [], [], "none"
         beats, t_cursor = [], 0.0
 
@@ -134,7 +136,9 @@ class Ex4LineScene(Scene):
             strokes_tracked[tl_key], strokes_tracked[arc_key] = (tl_mob, None), (arc_mob, None)
             two_h_items.extend([f"TL_{k_ref}{k_tl} (1.5)", f"{arc_key} (1.5)"])
             geometry_for_overlap.extend([tl_mob, dot_tl, arc_mob])
-            lbl_ang, _ = place_angle_label_smart(sym, f"{sym}={ang_val:g}°", str(col["angle"]), c_ref, float(angle_specs[sym]["r_mm"]), 0.0, ang_deg, arc_mob, mm_pt, scale, future_segs, angle_specs, labels_tracked, verified["id"], angle_label_fallbacks, fallback_text=sym, arc_segs_by_name=arc_segs)
+            ang_txt = angle_label_text(verified, sym)
+            ang_given = is_angle_given(verified, sym)
+            lbl_ang, _ = place_angle_label_smart(sym, ang_txt, str(col["angle"]), c_ref, float(angle_specs[sym]["r_mm"]), 0.0, ang_deg, arc_mob, mm_pt, scale, future_segs, angle_specs, labels_tracked, verified["id"], angle_label_fallbacks, fallback_text=(sym if ang_given else None), arc_segs_by_name=arc_segs, is_given=ang_given, placement_violations=angle_placement_violations)
             reg_label(sym, lbl_ang)
             roller.park(run_time=0.5)
             prot_r = float(tok["radii"]["protractor_default"])
@@ -241,7 +245,9 @@ class Ex4LineScene(Scene):
                 strokes_tracked["tl_fv"], strokes_tracked["arc_theta"] = (m["tl_fv"], None), (m["arc_theta"], None)
                 two_h_items.extend([f"TL_{k_ap}{k_b1p} (1.5)", "arc_theta (1.5)"])
                 geometry_for_overlap.extend([m["tl_fv"], m["arc_theta"]])
-                lbl_theta, _ = place_angle_label_smart("θ", f"θ={th_val:g}°", str(col["angle"]), c["ap"], ang["r_theta"], 0.0, th_deg, m["arc_theta"], mm_pt, scale, future_segs, angle_specs, labels_tracked, verified["id"], angle_label_fallbacks, fallback_text="θ", arc_segs_by_name=arc_segs)
+                th_txt = angle_label_text(verified, "θ")
+                th_given = is_angle_given(verified, "θ")
+                lbl_theta, _ = place_angle_label_smart("θ", th_txt, str(col["angle"]), c["ap"], ang["r_theta"], 0.0, th_deg, m["arc_theta"], mm_pt, scale, future_segs, angle_specs, labels_tracked, verified["id"], angle_label_fallbacks, fallback_text=("θ" if th_given else None), arc_segs_by_name=arc_segs, is_given=th_given, placement_violations=angle_placement_violations)
                 reg_label("θ", lbl_theta)
                 roller.park(run_time=0.5)
                 prot_r = float(tok["radii"]["protractor_default"])
@@ -349,9 +355,11 @@ class Ex4LineScene(Scene):
                 hb_items.extend([f"{k_ap}{k_bp} FV (4.0, #0F172A)", f"{k_a}{k_b} TV (4.0, #0F172A)", "endpoints (HB)"])
                 two_h_items.extend(["arc_alpha (1.5)", "arc_beta (1.5)"])
                 geometry_for_overlap.extend([fv_hb, tv_hb, hb_dots])
-                lbl_alpha, _ = place_angle_label_smart("α", "α", str(col["accent"]), c["ap"], ang["r_alpha"], 0.0, ang["alpha"], m["arc_alpha"], mm_pt, scale, future_segs, angle_specs, labels_tracked, verified["id"], angle_label_fallbacks, arc_segs_by_name=arc_segs)
+                al_txt, al_given = angle_label_text(verified, "α"), is_angle_given(verified, "α")
+                lbl_alpha, _ = place_angle_label_smart("α", al_txt, str(col["accent"]), c["ap"], ang["r_alpha"], 0.0, ang["alpha"], m["arc_alpha"], mm_pt, scale, future_segs, angle_specs, labels_tracked, verified["id"], angle_label_fallbacks, fallback_text=("α" if al_given else None), arc_segs_by_name=arc_segs, is_given=al_given, placement_violations=angle_placement_violations)
                 reg_label("α", lbl_alpha)
-                lbl_beta, _ = place_angle_label_smart("β", "β", str(col["accent"]), c["a"], ang["r_beta"], 0.0, ang["beta"], m["arc_beta"], mm_pt, scale, future_segs, angle_specs, labels_tracked, verified["id"], angle_label_fallbacks, arc_segs_by_name=arc_segs)
+                be_txt, be_given = angle_label_text(verified, "β"), is_angle_given(verified, "β")
+                lbl_beta, _ = place_angle_label_smart("β", be_txt, str(col["accent"]), c["a"], ang["r_beta"], 0.0, ang["beta"], m["arc_beta"], mm_pt, scale, future_segs, angle_specs, labels_tracked, verified["id"], angle_label_fallbacks, fallback_text=("β" if be_given else None), arc_segs_by_name=arc_segs, is_given=be_given, placement_violations=angle_placement_violations)
                 reg_label("β", lbl_beta)
                 seg_lbls = []
                 for sk, stxt, scol, p1_m, p2_m, s_fs, ps in (("FV", "FV", str(col["hb"]), c["ap"], c["bp"], 14, 1.0), ("TV", "TV", str(col["hb"]), c["a"], c["b"], 14, -1.0), ("TL", "TL", str(col["view_tl"]), c["ap"], c["b1p"], 13, -1.0), ("TL_tv", "TL", str(col["view_tl"]), c["a"], c["b2"], 13, 1.0)):
@@ -382,13 +390,13 @@ class Ex4LineScene(Scene):
                 record_beat("B7", 8.6, beat_hold("B7"))
 
             if idx == stop_idx:
-                export_and_qc(verified, stop_at, out_dir, scale, pt_to_mm, exported_dots, labels_tracked, strokes_tracked, angle_specs, hb_items, two_h_items, dash_dot_items, dashed_hidden_items, result_box_corner, angle_label_fallbacks, roller.active, [("Given", given_intro), ("STEPS", step_mgr.box)], spans["locus_max_x"], stagger_info=stagger_info)
+                export_and_qc(verified, stop_at, out_dir, scale, pt_to_mm, exported_dots, labels_tracked, strokes_tracked, angle_specs, hb_items, two_h_items, dash_dot_items, dashed_hidden_items, result_box_corner, angle_label_fallbacks, roller.active, [("Given", given_intro), ("STEPS", step_mgr.box)], spans["locus_max_x"], stagger_info=stagger_info, placement_violations=angle_placement_violations)
                 write_beat_timestamps(out_dir, verified["id"], beats)
                 if env_stop:
                     return
 
         def on_slide_stop(slide_tag: str) -> None:
-            export_and_qc(verified, slide_tag, out_dir, scale, pt_to_mm, exported_dots, labels_tracked, strokes_tracked, angle_specs, hb_items, two_h_items, dash_dot_items, dashed_hidden_items, result_box_corner, angle_label_fallbacks, roller.active, [("Given", given_intro), ("STEPS", step_mgr.box)], spans["locus_max_x"], stagger_info=stagger_info)
+            export_and_qc(verified, slide_tag, out_dir, scale, pt_to_mm, exported_dots, labels_tracked, strokes_tracked, angle_specs, hb_items, two_h_items, dash_dot_items, dashed_hidden_items, result_box_corner, angle_label_fallbacks, roller.active, [("Given", given_intro), ("STEPS", step_mgr.box)], spans["locus_max_x"], stagger_info=stagger_info, placement_violations=angle_placement_violations)
             write_beat_timestamps(out_dir, verified["id"], beats)
 
         play_ending_slides(self, verified, step_mgr, stop_at, record_beat, on_stop_qc=on_slide_stop)

@@ -82,3 +82,23 @@ def beat_hold(beat_id: str, segment_length: float | None = None) -> float:
     min_hold = fixed_map.get(beat_id, float(wait_defaults.get(beat_id, 0.9)))
     _ = segment_length  # Reserved for future voiceover sync in docs/ROADMAP.md
     return min_hold
+
+
+ANGLE_KEY_TO_SYMBOL: dict[str, str] = {"theta": "θ", "phi": "φ", "alpha": "α", "beta": "β"}
+ANGLE_SYMBOL_TO_KEY: dict[str, str] = {sym: key for key, sym in ANGLE_KEY_TO_SYMBOL.items()}
+
+
+def is_angle_given(verified: dict[str, Any], angle: str) -> bool:
+    """Return True iff `angle` (key or symbol) is explicitly given in `verified['given']`."""
+    key = ANGLE_SYMBOL_TO_KEY.get(angle, angle)
+    return key in (verified.get("given") or {})
+
+
+def angle_label_text(verified: dict[str, Any], angle: str) -> str:
+    """Return '=value' form iff the angle is given in `verified['given']`, else symbol only."""
+    key = ANGLE_SYMBOL_TO_KEY.get(angle, angle)
+    sym = ANGLE_KEY_TO_SYMBOL[key]
+    if is_angle_given(verified, key):
+        val = float(verified["derived"][key])
+        return f"{sym}={val:g}°"
+    return sym
