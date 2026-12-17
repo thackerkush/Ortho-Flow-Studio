@@ -4,9 +4,22 @@
 # tol: ex4_q06/q06_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
 # tol: ex4_q06/q06_SLIDE_B.png max_mean_abs=0.05 max_pct_diff_px=0.05
 # tol: ex4_q06/q06_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q12/q12_B5.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q12/q12_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q14/q14_B3-TV.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q14/q14_B5.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q14/q14_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q14/q14_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # note: Intentional update: Q12 outer-sector angle-label candidate addition moved phi=45 deg label in Q6 B5/B7/SLIDE_C (204 px / 0.0885% diff vs pre-refactor; min clearance improved 2.005 -> 2.067 mm).
-ec64552e848640b5af71eba8f6b77663f038f823d4d70eb199930c80722df20a  ex4_q06/q06_B5.png
-9cdb81db1ca3c8e20ba722f05fe8292e753b67af808570444e1547999659bbe5  ex4_q06/q06_B7.png
+# note: v1.2-arcs approved (sector containment + precomputed arc_radii)
+3d4c3ef244837c3abcd9aa6acfb08fc1473627fc5b6a68c5ece63fbb0ac78873  ex4_q06/q06_B5.png
+7ed7650d5dab37780eb6a92501540c74db287ae2503a20f39b78df76c5350206  ex4_q06/q06_B7.png
 1bc1384ca0fe3e8884e15c6369eedbc2293c7e1c27ecd8a21f62a05e456f5c5a  ex4_q06/q06_SLIDE_A.png
 efd058ee7ebbcb0b139bce992d677229195a872b06b1777aed3678231e27bcc4  ex4_q06/q06_SLIDE_B.png
-7ed461388b943016e454db68fb76c8a3977d2e6b39286343f92dcb0b977bb405  ex4_q06/q06_SLIDE_C.png
+e022c6666c82c339659976a8de259221d8d51ac43de33741501b09a7f5212ffa  ex4_q06/q06_SLIDE_C.png
+cce43b4b3b44c1761070195f7ca844b8ce2bd9b6ef36a7782d0b1409e4ccfd43  ex4_q12/q12_B5.png
+e3c0fe3f510676c693196ef3cdf3437abf15712865d5a40962dd70a08ec8aeb5  ex4_q12/q12_B7.png
+722d0c2524856a663f8a44a5048c268c2dea2d8b2dfdbafe55238fff2cbb7069  ex4_q14/q14_B3-TV.png
+9ba3622a7df1a80cde03faa956be0b9bce43ebb0bc1117d3ff30e91b30a9e4cf  ex4_q14/q14_B5.png
+e39eeb294c32fd2fa32ac52edc13053e3ab99c591ebcac5fd6c2d72bdc39c3c5  ex4_q14/q14_B7.png
+b1870783de39b94d2bcc30a0424b7bd69ffac4b963b1ac3dcd46db43e18e5544  ex4_q14/q14_SLIDE_C.png

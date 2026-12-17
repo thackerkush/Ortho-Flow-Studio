@@ -1,7 +1,7 @@
 # Ex.4 Q14 — AB, TV 80, theta 45, phi 30, B in third quadrant
 
 STATUS: AWAITING_FACULTY_CONFIRM (faculty must confirm against the lab-manual answer) | route: TV_THETA_PHI | First Angle, mm
-STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: PENDING: this route's frame path (B1 → B2 → B3-TV → B3-φ → B4 → B5 → B6 → B7) differs from the implemented Q6 path (B1 → B2 → B3-θ → B3-φ → B4 → B5 → B6 → B7); frames not implemented at all: B3-TV (see docs/frames_extension.md)
+STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: SUPPORTED by Ex4LineScene (route TV_THETA_PHI)
 
 ## 1. Given & Required (Parameters)
 - Problem: A line AB is having its end A 10 mm above the H.P. and 30 mm in front of the V.P. It is inclined at 45° to H.P. and 30° to V.P. The end B is below H.P. and behind V.P. Draw the projections of the line AB if the plan length is 80 mm. Also, find the true length of the line. (Plan = Top View, Elevation = Front View)

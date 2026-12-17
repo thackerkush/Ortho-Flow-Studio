@@ -19,6 +19,11 @@ Q6_GOLDENS_DIR = GOLDENS_DIR / "ex4_q06"
 MANIFEST_PATH = GOLDENS_DIR / "MANIFEST.sha256"
 DIFF_MASK_DIR = REPO_ROOT / "media" / "diff_masks"
 STOPS = ("B5", "B7", "SLIDE_A", "SLIDE_B", "SLIDE_C")
+GOLDEN_SPECS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "q06": ("ex4_q06", ("B5", "B7", "SLIDE_A", "SLIDE_B", "SLIDE_C")),
+    "q12": ("ex4_q12", ("B5", "B7")),
+    "q14": ("ex4_q14", ("B3-TV", "B5", "B7", "SLIDE_C")),
+}
 
 
 def _manim_available() -> bool:
@@ -82,47 +87,50 @@ class TestGoldensUnit(unittest.TestCase):
     def test_manifest_and_goldens_match(self) -> None:
         self.assertTrue(MANIFEST_PATH.exists(), f"Missing {MANIFEST_PATH}")
         tols, hashes = _parse_manifest(MANIFEST_PATH)
-        for s in STOPS:
-            rel = f"ex4_q06/q06_{s}.png"
-            p = GOLDENS_DIR / rel
-            self.assertTrue(p.exists(), f"Missing golden: {p}")
-            self.assertIn(rel, hashes, f"Missing checksum in MANIFEST.sha256 for {rel}")
-            self.assertIn(rel, tols, f"Missing tolerance in MANIFEST.sha256 for {rel}")
-            self.assertEqual(_sha256(p), hashes[rel], f"Checksum mismatch for {rel}")
-            with Image.open(p) as im:
-                self.assertEqual(im.size, (640, 360))
+        for q_tag, (prob_id, stops) in GOLDEN_SPECS.items():
+            for s in stops:
+                rel = f"{prob_id}/{q_tag}_{s}.png"
+                with self.subTest(golden=rel):
+                    p = GOLDENS_DIR / rel
+                    self.assertTrue(p.exists(), f"Missing golden: {p}")
+                    self.assertIn(rel, hashes, f"Missing checksum in MANIFEST.sha256 for {rel}")
+                    self.assertIn(rel, tols, f"Missing tolerance in MANIFEST.sha256 for {rel}")
+                    self.assertEqual(_sha256(p), hashes[rel], f"Checksum mismatch for {rel}")
+                    with Image.open(p) as im:
+                        self.assertEqual(im.size, (640, 360))
 
 
 @unittest.skipUnless(_manim_available(), "Manim CE is not installed")
 class TestGoldensIntegration(unittest.TestCase):
-    """Integration test: render Q6 keyframes into temp dir and compare against goldens/ex4_q06."""
+    """Integration test: render Q6, Q12, Q14 keyframes into temp dirs and compare against goldens/."""
 
-    def test_render_q06_keyframes_no_drift(self) -> None:
+    def test_render_keyframes_no_drift(self) -> None:
         tols, _ = _parse_manifest(MANIFEST_PATH)
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_dir = Path(tmp)
-            cmd = [
-                sys.executable,
-                str(REPO_ROOT / "tools" / "render.py"),
-                "--pack", "q06",
-                "--keyframes",
-                "--stop-at", *STOPS,
-                "--parallel", "1",
-                "--out", str(tmp_dir),
-            ]
-            res = subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True, text=True)
-            self.assertEqual(res.returncode, 0, msg=res.stderr or res.stdout)
-            for s in STOPS:
-                rel = f"ex4_q06/q06_{s}.png"
-                max_ma, max_pct = tols[rel]
-                ok, metrics = compare_images(
-                    GOLDENS_DIR / rel,
-                    tmp_dir / f"q06_{s}.png",
-                    max_ma,
-                    max_pct,
-                    diff_mask_out=DIFF_MASK_DIR / f"q06_{s}_diff.png",
-                )
-                self.assertTrue(ok, msg=f"Golden drift failed for {rel}: {metrics}")
+        for q_tag, (prob_id, stops) in GOLDEN_SPECS.items():
+            with self.subTest(problem=q_tag), tempfile.TemporaryDirectory() as tmp:
+                tmp_dir = Path(tmp)
+                cmd = [
+                    sys.executable,
+                    str(REPO_ROOT / "tools" / "render.py"),
+                    "--pack", q_tag,
+                    "--keyframes",
+                    "--stop-at", *stops,
+                    "--parallel", "1",
+                    "--out", str(tmp_dir),
+                ]
+                res = subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True, text=True)
+                self.assertEqual(res.returncode, 0, msg=res.stderr or res.stdout)
+                for s in stops:
+                    rel = f"{prob_id}/{q_tag}_{s}.png"
+                    max_ma, max_pct = tols[rel]
+                    ok, metrics = compare_images(
+                        GOLDENS_DIR / rel,
+                        tmp_dir / f"{q_tag}_{s}.png",
+                        max_ma,
+                        max_pct,
+                        diff_mask_out=DIFF_MASK_DIR / f"{q_tag}_{s}_diff.png",
+                    )
+                    self.assertTrue(ok, msg=f"Golden drift failed for {rel}: {metrics}")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 # Ex.4 Q06 — 80 mm line, theta 30, phi 45, A in first quadrant
 
 STATUS: AWAITING_FACULTY_CONFIRM (faculty must confirm against the lab-manual answer) | route: TL_THETA_PHI | First Angle, mm
-STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: SUPPORTED by Ex4LineScene (Q6 frame path)
+STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: SUPPORTED by Ex4LineScene (route TL_THETA_PHI)
 
 ## 1. Given & Required (Parameters)
 - Problem: An 80 mm long line AB is inclined at an angle of 30° to the H.P. and 45° to the V.P. Its one end A is 20 mm above the H.P. and 10 mm in front of the V.P. Draw its projections. Find the position of the point B from the HP & the VP. Assume line AB to be in the first quadrant.

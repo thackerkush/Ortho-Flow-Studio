@@ -1,7 +1,7 @@
 # Ex.4 Q12 — 70 mm line, theta 30, phi 45, A in HP and VP
 
 STATUS: AWAITING_FACULTY_CONFIRM (faculty must confirm against the lab-manual answer) | route: TL_THETA_PHI | First Angle, mm
-STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: SUPPORTED by Ex4LineScene (Q6 frame path)
+STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: SUPPORTED by Ex4LineScene (route TL_THETA_PHI)
 
 ## 1. Given & Required (Parameters)
 - Problem: A line AB, 70 mm long, has its end A in both the H.P. and the V.P. It is inclined at 30° to the H.P. and at 45° to the V.P. Draw its projections.

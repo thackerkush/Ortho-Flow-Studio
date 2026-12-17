@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """OrthoFlow Ex.4 straight-line solver (First Angle, mm).
 givens JSON -> problems/ex4/qNN/{verified.json, spec.md, ref.png}
-spec.md format v1 + routes for Q13-Q17 + faculty_sheet comparison (2026-12-14): follows docs/STANDARDS.md; verified.json schema unchanged.
+spec.md format v1 + routes for Q13-Q17 + faculty_sheet comparison; scene support per route (2026-12-17): follows docs/STANDARDS.md; verified.json schema unchanged.
 Usage: python tools/solve_lines.py --givens tools/givens/<file>.json --out problems/ex4 [--no-png]
 """
 import argparse, json, pathlib, re, sys
@@ -321,6 +321,10 @@ def build(p, out_dir, png=True):
 IMPLEMENTED = ["B1", "B2", "B3-θ", "B3-φ", "B4", "B5", "B6", "B7"]  # Ex4LineScene frames per docs/STANDARDS.md section 5
 
 
+IMPLEMENTED_PATHS = {"TL_THETA_PHI": IMPLEMENTED,
+                     "TV_THETA_PHI": ["B1", "B2", "B3-TV", "B3-φ", "B4", "B5", "B6", "B7"]}  # routes implemented in Ex4LineScene (v1.1-q14)
+
+
 def _wclass(w):
     """Weight column: class names only (numbers and colours live in docs/STANDARDS.md + style_tokens.json)."""
     w = re.sub(r"#[0-9A-Fa-f]{6}", "", w)
@@ -331,8 +335,8 @@ def _wclass(w):
 def spec_md(p, d, fr, ends):
     a, b = ends; D, P, ck = d["derived"], d["positions"], d["checks"]
     missing = [f for f in d["frame_path"] if f not in IMPLEMENTED]
-    if d["frame_path"] == IMPLEMENTED:
-        support = "SUPPORTED by Ex4LineScene (Q6 frame path)"
+    if d["frame_path"] == IMPLEMENTED_PATHS.get(d["route"]):
+        support = f"SUPPORTED by Ex4LineScene (route {d['route']})"
     else:
         support = ("PENDING: this route's frame path (" + " → ".join(d["frame_path"]) + ") differs from the implemented Q6 path (" + " → ".join(IMPLEMENTED) + ")"
                    + (f"; frames not implemented at all: {', '.join(missing)}" if missing else "; same frame IDs but different order/content")
