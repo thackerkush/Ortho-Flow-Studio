@@ -8,7 +8,7 @@ from typing import Callable
 import numpy as np
 from manim import Arc, Create, DL, Dot, Line, Scene, Text, Triangle, UR, VGroup
 
-from .tokens import load_tokens
+from .tokens import ANGLE_KEY_TO_SYMBOL, load_arc_radii, load_tokens
 
 
 def compute_sheet_transform(
@@ -433,97 +433,36 @@ def resolve_angle_arcs(
     line_segs_mm: dict[str, tuple[float, float, float, float]] | None = None,
     own_lines: dict[str, set[str]] | None = None,
 ) -> tuple[dict[str, float], dict[str, Arc], dict[str, list[tuple[float, float, float, float]]], dict]:
-    """Build staggered angle arcs per formula (theta=20, phi=20+s, alpha=36+k, beta=36+s+k) + 1 mm warning avoidance."""
+    """Read precomputed arc radii from core/arc_radii.json (no search at render time)."""
     col, sw, ang_tok = tok["colors"], tok["strokes"], tok["angles"]
-    radii_cfg = ang_tok["radii_mm"]
-    r_th_base = float(radii_cfg["theta"])
-    r_al_base = float(radii_cfg["alpha"])
-    base_step = float(ang_tok["arc_stagger_step_mm"])
-    max_step = float(ang_tok["max_stagger_step_mm"])
-    shift_step = float(ang_tok.get("alpha_beta_shift_step_mm", 2.0))
-    min_gap_mm = float(ang_tok["arc_arc_min_gap_mm"])
     warn_dist_mm = float(ang_tok.get("arc_end_foreign_warn_mm", 1.5))
+    all_radii = load_arc_radii()
+    if problem_id not in all_radii:
+        raise RuntimeError(f"No precomputed arc radii for {problem_id} in core/arc_radii.json; run tools/solve_arcs.py")
+    rec = all_radii[problem_id]
+    rmap = {sym: float(rec[key]) for key, sym in ANGLE_KEY_TO_SYMBOL.items()}
+
+    arcs = {
+        "θ": Arc(radius=rmap["θ"] * scale, start_angle=0.0, angle=math.radians(theta_deg), arc_center=pt_ap, stroke_width=float(sw["two_h"]), color=str(col["angle"])),
+        "φ": Arc(radius=rmap["φ"] * scale, start_angle=0.0, angle=math.radians(phi_deg), arc_center=pt_a, stroke_width=float(sw["two_h"]), color=str(col["angle"])),
+        "α": Arc(radius=rmap["α"] * scale, start_angle=0.0, angle=math.radians(alpha_deg), arc_center=pt_ap, stroke_width=float(sw["two_h"]), color=str(col["accent"])),
+        "β": Arc(radius=rmap["β"] * scale, start_angle=0.0, angle=math.radians(beta_deg), arc_center=pt_a, stroke_width=float(sw["two_h"]), color=str(col["accent"])),
+    }
+    segs = {k: extract_segments_from_mobject(a) for k, a in arcs.items()}
+    names = list(segs.keys())
+    min_gap = float("inf")
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            min_gap = min(min_gap, polyline_min_dist_mm(segs[names[i]], segs[names[j]], scale))
 
     vertices_mm = {"θ": c_ap, "φ": c_a, "α": c_ap, "β": c_a}
     sweeps_deg = {"θ": theta_deg, "φ": phi_deg, "α": alpha_deg, "β": beta_deg}
-    l_segs = line_segs_mm or {}
-    o_lines = own_lines or {}
-
-    def build_and_measure(r_th: float, r_ph: float, r_al: float, r_be: float):
-        arcs = {
-            "θ": Arc(radius=r_th * scale, start_angle=0.0, angle=math.radians(theta_deg), arc_center=pt_ap, stroke_width=float(sw["two_h"]), color=str(col["angle"])),
-            "φ": Arc(radius=r_ph * scale, start_angle=0.0, angle=math.radians(phi_deg), arc_center=pt_a, stroke_width=float(sw["two_h"]), color=str(col["angle"])),
-            "α": Arc(radius=r_al * scale, start_angle=0.0, angle=math.radians(alpha_deg), arc_center=pt_ap, stroke_width=float(sw["two_h"]), color=str(col["accent"])),
-            "β": Arc(radius=r_be * scale, start_angle=0.0, angle=math.radians(beta_deg), arc_center=pt_a, stroke_width=float(sw["two_h"]), color=str(col["accent"])),
-        }
-        segs = {k: extract_segments_from_mobject(a) for k, a in arcs.items()}
-        names = list(segs.keys())
-        best_gap = float("inf")
-        for i in range(len(names)):
-            for j in range(i + 1, len(names)):
-                g = polyline_min_dist_mm(segs[names[i]], segs[names[j]], scale)
-                if g < best_gap:
-                    best_gap = g
-        rmap = {"θ": r_th, "φ": r_ph, "α": r_al, "β": r_be}
-        warns = find_arc_end_warnings(vertices_mm, sweeps_deg, rmap, l_segs, o_lines, warn_dist_mm)
-        return best_gap, rmap, arcs, segs, warns
-
-    best_seen_gap = -1.0
-    chosen: tuple[float, float, dict[str, float], dict[str, Arc], dict[str, list[tuple[float, float, float, float]]], list[dict[str, object]], float, float] | None = None
-
-    # 1. Try default shift = 0, raising s from base_step to max_step
-    shift_candidates = [0.0]
-    for m in range(1, 20):
-        shift_candidates.extend([m * shift_step, -m * shift_step])
-
-    for ab_shift in shift_candidates:
-        step = base_step
-        while step <= max_step + 1e-9:
-            r_th = r_th_base
-            r_ph = r_th_base + step
-            r_al = r_al_base + ab_shift
-            r_be = r_al_base + step + ab_shift
-            if min(r_th, r_ph, r_al, r_be) >= 8.0 and max(r_th, r_ph, r_al, r_be) <= 68.0:
-                gap_mm, rmap, arcs, segs, warns = build_and_measure(r_th, r_ph, r_al, r_be)
-                best_seen_gap = max(best_seen_gap, gap_mm)
-                if gap_mm >= min_gap_mm:
-                    chosen = (gap_mm, step, rmap, arcs, segs, warns, step, ab_shift)
-                    break
-            step += 1.0
-        if chosen is not None:
-            break
-
-    if chosen is None:
-        raise RuntimeError(
-            f"arc_arc_gap failed for {problem_id}: max achievable gap {best_seen_gap:.2f} mm < "
-            f"{min_gap_mm:.2f} mm within max stagger step {max_step:g} mm"
-        )
-
-    gap_mm, step_used, rmap, arcs, segs, warns, _, ab_shift_used = chosen
-    warn_shift: dict[str, float] = {}
-    if warns:
-        for wk in sorted({str(w["arc"]) for w in warns}):
-            for delta in (1.0, -1.0):
-                trial = dict(rmap)
-                trial[wk] = trial[wk] + delta
-                if trial[wk] < 8.0:
-                    continue
-                t_gap, t_rmap, t_arcs, t_segs, t_warns = build_and_measure(trial["θ"], trial["φ"], trial["α"], trial["β"])
-                if t_gap >= min_gap_mm and len(t_warns) < len(warns):
-                    gap_mm, rmap, arcs, segs, warns = t_gap, t_rmap, t_arcs, t_segs, t_warns
-                    warn_shift[wk] = delta
-                    break
-            if not warns:
-                break
-
+    warns = find_arc_end_warnings(vertices_mm, sweeps_deg, rmap, line_segs_mm or {}, own_lines or {}, warn_dist_mm)
     info = {
-        "base_step_mm": base_step,
-        "stagger_step_mm": step_used,
-        "alpha_beta_shift_mm": ab_shift_used,
-        "adjusted": step_used > base_step or ab_shift_used != 0.0,
-        "warning_avoidance_shift_mm": warn_shift,
-        "min_arc_gap_mm": round(gap_mm, 3),
+        "source": "arc_radii.json",
         "radii_mm": rmap,
+        "min_arc_gap_mm": round(min_gap, 3),
+        "score": rec.get("score", {}),
         "warnings": warns,
     }
     return rmap, arcs, segs, info

@@ -145,6 +145,39 @@ class TestEx4Solvers(unittest.TestCase):
                         self.assertEqual(txt, sym)
                         self.assertNotIn("=", txt)
 
+    def test_precomputed_arc_radii_constraints(self) -> None:
+        from orthoflow_engine.tokens import IMPLEMENTED_ROUTES, load_arc_radii, load_tokens
+        from tools.solve_arcs import build_arc_points_np, build_problem_geometry_mm, segs_min_dist_np, segments_from_points_np
+
+        tok = load_tokens()
+        arc_data = load_arc_radii()
+        role_map = {"theta": "θ", "phi": "φ", "alpha": "α", "beta": "β"}
+        for vp in sorted(PROBLEMS_DIR.glob("q*/verified.json")):
+            v = json.loads(vp.read_text(encoding="utf-8"))
+            if v.get("route") not in IMPLEMENTED_ROUTES:
+                continue
+            pid = str(v["id"])
+            self.assertIn(pid, arc_data, f"Missing arc_radii.json entry for {pid}")
+            rec = arc_data[pid]
+            r_th, r_ph, r_al, r_be = float(rec["theta"]), float(rec["phi"]), float(rec["alpha"]), float(rec["beta"])
+            for val in (r_th, r_ph, r_al, r_be):
+                self.assertGreaterEqual(val, 14.0)
+                self.assertLessEqual(val, 50.0)
+            self.assertGreaterEqual(r_al, r_th + 8.0)
+            self.assertGreaterEqual(r_be, r_ph + 8.0)
+            self.assertGreaterEqual(r_al, 30.0)
+            self.assertEqual(rec["score"]["violations"], 0)
+            geom = build_problem_geometry_mm(v, tok)
+            segs = {
+                k: segments_from_points_np(build_arc_points_np(*geom["vertices"][sym], float(rec[k]), geom["sweeps"][sym], n=64))
+                for k, sym in role_map.items()
+            }
+            keys = list(segs.keys())
+            for i in range(4):
+                for j in range(i + 1, 4):
+                    g = segs_min_dist_np(*segs[keys[i]], *segs[keys[j]])
+                    self.assertGreaterEqual(g, 4.0 - 1e-6, f"{pid} {keys[i]}-{keys[j]} gap={g:.3f}")
+
 
 if __name__ == "__main__":
     unittest.main()

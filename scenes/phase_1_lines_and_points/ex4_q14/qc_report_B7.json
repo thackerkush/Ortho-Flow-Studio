@@ -2,11 +2,23 @@
   "problem_id": "ex4_q14",
   "stop_at": "B7",
   "label_count": 25,
-  "min_clearance_mm": 2.004,
-  "min_label_label_mm": 2.036,
-  "min_label_stroke_mm": 2.004,
+  "min_clearance_mm": 2.126,
+  "min_label_label_mm": 2.672,
+  "min_label_stroke_mm": 2.126,
   "violations": [],
-  "warnings": [],
+  "warnings": [
+    {
+      "arc": "\u03b1",
+      "end": "end",
+      "line": "tv_faint",
+      "dist_mm": 1.283,
+      "threshold_mm": 1.5,
+      "point_mm": [
+        17.32,
+        -14.5
+      ]
+    }
+  ],
   "label_label_violations": [],
   "label_stroke_violations": [],
   "semantic_violations": [],
@@ -17,29 +29,39 @@
   "angle_placement_violations": [],
   "label_arc_distance_violations": [],
   "arc_stagger": {
-    "base_step_mm": 6.0,
-    "stagger_step_mm": 6.0,
-    "alpha_beta_shift_mm": -22.0,
-    "adjusted": true,
-    "warning_avoidance_shift_mm": {
-      "\u03b1": 1.0
-    },
-    "min_arc_gap_mm": 5.0,
+    "source": "arc_radii.json",
     "radii_mm": {
-      "\u03b8": 20.0,
+      "\u03b8": 22.0,
       "\u03c6": 26.0,
-      "\u03b1": 15.0,
-      "\u03b2": 20.0
+      "\u03b1": 30.0,
+      "\u03b2": 48.0
     },
-    "warnings": []
+    "min_arc_gap_mm": 4.478,
+    "score": {
+      "violations": 0,
+      "full_given": 1,
+      "total_given": 2,
+      "min_clearance_mm": 2.163,
+      "default_dist_mm": 14,
+      "min_arc_gap_mm": 4.478
+    },
+    "warnings": [
+      {
+        "arc": "\u03b1",
+        "end": "end",
+        "line": "tv_faint",
+        "dist_mm": 1.283,
+        "threshold_mm": 1.5,
+        "point_mm": [
+          17.32,
+          -14.5
+        ]
+      }
+    ]
   },
   "instrument_overlaps": [],
   "locus_regression_violations": [],
   "angle_label_fallbacks": [
-    {
-      "label": "\u03b8",
-      "problem_id": "ex4_q14"
-    },
     {
       "label": "\u03c6",
       "problem_id": "ex4_q14"

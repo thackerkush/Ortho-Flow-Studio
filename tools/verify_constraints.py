@@ -201,6 +201,52 @@ def check_push_review_tool(errors: list[str]) -> None:
         errors.append("tools/push_review.py: must guard against targeting 'main'")
 
 
+def check_arc_radii(errors: list[str], tokens: dict) -> None:
+    """Verify every implemented problem has valid precomputed radii in core/arc_radii.json (no Manim)."""
+    arc_radii_path = CORE_DIR / "arc_radii.json"
+    if not arc_radii_path.exists():
+        errors.append(f"missing precomputed arc radii file: {arc_radii_path}")
+        return
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from orthoflow_engine.tokens import IMPLEMENTED_ROUTES
+    from tools.solve_arcs import build_arc_points_np, build_problem_geometry_mm, segs_min_dist_np, segments_from_points_np
+
+    data = json.loads(arc_radii_path.read_text(encoding="utf-8"))
+    min_gap_mm = float(tokens["angles"].get("arc_arc_min_gap_mm", 4.0))
+    role_map = {"theta": "θ", "phi": "φ", "alpha": "α", "beta": "β"}
+    for vp in sorted((REPO_ROOT / "problems" / "ex4").glob("q*/verified.json")):
+        v = json.loads(vp.read_text(encoding="utf-8"))
+        if v.get("route") not in IMPLEMENTED_ROUTES:
+            continue
+        pid = str(v["id"])
+        if pid not in data:
+            errors.append(f"arc_radii.json: missing entry for implemented problem {pid}")
+            continue
+        rec = data[pid]
+        r_th, r_ph, r_al, r_be = float(rec["theta"]), float(rec["phi"]), float(rec["alpha"]), float(rec["beta"])
+        for rk, rv in (("theta", r_th), ("phi", r_ph), ("alpha", r_al), ("beta", r_be)):
+            if not (14.0 <= rv <= 50.0):
+                errors.append(f"arc_radii.json[{pid}]: {rk}={rv} outside [14, 50] mm")
+        if r_al < r_th + 8.0 or r_be < r_ph + 8.0:
+            errors.append(f"arc_radii.json[{pid}]: concentric spacing failed (theta={r_th}, phi={r_ph}, alpha={r_al}, beta={r_be})")
+        if r_al < 30.0:
+            errors.append(f"arc_radii.json[{pid}]: alpha={r_al} < 30 mm")
+        if int(rec.get("score", {}).get("violations", 1)) != 0:
+            errors.append(f"arc_radii.json[{pid}]: score.violations != 0")
+        geom = build_problem_geometry_mm(v, tokens)
+        segs = {
+            k: segments_from_points_np(build_arc_points_np(*geom["vertices"][sym], float(rec[k]), geom["sweeps"][sym], n=64))
+            for k, sym in role_map.items()
+        }
+        keys = list(segs.keys())
+        for i in range(4):
+            for j in range(i + 1, 4):
+                g = segs_min_dist_np(*segs[keys[i]], *segs[keys[j]])
+                if g < min_gap_mm - 1e-6:
+                    errors.append(f"arc_radii.json[{pid}]: arc_arc_gap({keys[i]}, {keys[j]})={g:.3f} < {min_gap_mm} mm")
+
+
 def check_qc_reports(errors: list[str]) -> tuple[int, list[dict], list[dict]]:
     """Scan scenes/**/qc_report_*.json for zero violations and collect angle-label fallbacks + warnings."""
     reports = sorted((REPO_ROOT / "scenes").rglob("qc_report_*.json"))
@@ -259,6 +305,7 @@ def main() -> int:
     check_legacy_flags(errors)
     check_skill_and_solver_uniqueness(errors)
     check_push_review_tool(errors)
+    check_arc_radii(errors, tokens)
 
     report_count, fallbacks, warnings_list = (0, [], []) if args.no_reports else check_qc_reports(errors)
 

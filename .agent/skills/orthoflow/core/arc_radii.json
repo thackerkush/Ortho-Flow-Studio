@@ -1,0 +1,83 @@
+{
+  "ex4_q06": {
+    "problem_id": "ex4_q06",
+    "theta": 18,
+    "phi": 24,
+    "alpha": 36,
+    "beta": 42,
+    "score": {
+      "violations": 0,
+      "full_given": 2,
+      "total_given": 2,
+      "min_clearance_mm": 2.446,
+      "default_dist_mm": 4,
+      "min_arc_gap_mm": 7.456
+    },
+    "stages": {
+      "\u03b8": "a",
+      "\u03c6": "a",
+      "\u03b1": "a",
+      "\u03b2": "a"
+    },
+    "fallbacks": [],
+    "warnings": [],
+    "solve_seconds": 6.754
+  },
+  "ex4_q12": {
+    "problem_id": "ex4_q12",
+    "theta": 18,
+    "phi": 26,
+    "alpha": 37,
+    "beta": 42,
+    "score": {
+      "violations": 0,
+      "full_given": 2,
+      "total_given": 2,
+      "min_clearance_mm": 2.272,
+      "default_dist_mm": 3,
+      "min_arc_gap_mm": 4.5
+    },
+    "stages": {
+      "\u03b8": "a",
+      "\u03c6": "b",
+      "\u03b1": "a",
+      "\u03b2": "a"
+    },
+    "fallbacks": [],
+    "warnings": [],
+    "solve_seconds": 7.02
+  },
+  "ex4_q14": {
+    "problem_id": "ex4_q14",
+    "theta": 22,
+    "phi": 26,
+    "alpha": 30,
+    "beta": 48,
+    "score": {
+      "violations": 0,
+      "full_given": 1,
+      "total_given": 2,
+      "min_clearance_mm": 2.163,
+      "default_dist_mm": 14,
+      "min_arc_gap_mm": 4.478
+    },
+    "stages": {
+      "\u03b8": "b",
+      "\u03c6": "c",
+      "\u03b1": "b",
+      "\u03b2": "a"
+    },
+    "fallbacks": [
+      "\u03c6"
+    ],
+    "warnings": [
+      {
+        "arc": "\u03b1",
+        "end": "end",
+        "line": "tv_faint",
+        "dist_mm": 1.283
+      }
+    ],
+    "solve_seconds": 6.704
+  }
+}

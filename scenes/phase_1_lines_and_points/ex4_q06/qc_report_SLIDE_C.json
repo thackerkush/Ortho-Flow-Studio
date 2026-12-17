@@ -17,17 +17,21 @@
   "angle_placement_violations": [],
   "label_arc_distance_violations": [],
   "arc_stagger": {
-    "base_step_mm": 6.0,
-    "stagger_step_mm": 6.0,
-    "alpha_beta_shift_mm": 0.0,
-    "adjusted": false,
-    "warning_avoidance_shift_mm": {},
-    "min_arc_gap_mm": 15.999,
+    "source": "arc_radii.json",
     "radii_mm": {
-      "\u03b8": 20.0,
-      "\u03c6": 26.0,
+      "\u03b8": 18.0,
+      "\u03c6": 24.0,
       "\u03b1": 36.0,
       "\u03b2": 42.0
+    },
+    "min_arc_gap_mm": 17.999,
+    "score": {
+      "violations": 0,
+      "full_given": 2,
+      "total_given": 2,
+      "min_clearance_mm": 2.446,
+      "default_dist_mm": 4,
+      "min_arc_gap_mm": 7.456
     },
     "warnings": []
   },

@@ -2,9 +2,9 @@
   "problem_id": "ex4_q12",
   "stop_at": "B7",
   "label_count": 23,
-  "min_clearance_mm": 2.277,
-  "min_label_label_mm": 4.258,
-  "min_label_stroke_mm": 2.277,
+  "min_clearance_mm": 2.06,
+  "min_label_label_mm": 6.341,
+  "min_label_stroke_mm": 2.06,
   "violations": [],
   "warnings": [],
   "label_label_violations": [],
@@ -17,19 +17,21 @@
   "angle_placement_violations": [],
   "label_arc_distance_violations": [],
   "arc_stagger": {
-    "base_step_mm": 6.0,
-    "stagger_step_mm": 6.0,
-    "alpha_beta_shift_mm": 0.0,
-    "adjusted": false,
-    "warning_avoidance_shift_mm": {
-      "\u03b1": 1.0
-    },
-    "min_arc_gap_mm": 5.0,
+    "source": "arc_radii.json",
     "radii_mm": {
-      "\u03b8": 20.0,
+      "\u03b8": 18.0,
       "\u03c6": 26.0,
       "\u03b1": 37.0,
       "\u03b2": 42.0
+    },
+    "min_arc_gap_mm": 5.0,
+    "score": {
+      "violations": 0,
+      "full_given": 2,
+      "total_given": 2,
+      "min_clearance_mm": 2.272,
+      "default_dist_mm": 3,
+      "min_arc_gap_mm": 4.5
     },
     "warnings": []
   },

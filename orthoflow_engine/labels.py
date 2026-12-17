@@ -21,9 +21,9 @@ def check_label_side(
     label_name: str,
     anchor_mm: tuple[float, float],
     spec: dict[str, object],
-    wedge_margin_deg: float = 8.0,
+    tol_deg: float = 2.0,
 ) -> dict[str, object] | None:
-    """Return a violation dict if anchor_mm is not on the arc's sweep side or extended wedge."""
+    """SECTOR CONTAINMENT: return violation if anchor_mm lies outside [0, sweep] extended by ±tol_deg."""
     vx, vy = spec["vertex_mm"]  # type: ignore[misc]
     start_deg = float(spec["start_deg"])  # type: ignore[arg-type]
     sweep_deg = float(spec["sweep_deg"])  # type: ignore[arg-type]
@@ -36,14 +36,12 @@ def check_label_side(
     sign = 1.0 if sweep_deg >= 0 else -1.0
     signed_ang = sign * math.degrees(math.atan2(vy_rot, ux))
     abs_sweep = abs(sweep_deg)
-    on_sweep_halfplane = signed_ang >= -1e-6
-    in_extended_wedge = (-wedge_margin_deg - 1e-6) <= signed_ang <= (abs_sweep + wedge_margin_deg + 1e-6)
-    if not (on_sweep_halfplane or in_extended_wedge):
+    if not (-tol_deg - 1e-6 <= signed_ang <= abs_sweep + tol_deg + 1e-6):
         return {
             "label": label_name,
             "signed_angle_deg": round(signed_ang, 2),
             "sweep_deg": round(sweep_deg, 2),
-            "wedge_margin_deg": wedge_margin_deg,
+            "label_side_tolerance_deg": tol_deg,
         }
     return None
 
@@ -154,51 +152,34 @@ def place_angle_label_smart(
     ]
     band_max = min(other_outer) if other_outer else r_mm + 12.0
 
-    # Stage (a): inside the wedge [0, sweep] in radial band (r_mm, band_max)
+    # Stage (a): full text inside the sector in radial band (r_mm, band_max)
     stage_a_cands: list[tuple[float, float, float, float]] = []
     target_r_a = min(r_mm + bisector_off_mm, 0.5 * (r_mm + band_max))
     band_rs = sorted(
         (r_mm + 0.5 * step for step in range(3, max(4, int((band_max - r_mm) * 2)) + 1) if r_mm + 0.5 * step < band_max),
         key=lambda rr: abs(rr - target_r_a),
     )
-    frac_options = (0.50, 0.44, 0.56, 0.36, 0.64, 0.28, 0.72, 0.18, 0.82, 0.10, 0.90)
+    frac_options = (0.50, 0.42, 0.58, 0.34, 0.66, 0.25, 0.75, 0.16, 0.84)
     for rr in band_rs:
         for frac in frac_options:
             ang = math.radians(start_deg + frac * sweep_deg)
             pt_mm = (vx + rr * math.cos(ang), vy + rr * math.sin(ang))
             stage_a_cands.append((*pt_mm, abs(frac - 0.50), abs(rr - target_r_a)))
 
-    # Stage (b): outer side of own arc (r > r_mm), still on the arc's side of the baseline (within side_tol_deg)
-    stage_b_cands: list[tuple[float, float, float, float]] = []
-    outer_rs = sorted(
-        (r_mm + 0.5 * step for step in range(1, 22)),
-        key=lambda rr: abs(rr - (r_mm + bisector_off_mm)),
-    )
-    deg_offsets: list[float] = []
-    for d_off in range(3, 176, 3):
-        deg_offsets.append(float(d_off))
-    deg_offsets.sort(key=lambda d: (0 if d <= abs_sweep + side_tol_deg else 1, abs(d - 0.5 * abs_sweep)))
-    for d_off in (0.0, -side_tol_deg):
-        if -side_tol_deg - 1e-6 <= d_off <= 0.0:
-            deg_offsets.append(d_off)
-    for rr in outer_rs:
-        for d_off in deg_offsets:
-            ang = math.radians(start_deg + sign_y * d_off)
-            pt_mm = (vx + rr * math.cos(ang), vy + rr * math.sin(ang))
-            if check_label_side(angle_name, pt_mm, own_spec, side_tol_deg) is None:
-                stage_b_cands.append((*pt_mm, abs(d_off - 0.5 * abs_sweep) / max(abs_sweep, 1.0), abs(rr - (r_mm + bisector_off_mm))))
-
-    # Stage (c): inside the wedge (both outer band and inner zone) for given-only symbol fallback
+    # Stage (b): full text inside the sector INSIDE the arc radius (6.0 <= rr < r_mm)
     inner_rs = sorted(
         (r_mm - 0.5 * step for step in range(3, max(4, int((r_mm - 6.0) * 2)) + 1) if r_mm - 0.5 * step >= 6.0),
         key=lambda rr: abs((r_mm - rr) - bisector_off_mm),
     )
-    stage_c_cands = list(stage_a_cands)
+    stage_b_cands: list[tuple[float, float, float, float]] = []
     for rr in inner_rs:
         for frac in frac_options:
             ang = math.radians(start_deg + frac * sweep_deg)
             pt_mm = (vx + rr * math.cos(ang), vy + rr * math.sin(ang))
-            stage_c_cands.append((*pt_mm, abs(frac - 0.50), abs(r_mm - rr)))
+            stage_b_cands.append((*pt_mm, abs(frac - 0.50), abs((r_mm - rr) - bisector_off_mm)))
+
+    # Stage (c): symbol-only inside the sector (given angles only; band outward then inside arc)
+    stage_c_cands = list(stage_a_cands) + list(stage_b_cands)
 
     def try_place(txt: str, cands: list[tuple[float, float, float, float]]) -> Text | None:
         best_cand: Text | None = None

@@ -61,6 +61,24 @@
       "start": 52.95,
       "end": 63.55,
       "hold": 2.0
+    },
+    {
+      "id": "SLIDE_A",
+      "start": 63.55,
+      "end": 67.55,
+      "hold": 3.2
+    },
+    {
+      "id": "SLIDE_B",
+      "start": 67.55,
+      "end": 71.75,
+      "hold": 2.8
+    },
+    {
+      "id": "SLIDE_C",
+      "start": 71.75,
+      "end": 75.35,
+      "hold": 2.2
     }
   ]
 }

@@ -11,6 +11,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CORE_DIR = REPO_ROOT / ".agent" / "skills" / "orthoflow" / "core"
 TOKENS_PATH = CORE_DIR / "style_tokens.json"
 PROFILES_PATH = CORE_DIR / "render_profiles.json"
+ARC_RADII_PATH = CORE_DIR / "arc_radii.json"
 
 SUPPORTED_ROUTES: dict[str, dict[str, Any]] = {
     "TL_THETA_PHI": {"implemented": True, "problems": ["Q6", "Q12"]},
@@ -38,6 +39,13 @@ def load_tokens() -> dict[str, Any]:
 def load_profiles() -> dict[str, Any]:
     """Load and cache `.agent/skills/orthoflow/core/render_profiles.json`."""
     return json.loads(PROFILES_PATH.read_text(encoding="utf-8"))
+
+
+def load_arc_radii() -> dict[str, Any]:
+    """Load precomputed per-problem arc radii from `.agent/skills/orthoflow/core/arc_radii.json`."""
+    if not ARC_RADII_PATH.exists():
+        raise FileNotFoundError(f"Missing {ARC_RADII_PATH}; run tools/solve_arcs.py first.")
+    return json.loads(ARC_RADII_PATH.read_text(encoding="utf-8"))
 
 
 def validate_route(route: str) -> dict[str, Any]:
