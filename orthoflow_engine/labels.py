@@ -296,6 +296,8 @@ def place_segment_label_smart(
         return True
 
     if enforce_assoc:
+        from .geometry import _segments_intersect
+
         active_own = next((k for k in own_keys if k in strokes_tracked), None)
         own_segs = extract_segments_from_mobject(strokes_tracked[active_own][0]) if active_own else []
         other_segs: list[tuple[float, float, float, float]] = []
@@ -307,9 +309,21 @@ def place_segment_label_smart(
         if partner_end_mm is not None:
             partner_side = dx * (partner_end_mm[1] - y1) - dy * (partner_end_mm[0] - x1)
 
+        def _closest_u(px: float, py: float) -> tuple[float, float, float]:
+            bx, by, bd = 0.0, 0.0, float("inf")
+            for sx1, sy1, sx2, sy2 in own_segs:
+                vx, vy = sx2 - sx1, sy2 - sy1
+                d2 = vx * vx + vy * vy
+                tt = 0.0 if d2 < 1e-12 else max(0.0, min(1.0, ((px - sx1) * vx + (py - sy1) * vy) / d2))
+                cx_, cy_ = sx1 + tt * vx, sy1 + tt * vy
+                d_ = math.hypot(px - cx_, py - cy_)
+                if d_ < bd:
+                    bx, by, bd = cx_, cy_, d_
+            return bx, by, bd
+
         t_assoc = (0.58, 0.65, 0.50, 0.70, 0.62, 0.68, 0.72, 0.42, 0.78, 0.85, 0.34, 0.25, 0.90)
-        off_assoc = (4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5)
-        tiers: list[list[tuple[tuple[float, float, float], Text]]] = [[], [], []]
+        off_assoc = (4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.5, 9.0)
+        tiers: list[list[tuple[tuple[float, float, float], Text]]] = [[], []]
         for side in (prefer_sign, -prefer_sign):
             for off_mm in off_assoc:
                 for t in t_assoc:
@@ -318,20 +332,24 @@ def place_segment_label_smart(
                     cand = make_text(label_text, font_size=font_size, color=color).move_to(mm_pt(cx_mm, cy_mm))
                     if not is_seg_lbl_clear(cand, (cx_mm, cy_mm)):
                         continue
-                    d_own = aabb_to_segments_mm(cand, own_segs, scale) if own_segs else off_mm
-                    if d_own > 8.0:
-                        continue
-                    d_oth = aabb_to_segments_mm(cand, other_segs, scale) if other_segs else 99.0
-                    margin = d_oth - d_own
+                    lc = cand.get_center()
+                    lx_u, ly_u = float(lc[0]), float(lc[1])
+                    if own_segs:
+                        nx_u, ny_u, d_u = _closest_u(lx_u, ly_u)
+                        d_own = d_u / scale
+                        if d_own > 10.0:
+                            continue
+                        if any(_segments_intersect(lx_u, ly_u, nx_u, ny_u, *os) for os in other_segs):
+                            continue
+                    else:
+                        d_own = off_mm
                     lbl_side = dx * (cy_mm - y1) - dy * (cx_mm - x1)
                     away_ok = (abs(partner_side) <= 1e-6) or (lbl_side * partner_side <= 0)
-                    score = (-round(margin, 3), round(d_own, 3), round(abs(t - 0.58), 3))
-                    if away_ok and margin >= 1.5:
+                    score = (round(d_own, 3), round(abs(t - 0.58), 3), round(off_mm, 3))
+                    if away_ok:
                         tiers[0].append((score, cand))
-                    elif margin >= 1.5:
-                        tiers[1].append((score, cand))
                     else:
-                        tiers[2].append((score, cand))
+                        tiers[1].append((score, cand))
         for tier in tiers:
             if tier:
                 tier.sort(key=lambda x: x[0])
