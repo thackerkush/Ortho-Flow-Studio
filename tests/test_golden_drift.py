@@ -23,6 +23,8 @@ STOPS = ("B5", "B7", "SLIDE_A", "SLIDE_B", "SLIDE_C")
 GOLDEN_SPECS: dict[str, tuple[str, tuple[str, ...]]] = {
     "q06": ("ex4_q06", ("B5", "B7", "SLIDE_A", "SLIDE_B", "SLIDE_C")),
     "q07": ("ex4_q07", ("B3-T1", "B3-T2", "B5", "B7", "SLIDE_C")),
+    "q08": ("ex4_q08", ("B3-T2", "B6", "B3-θ", "B7", "SLIDE_C")),
+    "q10": ("ex4_q10", ("B3-θ", "B3-β", "B3-φ", "B7", "SLIDE_C")),
     "q12": ("ex4_q12", ("B5", "B7")),
     "q14": ("ex4_q14", ("B3-TV", "B5", "B7", "SLIDE_C")),
 }

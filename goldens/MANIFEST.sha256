@@ -9,6 +9,16 @@
 # tol: ex4_q07/q07_B5.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q07/q07_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q07/q07_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q08/q08_B3-T2.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q08/q08_B3-θ.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q08/q08_B6.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q08/q08_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q08/q08_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q10/q10_B3-β.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q10/q10_B3-θ.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q10/q10_B3-φ.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q10/q10_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q10/q10_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q12/q12_B5.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q12/q12_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q14/q14_B3-TV.png max_mean_abs=0.10 max_pct_diff_px=0.15
@@ -28,6 +38,16 @@ e022c6666c82c339659976a8de259221d8d51ac43de33741501b09a7f5212ffa  ex4_q06/q06_SL
 c74eba93a4349cbac3d8ca59b7fad28a03bb658e0ea7dfb081a8bcf3974579cd  ex4_q07/q07_B5.png
 e16b02f7da7ecc353529e82e7676e5ce498d4e692ea25a3971f05a27d4cb1642  ex4_q07/q07_B7.png
 624cbdd9362bed817103fd42d698e2d738a4882ba271ec8d3ec7f58664e6841e  ex4_q07/q07_SLIDE_C.png
+8e5d85cdedec968a48d20dd9c5a89b3288507337eae3147fc14887ccb8d73608  ex4_q08/q08_B3-T2.png
+415608cdab093adca9fabe931d26da6cbcc01def3c4ed0f8ba7ae3b87f57e465  ex4_q08/q08_B3-θ.png
+4802e1f9cae92f8bd68fda4a3315842068b22cf97baae7c6a7d9814abfb7e982  ex4_q08/q08_B6.png
+08a99b26407ff55840957255265737ef02d160ff8e5a1bff09ea63ea5ab93c67  ex4_q08/q08_B7.png
+2d012e70dbda93c06bbe1993c4f2cb0e7b1c9c14a77d173c07f07ccba05e97fc  ex4_q08/q08_SLIDE_C.png
+34db5c6ead523a8c6f4a97613302fadb0cd616a2ce7dd44f87c80e4d51cd8291  ex4_q10/q10_B3-β.png
+c6847b3ccb9f9a8856fbcf520841ab253420f4551e5d5a8acc1b13406a2a8a64  ex4_q10/q10_B3-θ.png
+f7d1ae618f2677648ebb2ce676f65094cbc492b087e1c22cb46da10203538baa  ex4_q10/q10_B3-φ.png
+91b81162150fcc0b3cb87a11b10850a674d17725dfb4825fca24bcea7a01d278  ex4_q10/q10_B7.png
+5c49ef2a21b1738a64031a172be99bf9cf69395eaf44d52a47996da291b912ac  ex4_q10/q10_SLIDE_C.png
 cce43b4b3b44c1761070195f7ca844b8ce2bd9b6ef36a7782d0b1409e4ccfd43  ex4_q12/q12_B5.png
 e3c0fe3f510676c693196ef3cdf3437abf15712865d5a40962dd70a08ec8aeb5  ex4_q12/q12_B7.png
 722d0c2524856a663f8a44a5048c268c2dea2d8b2dfdbafe55238fff2cbb7069  ex4_q14/q14_B3-TV.png
