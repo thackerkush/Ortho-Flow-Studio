@@ -47,6 +47,63 @@
     "warnings": [],
     "solve_seconds": 4.309
   },
+  "ex4_q08": {
+    "problem_id": "ex4_q08",
+    "theta": 20,
+    "phi": 26,
+    "alpha": 36,
+    "beta": 42,
+    "score": {
+      "violations": 0,
+      "full_given": 0,
+      "total_given": 0,
+      "min_clearance_mm": 2.017,
+      "default_dist_mm": 0,
+      "min_arc_gap_mm": 12.994
+    },
+    "stages": {
+      "\u03b8": "a",
+      "\u03c6": "a",
+      "\u03b1": "a",
+      "\u03b2": "a"
+    },
+    "fallbacks": [],
+    "warnings": [
+      {
+        "arc": "\u03c6",
+        "end": "end",
+        "line": "tv_faint",
+        "dist_mm": 1.128
+      }
+    ],
+    "solve_seconds": 5.356
+  },
+  "ex4_q10": {
+    "problem_id": "ex4_q10",
+    "theta": 20,
+    "phi": 26,
+    "alpha": 36,
+    "beta": 43,
+    "score": {
+      "violations": 0,
+      "full_given": 1,
+      "total_given": 2,
+      "min_clearance_mm": 2.054,
+      "default_dist_mm": 1,
+      "min_arc_gap_mm": 10.0
+    },
+    "stages": {
+      "\u03b8": "c",
+      "\u03c6": "a",
+      "\u03b1": "a",
+      "\u03b2": "a"
+    },
+    "fallbacks": [
+      "\u03b8"
+    ],
+    "warnings": [],
+    "solve_seconds": 9.895
+  },
   "ex4_q12": {
     "problem_id": "ex4_q12",
     "theta": 18,

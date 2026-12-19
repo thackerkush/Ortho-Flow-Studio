@@ -108,11 +108,15 @@ class TestEx4Solvers(unittest.TestCase):
 
         self.assertIn("TL_THETA_PHI", IMPLEMENTED_ROUTES)
         self.assertIn("TL_TV_FV", IMPLEMENTED_ROUTES)
+        self.assertIn("TL_FV_BZ", IMPLEMENTED_ROUTES)
+        self.assertIn("TL_THETA_BETA", IMPLEMENTED_ROUTES)
         self.assertIn("TV_THETA_PHI", IMPLEMENTED_ROUTES)
         self.assertEqual(validate_route("TL_TV_FV")["problems"], ["Q7"])
+        self.assertEqual(validate_route("TL_FV_BZ")["problems"], ["Q8"])
+        self.assertEqual(validate_route("TL_THETA_BETA")["problems"], ["Q10"])
         self.assertEqual(validate_route("TV_THETA_PHI")["problems"], ["Q14"])
         with self.assertRaises(NotImplementedError):
-            validate_route("TL_FV_BZ")
+            validate_route("ENDPROJ_POS")
         with self.assertRaises(ValueError) as ctx:
             validate_route("UNKNOWN_ROUTE")
         self.assertIn("TL_THETA_PHI", str(ctx.exception))
@@ -153,7 +157,8 @@ class TestEx4Solvers(unittest.TestCase):
 
         tok = load_tokens()
         arc_data = load_arc_radii()
-        self.assertIn("ex4_q07", arc_data, "Missing arc_radii.json entry for ex4_q07")
+        for req_pid in ("ex4_q07", "ex4_q08", "ex4_q10"):
+            self.assertIn(req_pid, arc_data, f"Missing arc_radii.json entry for {req_pid}")
         role_map = {"theta": "θ", "phi": "φ", "alpha": "α", "beta": "β"}
         for vp in sorted(PROBLEMS_DIR.glob("q*/verified.json")):
             v = json.loads(vp.read_text(encoding="utf-8"))

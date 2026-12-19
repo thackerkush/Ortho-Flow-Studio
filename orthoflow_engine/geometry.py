@@ -215,6 +215,10 @@ def format_given_summary(verified: dict) -> str:
         lines.append(f"θ = {g['theta']}° to HP")
     if "phi" in g:
         lines.append(f"φ = {g['phi']}° to VP")
+    if "alpha" in g:
+        lines.append(f"α = {g['alpha']}° (FV)")
+    if "beta" in g:
+        lines.append(f"β = {g['beta']}° (TV)")
     if "FV" in g:
         lines.append(f"FV = {g['FV']} mm")
     if "TV" in g:
@@ -230,6 +234,20 @@ def format_given_summary(verified: dict) -> str:
             y_str = "in VP" if y == 0 else (f"{abs(y)} mm in front of VP" if y > 0 else f"{abs(y)} mm behind VP")
             lines.append(f"A: {z_str},")
             lines.append(f"   {y_str}")
+    if "B" in g:
+        b_info = g["B"]
+        b_parts: list[str] = []
+        if "z" in b_info:
+            bz = b_info["z"]
+            b_parts.append("in HP" if bz == 0 else (f"{abs(bz)} mm above HP" if bz > 0 else f"{abs(bz)} mm below HP"))
+        if "y" in b_info:
+            by = b_info["y"]
+            b_parts.append("in VP" if by == 0 else (f"{abs(by)} mm in front of VP" if by > 0 else f"{abs(by)} mm behind VP"))
+        if len(b_parts) == 2:
+            lines.append(f"B: {b_parts[0]},")
+            lines.append(f"   {b_parts[1]}")
+        elif len(b_parts) == 1:
+            lines.append(f"B: {b_parts[0]}")
     return "\n".join(lines)
 
 
