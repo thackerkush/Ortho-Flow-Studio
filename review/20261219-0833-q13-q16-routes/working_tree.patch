@@ -1,0 +1,2425 @@
+diff --git a/.agent/skills/orthoflow/README.md b/.agent/skills/orthoflow/README.md
+index 93bd2cf..2732ad1 100644
+--- a/.agent/skills/orthoflow/README.md
++++ b/.agent/skills/orthoflow/README.md
+@@ -9,7 +9,7 @@ Modular BIS SP-46 / ADTW Study video pipeline for 102ES Engineering Graphics (Ex
+ - `orthoflow_engine/`: Lazy Manim-free-at-import package (`tokens.py`, `instruments.py`, `geometry.py`, `labels.py`, `slides.py`, `qc.py`).
+ - `scenes/phase_1_lines_and_points/ex4_line_scene.py`: Slim parameterized `Ex4LineScene`.
+ - `scenes/assets/`: Calibrated SVGs (`adtw_*.svg`, no `<text>` tags) & `adtw_instruments.py`.
+-- `goldens/` & `goldens/MANIFEST.sha256`: Approved `640x360` golden keyframes (`ex4_q06`, `ex4_q12`, `ex4_q14`) and per-file tolerances (updated only by `tools/approve_golden.py`).
++- `goldens/` & `goldens/MANIFEST.sha256`: Approved `640x360` golden keyframes (`ex4_q06`, `ex4_q07`, `ex4_q08`, `ex4_q10`, `ex4_q12`, `ex4_q14`) and per-file tolerances (updated only by `tools/approve_golden.py`).
+ - `tools/`: `solve_lines.py` (R/O), `diff_actual.py` (R/O), `solve_arcs.py`, `approve_golden.py`, `verify_constraints.py`, `doctor.py`, `render.py`, `push_review.py`, `test_all.py`.
+ - `problems/ex4/qNN/`: `verified.json` (R/O geometry), `spec.md`, `ref.png`, and `_index.json`.
+ - `voiceovers/<problem_id>/`: Future voiceover assets (`script.md`, audio, optional `.srt`; see `docs/ROADMAP.md`).
+@@ -24,10 +24,10 @@ Modular BIS SP-46 / ADTW Study video pipeline for 102ES Engineering Graphics (Ex
+ | `dx, A, B` | `ENDPROJ_POS` | Q9 | `B1→B2→B4→B5→B6→B3-θ→B3-φ→B7→B8` | Pending (post-B6 `B3-θ/φ`, `B8`) |
+ | `TL, θ, β, A` | `TL_THETA_BETA` | Q10 | `B1→B2→B3-θ→B4→B3-β→B6→B3-φ→B7` | **Implemented** (`Ex4LineScene`) |
+ | `dx, φ, A, B.y` | `ENDPROJ_PHI` | Q11 | `B1→B2→B4→B3-φ→B5→B6→B3-θ→B7→B8` | Pending (order, post-B6 `B3-θ`, `B8`) |
+-| `α, β, FV, A` | `ALPHA_BETA_FV` | Q13 | `B1→B2→B3-α→B3-β→B4→B5→B6→B3-θ→B3-φ→B7` | Pending (`B3-α`, `B3-β`) |
++| `α, β, FV, A` | `ALPHA_BETA_FV` | Q13 | `B1→B2→B3-α→B3-β→B4→B5→B6→B3-θ→B3-φ→B7` | **Implemented** (`Ex4LineScene`) |
+ | `TV, θ, φ, A` | `TV_THETA_PHI` | Q14 | `B1→B2→B3-TV→B3-φ→B4→B5→B6→B7` | **Implemented** (`Ex4LineScene`) |
+ | `dx, FV, θ, A` | `ENDPROJ_FV_THETA` | Q15 | `B1→B2→B3-θ→B4→B5→B3-φ→B7` | Pending (`B2` variant, order) |
+-| `TL, FV, α, A` | `TL_FV_ALPHA` | Q16 | `B1→B2→B3-α→B3-T2→B4→B5→B6→B3-θ→B7` | Pending (`B3-α`, `B3-T2`) |
++| `TL, FV, α, A` | `TL_FV_ALPHA` | Q16 | `B1→B2→B3-α→B3-T2→B4→B5→B6→B3-θ→B7` | **Implemented** (`Ex4LineScene`) |
+ | `φ, TV, A, B.y` | `PHI_TV_BY` | Q17 | `B1→B2→B3-φ→B4→B5→B6→B3-θ→B7` | Pending (order, TV radius) |
+ 
+ ## How to Add a Route or Family
+@@ -36,7 +36,8 @@ Modular BIS SP-46 / ADTW Study video pipeline for 102ES Engineering Graphics (Ex
+ 3. Add expected values to `tests/expected_ex4.json` and tests in `tests/test_solvers.py`, render keyframes via `tools/render.py --keyframes --stop-at B5 B7 SLIDE_A SLIDE_B SLIDE_C --contact-sheet`, verify `diff_actual.py` (`DIFF PASS`), then approve goldens with `tools/approve_golden.py`.
+ 
+ ## Changelog
+-- **wip/q08-q10:** Implemented routes `TL_FV_BZ` (Q8) and `TL_THETA_BETA` (Q10), added reusable derived-angle `B3-θ`/`B3-φ` blocks, `B3-β`, nested `B` & `α`/`β` support in `format_given_summary`, and solved `ex4_q08`/`ex4_q10` arc radii.
++- **wip/q13-q16:** Implemented routes `ALPHA_BETA_FV` (Q13, `ends=["m","n"]`) and `TL_FV_ALPHA` (Q16, quadrant III), added reusable `B3-α` and route-aware `B3-β`, generalized `format_given_summary`/`format_result_lines` for `ends`, and solved `ex4_q13`/`ex4_q16` arc radii.
++- **v1.6 (`v1.4-q08-q10`):** Implemented routes `TL_FV_BZ` (Q8) and `TL_THETA_BETA` (Q10), added reusable derived-angle `B3-θ`/`B3-φ` blocks and `B3-β`, approved Q8/Q10 goldens.
+ - **v1.5 (`v1.3-q07`):** Implemented route `TL_TV_FV` (Ex.4 Q7, reusable `B3-T1`/`B3-T2` blocks), approved Q7 goldens, made golden integration tests opt-in via `ORTHOFLOW_INTEGRATION=1`, and added `tools/test_all.py` (`--fast`/`--full`).
+ - **v1.4 (`v1.2-arcs`):** Enforced sector containment (`label_side`), `=value` label text rule for given angles only, always-drawn `α`/`β`, precomputed per-problem radii (`tools/solve_arcs.py` → `core/arc_radii.json`), and expanded goldens to Q6, Q12, Q14 (`goldens/MANIFEST.sha256`).
+ - **v1.3 (v1.1-q14):** Implemented route `TV_THETA_PHI` (Ex.4 Q14, `B3-TV` step + pre-B7 TL suppression).
+diff --git a/.agent/skills/orthoflow/SKILL.md b/.agent/skills/orthoflow/SKILL.md
+index 6100197..7a6cf2f 100644
+--- a/.agent/skills/orthoflow/SKILL.md
++++ b/.agent/skills/orthoflow/SKILL.md
+@@ -47,8 +47,8 @@ This file is the **only** skill file loaded by default. Load additional files st
+ - **Cards & Ending:** `Given` top-left, `Step` top-right (1 step at a time), `Result` bottom-right **only at `B7`** (`B: <z>,\n   <y>`), followed by `SLIDE_A` -> `SLIDE_B` -> `SLIDE_C`.
+ 
+ ## Supported Routes Today
+-- Implemented in `Ex4LineScene`: `TL_THETA_PHI` (`q06`, `q12`), `TL_TV_FV` (`q07`), `TL_FV_BZ` (`q08`), `TL_THETA_BETA` (`q10`), `TV_THETA_PHI` (`q14`).
+-- Unknown routes raise `ValueError` listing all 11 supported routes; pending routes (`q09`, `q11`, `q13`, `q15`–`q17`) raise `NotImplementedError` pointing to `docs/frames_extension.md`.
++- Implemented in `Ex4LineScene`: `TL_THETA_PHI` (`q06`, `q12`), `TL_TV_FV` (`q07`), `TL_FV_BZ` (`q08`), `TL_THETA_BETA` (`q10`), `ALPHA_BETA_FV` (`q13`), `TV_THETA_PHI` (`q14`), `TL_FV_ALPHA` (`q16`).
++- Unknown routes raise `ValueError` listing all 11 supported routes; pending routes (`q09`, `q11`, `q15`, `q17`) raise `NotImplementedError` pointing to `docs/frames_extension.md`.
+ 
+ ## Tests & Review
+ ```powershell
+diff --git a/.agent/skills/orthoflow/core/arc_radii.json b/.agent/skills/orthoflow/core/arc_radii.json
+index b9fba31..f949330 100644
+--- a/.agent/skills/orthoflow/core/arc_radii.json
++++ b/.agent/skills/orthoflow/core/arc_radii.json
+@@ -128,6 +128,37 @@
+     "warnings": [],
+     "solve_seconds": 7.02
+   },
++  "ex4_q13": {
++    "problem_id": "ex4_q13",
++    "theta": 18,
++    "phi": 26,
++    "alpha": 40,
++    "beta": 42,
++    "score": {
++      "violations": 0,
++      "full_given": 2,
++      "total_given": 2,
++      "min_clearance_mm": 2.588,
++      "default_dist_mm": 6,
++      "min_arc_gap_mm": 6.174
++    },
++    "stages": {
++      "\u03b1": "b",
++      "\u03b2": "b",
++      "\u03b8": "a",
++      "\u03c6": "a"
++    },
++    "fallbacks": [],
++    "warnings": [
++      {
++        "arc": "\u03b2",
++        "end": "start",
++        "line": "proj_b_end",
++        "dist_mm": 1.3
++      }
++    ],
++    "solve_seconds": 7.099
++  },
+   "ex4_q14": {
+     "problem_id": "ex4_q14",
+     "theta": 22,
+@@ -160,5 +191,29 @@
+       }
+     ],
+     "solve_seconds": 6.704
++  },
++  "ex4_q16": {
++    "problem_id": "ex4_q16",
++    "theta": 14,
++    "phi": 26,
++    "alpha": 36,
++    "beta": 42,
++    "score": {
++      "violations": 0,
++      "full_given": 1,
++      "total_given": 1,
++      "min_clearance_mm": 2.281,
++      "default_dist_mm": 6,
++      "min_arc_gap_mm": 11.456
++    },
++    "stages": {
++      "\u03b8": "a",
++      "\u03c6": "a",
++      "\u03b1": "b",
++      "\u03b2": "a"
++    },
++    "fallbacks": [],
++    "warnings": [],
++    "solve_seconds": 6.607
+   }
+ }
+diff --git a/docs/STANDARDS.md b/docs/STANDARDS.md
+index 9e433ba..c35e578 100644
+--- a/docs/STANDARDS.md
++++ b/docs/STANDARDS.md
+@@ -37,10 +37,10 @@ Machine-readable tokens live in `.agent/skills/orthoflow/core/style_tokens.json`
+ | `ENDPROJ_POS` (Q9) | `B1 → B2 → B4 → B5 → B6 → B3-θ → B3-φ → B7 → B8` | Pending (post-B6 `B3-θ/φ`, `B8`) |
+ | `TL_THETA_BETA` (Q10) | `B1 → B2 → B3-θ → B4 → B3-β → B6 → B3-φ → B7` | Implemented (`Ex4LineScene`) |
+ | `ENDPROJ_PHI` (Q11) | `B1 → B2 → B4 → B3-φ → B5 → B6 → B3-θ → B7 → B8` | Pending (order, post-B6 `B3-θ`, `B8`) |
+-| `ALPHA_BETA_FV` (Q13) | `B1 → B2 → B3-α → B3-β → B4 → B5 → B6 → B3-θ → B3-φ → B7` | Pending (`B3-α`, `B3-β`, post-B6 `B3-θ/φ`) |
++| `ALPHA_BETA_FV` (Q13) | `B1 → B2 → B3-α → B3-β → B4 → B5 → B6 → B3-θ → B3-φ → B7` | Implemented (`Ex4LineScene`) |
+ | `TV_THETA_PHI` (Q14) | `B1 → B2 → B3-TV → B3-φ → B4 → B5 → B6 → B7` | Implemented (`Ex4LineScene`) |
+ | `ENDPROJ_FV_THETA` (Q15) | `B1 → B2 → B3-θ → B4 → B5 → B3-φ → B7` | Pending (`B2` variant, order) |
+-| `TL_FV_ALPHA` (Q16) | `B1 → B2 → B3-α → B3-T2 → B4 → B5 → B6 → B3-θ → B7` | Pending (`B3-α`, `B3-T2`, post-B6 `B3-θ`) |
++| `TL_FV_ALPHA` (Q16) | `B1 → B2 → B3-α → B3-T2 → B4 → B5 → B6 → B3-θ → B7` | Implemented (`Ex4LineScene`) |
+ | `PHI_TV_BY` (Q17) | `B1 → B2 → B3-φ → B4 → B5 → B6 → B3-θ → B7` | Pending (order, TV radius, post-B6 `B3-θ`) |
+ 
+ ## 7. Pack Schema (`problems/ex4/qNN/`, `schema_version` `"1.0"`)
+diff --git a/orthoflow_engine/geometry.py b/orthoflow_engine/geometry.py
+index bbf3547..d73cdc4 100644
+--- a/orthoflow_engine/geometry.py
++++ b/orthoflow_engine/geometry.py
+@@ -208,6 +208,8 @@ def build_compass_arc(spec: dict, coords: dict, mm_pt: Callable[[float, float],
+ def format_given_summary(verified: dict) -> str:
+     """Format a compact GIVEN summary block from verified.json."""
+     g = verified["given"]
++    ends = verified.get("ends", ["a", "b"])
++    p1_cap, p2_cap = str(ends[0]).upper(), str(ends[1]).upper()
+     lines = [f"GIVEN ({verified['exercise']} Q{verified['question']})"]
+     if "TL" in g:
+         lines.append(f"TL = {g['TL']} mm")
+@@ -228,11 +230,11 @@ def format_given_summary(verified: dict) -> str:
+         z = a_info.get("z", 0)
+         y = a_info.get("y", 0)
+         if z == 0 and y == 0:
+-            lines.append("A: in HP and in VP")
++            lines.append(f"{p1_cap}: in HP and in VP")
+         else:
+             z_str = "in HP" if z == 0 else (f"{abs(z)} mm above HP" if z > 0 else f"{abs(z)} mm below HP")
+             y_str = "in VP" if y == 0 else (f"{abs(y)} mm in front of VP" if y > 0 else f"{abs(y)} mm behind VP")
+-            lines.append(f"A: {z_str},")
++            lines.append(f"{p1_cap}: {z_str},")
+             lines.append(f"   {y_str}")
+     if "B" in g:
+         b_info = g["B"]
+@@ -244,28 +246,31 @@ def format_given_summary(verified: dict) -> str:
+             by = b_info["y"]
+             b_parts.append("in VP" if by == 0 else (f"{abs(by)} mm in front of VP" if by > 0 else f"{abs(by)} mm behind VP"))
+         if len(b_parts) == 2:
+-            lines.append(f"B: {b_parts[0]},")
++            lines.append(f"{p2_cap}: {b_parts[0]},")
+             lines.append(f"   {b_parts[1]}")
+         elif len(b_parts) == 1:
+-            lines.append(f"B: {b_parts[0]}")
++            lines.append(f"{p2_cap}: {b_parts[0]}")
+     return "\n".join(lines)
+ 
+ 
+ def format_result_lines(verified: dict) -> list[str]:
+     """Format RESULT lines with B's HP/VP position grouped cleanly like GIVEN."""
+     raw = list(verified["result_lines"])
++    ends = verified.get("ends", ["a", "b"])
++    p2_low, p2_cap = str(ends[1]).lower(), str(ends[1]).upper()
++    prefix = f"{p2_low}:"
+     out: list[str] = []
+     i = 0
+     while i < len(raw):
+         cur = raw[i]
+-        if i + 1 < len(raw) and cur.lower().startswith("b:") and raw[i + 1].lower().startswith("b:"):
++        if i + 1 < len(raw) and cur.lower().startswith(prefix) and raw[i + 1].lower().startswith(prefix):
+             z_part = cur.split(":", 1)[1].strip()
+             y_part = raw[i + 1].split(":", 1)[1].strip()
+-            out.append(f"B: {z_part},")
++            out.append(f"{p2_cap}: {z_part},")
+             out.append(f"   {y_part}")
+             i += 2
+-        elif cur.startswith("b:"):
+-            out.append("B:" + cur[2:])
++        elif cur.startswith(prefix):
++            out.append(f"{p2_cap}:" + cur[len(prefix):])
+             i += 1
+         else:
+             out.append(cur)
+diff --git a/orthoflow_engine/qc.py b/orthoflow_engine/qc.py
+index 0a34dd2..eff060e 100644
+--- a/orthoflow_engine/qc.py
++++ b/orthoflow_engine/qc.py
+@@ -222,11 +222,13 @@ def export_and_qc(
+         + instrument_overlaps
+         + locus_violations
+     )
+-    safe_tag = stop_at.replace("θ", "theta").replace("φ", "phi").replace("β", "beta")
++    safe_tag = stop_at.replace("θ", "theta").replace("φ", "phi").replace("β", "beta").replace("α", "alpha")
++    label_texts = {name: str(getattr(mob, "text", "")) for name, mob in labels_tracked if hasattr(mob, "text")}
+     report = {
+         "problem_id": verified["id"],
+         "stop_at": stop_at,
+         "label_count": len(labels_tracked),
++        "label_texts": label_texts,
+         "min_clearance_mm": round(min(min_label_label_mm, min_label_stroke_mm), 3),
+         "min_label_label_mm": round(min_label_label_mm, 3),
+         "min_label_stroke_mm": round(min_label_stroke_mm, 3),
+diff --git a/orthoflow_engine/tokens.py b/orthoflow_engine/tokens.py
+index 26980c3..0b1ae72 100644
+--- a/orthoflow_engine/tokens.py
++++ b/orthoflow_engine/tokens.py
+@@ -20,10 +20,10 @@ SUPPORTED_ROUTES: dict[str, dict[str, Any]] = {
+     "ENDPROJ_POS": {"implemented": False, "problems": ["Q9"]},
+     "TL_THETA_BETA": {"implemented": True, "problems": ["Q10"]},
+     "ENDPROJ_PHI": {"implemented": False, "problems": ["Q11"]},
+-    "ALPHA_BETA_FV": {"implemented": False, "problems": ["Q13"]},
++    "ALPHA_BETA_FV": {"implemented": True, "problems": ["Q13"]},
+     "TV_THETA_PHI": {"implemented": True, "problems": ["Q14"]},
+     "ENDPROJ_FV_THETA": {"implemented": False, "problems": ["Q15"]},
+-    "TL_FV_ALPHA": {"implemented": False, "problems": ["Q16"]},
++    "TL_FV_ALPHA": {"implemented": True, "problems": ["Q16"]},
+     "PHI_TV_BY": {"implemented": False, "problems": ["Q17"]},
+ }
+ IMPLEMENTED_ROUTES = tuple(k for k, v in SUPPORTED_ROUTES.items() if v["implemented"])
+@@ -81,6 +81,7 @@ def beat_hold(beat_id: str, segment_length: float | None = None) -> float:
+         "B3-T1": 0.9,
+         "B3-T2": 0.9,
+         "B3-β": 0.9,
++        "B3-α": 0.9,
+         "B3-φ": 0.9,
+         "B4": 0.9,
+         "B5": 0.9,
+diff --git a/scenes/phase_1_lines_and_points/ex4_line_scene.py b/scenes/phase_1_lines_and_points/ex4_line_scene.py
+index 057b310..84f93e2 100644
+--- a/scenes/phase_1_lines_and_points/ex4_line_scene.py
++++ b/scenes/phase_1_lines_and_points/ex4_line_scene.py
+@@ -53,6 +53,7 @@ STOP_ALIASES = {
+     "B3TV": "B3-TV", "B3T1": "B3-T1", "B3T2": "B3-T2",
+     "B3P": "B3-φ", "B3-phi": "B3-φ", "B3P-D": "B3-φ", "B3-phi-derived": "B3-φ",
+     "B3B": "B3-β", "B3-beta": "B3-β",
++    "B3A": "B3-α", "B3-alpha": "B3-α",
+ }
+ 
+ 
+@@ -379,12 +380,23 @@ class Ex4LineScene(Scene):
+                 roller.move(roller.pose(foot_pt, end_pt, flip_side=True, zero_at_start=False), run_time=0.6)
+                 draw_active_stroke(self, proj_mob, str(col["two_h"]), float(sw["two_h"]), run_time=0.7)
+ 
+-            dot_end = make_point_dot(end_pt, str(col["points"]["tl_endpoints"]), radius=0.056)
+-            exported_dots[end_k] = dot_end
+-            lbl_end = reg_label(end_k, make_text(end_k, font_size=int(fs["point_label"])).move_to(end_pt + end_off))
++            if end_k not in exported_dots:
++                dot_end = make_point_dot(end_pt, str(col["points"]["tl_endpoints"]), radius=0.056)
++                exported_dots[end_k] = dot_end
++                lbl_end = reg_label(end_k, make_text(end_k, font_size=int(fs["point_label"])).move_to(end_pt + end_off))
++                geometry_for_overlap.append(dot_end)
++                need_end_lbl = True
++            else:
++                dot_end = exported_dots[end_k]
++                lbl_end = None
++                need_end_lbl = False
++            tl_already = tl_key in strokes_tracked
+             strokes_tracked[tl_key], strokes_tracked[arc_key] = (tl_mob, None), (arc_mob, None)
+-            two_h_items.extend([f"TL_{tl_ref_k}{end_k} (1.5)", f"{arc_key} (1.5)"])
+-            geometry_for_overlap.extend([tl_mob, dot_end, arc_mob])
++            if not tl_already:
++                two_h_items.append(f"TL_{tl_ref_k}{end_k} (1.5)")
++                geometry_for_overlap.append(tl_mob)
++            two_h_items.append(f"{arc_key} (1.5)")
++            geometry_for_overlap.append(arc_mob)
+             # Derived angle readout: ALWAYS symbol-only (never numeric value before RESULT)
+             lbl_ang, _ = place_angle_label_smart(sym, sym, str(col["angle"]), tl_ref_c, float(angle_specs[sym]["r_mm"]), 0.0, ang_deg, arc_mob, mm_pt, scale, future_segs, angle_specs, labels_tracked, verified["id"], angle_label_fallbacks, fallback_text=None, arc_segs_by_name=arc_segs, is_given=False, placement_violations=angle_placement_violations)
+             reg_label(sym, lbl_ang)
+@@ -397,12 +409,19 @@ class Ex4LineScene(Scene):
+             rim_ray = Line(tl_ref_pt, rim_pt, stroke_width=2.2, color=str(col["accent"])).set_z_index(int(z_ord["rim_compass"]))
+             self.play(FadeIn(prot), Create(arc_mob), run_time=0.8)
+             self.play(Create(rim_ray), Create(rim_tick), run_time=0.55)
+-            ruler_tl = roller.pose(tl_ref_pt, end_pt, flip_side=tl_flip, zero_at_start=True).set_z_index(int(z_ord["roller"]))
+-            self.play(FadeOut(prot), Transform(roller.active, ruler_tl), run_time=0.75)
+-            draw_active_stroke(self, tl_mob, str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
+-            self.play(FadeIn(dot_end), Write(lbl_ang), run_time=0.5)
+-            roller.park(run_time=0.45)
+-            self.play(Write(lbl_end), run_time=0.45)
++            if not tl_already:
++                ruler_tl = roller.pose(tl_ref_pt, end_pt, flip_side=tl_flip, zero_at_start=True).set_z_index(int(z_ord["roller"]))
++                self.play(FadeOut(prot), Transform(roller.active, ruler_tl), run_time=0.75)
++                draw_active_stroke(self, tl_mob, str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
++            else:
++                self.play(FadeOut(prot), FadeOut(VGroup(rim_ray, rim_tick)), run_time=0.55)
++            if need_end_lbl and lbl_end is not None:
++                self.play(FadeIn(dot_end), Write(lbl_ang), run_time=0.5)
++                roller.park(run_time=0.45)
++                self.play(Write(lbl_end), run_time=0.45)
++            else:
++                self.play(Write(lbl_ang), run_time=0.45)
++                roller.park(run_time=0.45)
+             self.wait(beat_hold(beat_id))
+             record_beat(beat_id, 8.2, beat_hold(beat_id))
+ 
+@@ -439,9 +458,9 @@ class Ex4LineScene(Scene):
+                     self.play(Write(lbl_a), run_time=0.55)
+                 else:
+                     ap_lx = -9.5 if abs(c["ap"][1]) < 0.1 else -5.6
+-                    ap_ly = 4.5 if abs(c["ap"][1]) < 0.1 else (c["ap"][1] - 5.0)
+-                    a_lx = -8.0 if abs(c["a"][1]) < 0.1 else -5.6
+-                    a_ly = -5.2 if abs(c["a"][1]) < 0.1 else (c["a"][1] + 5.0)
++                    ap_ly = 4.5 if abs(c["ap"][1]) < 0.1 else (c["ap"][1] + 5.0 if c["ap"][1] < 0 else c["ap"][1] - 5.0)
++                    a_lx = (-11.0 if c["ap"][1] < 0 else -8.0) if abs(c["a"][1]) < 0.1 else -5.6
++                    a_ly = (4.5 if c["ap"][1] < 0 else -5.2) if abs(c["a"][1]) < 0.1 else (c["a"][1] + 5.0)
+                     lbl_ap, lbl_a = reg_label(k_ap, make_text(k_ap, font_size=int(fs["point_label"])).move_to(mm_pt(ap_lx, ap_ly))), reg_label(k_a, make_text(k_a, font_size=int(fs["point_label"])).move_to(mm_pt(a_lx, a_ly)))
+                     if abs(c["a"][1]) > 0.1:
+                         roller.move(roller.pose(mm_pt(c["a"][0], 0.0), pt["a"], flip_side=False, zero_at_start=True), run_time=0.55)
+@@ -531,25 +550,86 @@ class Ex4LineScene(Scene):
+                 run_b3_tl_from_view(
+                     step_num, "B3-T2", "φ", ang["phi"],
+                     c["ap"], pt["ap"], k_ap, has_ref["ap"], m["ref_ap"], "ref_ap", True,
+-                    c["b2p"], pt["b2p"], k_b2p, np.array([-0.28, 0.26, 0.0]) if abs(c["b2p"][1]) < 0.1 else np.array([0.28, -0.26, 0.0]),
++                    c["b2p"], pt["b2p"], k_b2p, (np.array([0.28, -0.26, 0.0]) if abs(c["b2p"][1]) >= 0.1 and ang["phi"] > 0 else (np.array([-0.28, 0.26, 0.0]) if abs(c["b2p"][1]) < 0.1 else np.array([0.28, -0.26, 0.0]))),
+                     c["a"], pt["a"], k_a, has_ref["a"], m["ref_a"], "ref_a", False,
+                     c["b2"], pt["b2"], k_b2, np.array([0.30, -0.28 if ang["phi"] <= 0 else 0.28, 0.0]),
+                     m["proj_b2"], "proj_b2", m["tl_tv"], "tl_tv", m["arc_phi"], "arc_phi",
+                     "FV", float(derived["FV"]), "FV_dim", 9.8 if abs(c["b2p"][1]) < 0.1 else -float(lay["dim_offset_tl_mm"]),
+-                    "TL_tv_dim", float(lay["dim_offset_tl_mm"]),
+-                    show_view_dim=("FV" in verified.get("given", {})),
++                    "TL_tv_dim", -float(lay["dim_offset_tl_mm"]) if ang["phi"] > 0 else float(lay["dim_offset_tl_mm"]),
++                    show_view_dim=("FV" in verified.get("given", {}) and "FV_dim" not in strokes_tracked),
+                     show_tl_dim=("TL" in verified.get("given", {}) and "TL_fv_dim" not in strokes_tracked),
+                 )
++            elif frame_id == "B3-α":
++                al_deg = ang["alpha"]
++                al_val = float(derived["alpha"])
++                fv_val = float(derived["FV"])
++                step_mgr.show_step(step_num, f"Set protractor at {k_ap} for α = {al_val:g}° to FV baseline. Align roller scale (0 at {k_ap}) to mark FV = {fv_val:g} mm to {k_bp}.")
++                if has_ref["ap"] and "ref_ap" not in strokes_tracked:
++                    strokes_tracked["ref_ap"] = (m["ref_ap"], None)
++                    two_h_items.append("ref_ap (1.5)")
++                    geometry_for_overlap.append(m["ref_ap"])
++                    roller.move(roller.pose(pt["ap"], mm_pt(spans["ref_max_x"], c["ap"][1]), flip_side=True, zero_at_start=True), run_time=0.6)
++                    draw_active_stroke(self, m["ref_ap"], str(col["two_h"]), float(sw["two_h"]), run_time=0.7)
++                al_txt, al_given = angle_label_text(verified, "α"), is_angle_given(verified, "α")
++                lbl_alpha, _ = place_angle_label_smart("α", al_txt, str(col["accent"]), c["ap"], ang["r_alpha"], 0.0, al_deg, m["arc_alpha"], mm_pt, scale, future_segs, angle_specs, labels_tracked, verified["id"], angle_label_fallbacks, fallback_text=("α" if al_given else None), arc_segs_by_name=arc_segs, is_given=al_given, placement_violations=angle_placement_violations)
++                reg_label("α", lbl_alpha)
++                strokes_tracked["arc_alpha"] = (m["arc_alpha"], None)
++                two_h_items.append("arc_alpha (1.5)")
++                geometry_for_overlap.append(m["arc_alpha"])
++                roller.park(run_time=0.45)
++                prot_r = float(tok["radii"]["protractor_default"])
++                prot = build_protractor(radius=prot_r, downward=(al_deg < 0)).shift(pt["ap"]).set_z_index(int(z_ord["protractor"]))
++                t_dir = np.array([math.cos(math.radians(al_deg)), math.sin(math.radians(al_deg)), 0.0])
++                rim_pt = pt["ap"] + t_dir * prot_r
++                rim_tick = Line(rim_pt - t_dir * 0.10, rim_pt + t_dir * 0.08, stroke_width=2.8, color=str(col["accent"])).set_z_index(int(z_ord["rim_compass"]))
++                rim_ray = Line(pt["ap"], rim_pt, stroke_width=2.2, color=str(col["accent"])).set_z_index(int(z_ord["rim_compass"]))
++                self.play(FadeIn(prot), Create(m["arc_alpha"]), run_time=0.8)
++                self.play(Create(rim_ray), Create(rim_tick), run_time=0.55)
++                dot_bp = make_point_dot(pt["bp"], str(col["points"]["b_solved"]))
++                exported_dots[k_bp] = dot_bp
++                lbl_bp = reg_label(k_bp, make_text(k_bp, font_size=int(fs["point_label"])).move_to(pt["bp"] + np.array([0.28, 0.26 if al_deg >= 0 else -0.26, 0.0])))
++                strokes_tracked["fv_faint"] = (m["fv_faint"], None)
++                two_h_items.append(f"fv_faint_{k_ap}{k_bp} (1.5)")
++                geometry_for_overlap.extend([dot_bp, m["fv_faint"]])
++                ruler_fv = roller.pose(pt["ap"], pt["bp"], flip_side=(al_deg >= 0), zero_at_start=True).set_z_index(int(z_ord["roller"]))
++                self.play(FadeOut(prot), Transform(roller.active, ruler_fv), run_time=0.75)
++                draw_active_stroke(self, m["fv_faint"], str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
++                self.play(FadeIn(dot_bp), Write(lbl_alpha), run_time=0.55)
++                roller.park(run_time=0.45)
++                if "FV" in verified.get("given", {}):
++                    fv_dim_off = float(lay["dim_offset_tl_mm"]) if al_deg < 0 else -float(lay["dim_offset_tl_mm"])
++                    dim_fv_g, dim_fv_lbl = make_aligned_dim(mm_pt, scale, c["ap"], c["bp"], offset_mm=fv_dim_off, label_text=f"{fv_val:g}")
++                    reg_label("FV_dim", dim_fv_lbl)
++                    strokes_tracked["FV_dim"] = (dim_fv_g, None)
++                    temp_dim_mobs.append(("FV_dim", dim_fv_g, "FV_dim", dim_fv_lbl))
++                    two_h_items.append("dim_FV (1.5)")
++                    geometry_for_overlap.append(dim_fv_g)
++                    self.play(Write(lbl_bp), Create(dim_fv_g), run_time=0.6)
++                    self.play(FadeIn(dim_fv_lbl), run_time=0.45)
++                else:
++                    self.play(Write(lbl_bp), run_time=0.45)
++                self.wait(beat_hold("B3-α"))
++                record_beat("B3-α", 7.8, beat_hold("B3-α"))
+             elif frame_id == "B3-β":
+                 beta_deg = ang["beta"]
+                 beta_val = float(derived["beta"])
+-                step_mgr.show_step(step_num, f"Set protractor at {k_a} for β = {beta_val:g}° to XY toward front. Compass centre {k_a}, r = {k_a}{k_b1} cuts ray at {k_b}.")
++                from_fv_proj = verified["route"] == "ALPHA_BETA_FV"
++                if from_fv_proj:
++                    step_mgr.show_step(step_num, f"Drop vertical projector from {k_bp}; set protractor at {k_a} for β = {beta_val:g}° to TV baseline; ray meets projector at {k_b}.")
++                else:
++                    step_mgr.show_step(step_num, f"Set protractor at {k_a} for β = {beta_val:g}° to XY toward front. Compass centre {k_a}, r = {k_a}{k_b1} cuts ray at {k_b}.")
+                 if has_ref["a"] and "ref_a" not in strokes_tracked:
+                     strokes_tracked["ref_a"] = (m["ref_a"], None)
+                     two_h_items.append("ref_a (1.5)")
+                     geometry_for_overlap.append(m["ref_a"])
+                     roller.move(roller.pose(pt["a"], mm_pt(spans["ref_max_x"], c["a"][1]), flip_side=False, zero_at_start=True), run_time=0.6)
+                     draw_active_stroke(self, m["ref_a"], str(col["two_h"]), float(sw["two_h"]), run_time=0.7)
++                if from_fv_proj and "proj_b_end" not in strokes_tracked:
++                    strokes_tracked["proj_b_end"] = (m["proj_b_end"], None)
++                    two_h_items.append(f"proj_{k_bp}-{k_b} (1.5)")
++                    geometry_for_overlap.append(m["proj_b_end"])
++                    roller.move(roller.pose(pt["bp"], pt["b"], flip_side=True, zero_at_start=False), run_time=0.6)
++                    draw_active_stroke(self, m["proj_b_end"], str(col["two_h"]), float(sw["two_h"]), run_time=0.7)
+                 be_txt, be_given = angle_label_text(verified, "β"), is_angle_given(verified, "β")
+                 lbl_beta, _ = place_angle_label_smart("β", be_txt, str(col["accent"]), c["a"], ang["r_beta"], 0.0, beta_deg, m["arc_beta"], mm_pt, scale, future_segs, angle_specs, labels_tracked, verified["id"], angle_label_fallbacks, fallback_text=("β" if be_given else None), arc_segs_by_name=arc_segs, is_given=be_given, placement_violations=angle_placement_violations)
+                 reg_label("β", lbl_beta)
+@@ -565,26 +645,30 @@ class Ex4LineScene(Scene):
+                 rim_ray = Line(pt["a"], rim_pt, stroke_width=2.2, color=str(col["accent"])).set_z_index(int(z_ord["rim_compass"]))
+                 self.play(FadeIn(prot), Create(m["arc_beta"]), run_time=0.8)
+                 self.play(Create(rim_ray), Create(rim_tick), run_time=0.55)
+-                # Compass swings ab1 (TV) to locate b on the β ray
+-                spec_b = arcs_spec[1]
+-                c_arc_b = m["compass_arcs"][1]
+-                piv, frm, to_p = mm_pt(*coords[spec_b["centre"]]), mm_pt(*coords[spec_b["from"]]), mm_pt(*coords[spec_b["to"]])
+-                sw_rad = math.atan2(to_p[1] - piv[1], to_p[0] - piv[0]) - math.atan2(frm[1] - piv[1], frm[0] - piv[0])
+-                comp = build_compass_at(piv, frm).set_z_index(int(z_ord["rim_compass"]))
+-                c_arc_b.set_stroke(color=str(col["locus_highlight"]), width=float(sw["two_h"]) + float(sw["active_highlight_delta"]))
+-                strokes_tracked["compass_arc_1"] = (c_arc_b, None)
+-                two_h_items.append("unlabelled_compass_arc_1 (1.5 continuous)")
+-                geometry_for_overlap.append(c_arc_b)
+-                self.play(FadeOut(prot), FadeIn(comp), run_time=0.55)
+-                self.play(Rotate(comp, angle=sw_rad, about_point=piv), Create(c_arc_b), run_time=1.0)
+-                self.play(c_arc_b.animate.set_stroke(color=str(col["two_h"]), width=float(sw["two_h"])), FadeOut(comp), run_time=0.4)
++                if not from_fv_proj:
++                    # Q10 route: compass swings ab1 (TV) to locate b on the β ray
++                    spec_b = arcs_spec[1]
++                    c_arc_b = m["compass_arcs"][1]
++                    piv, frm, to_p = mm_pt(*coords[spec_b["centre"]]), mm_pt(*coords[spec_b["from"]]), mm_pt(*coords[spec_b["to"]])
++                    sw_rad = math.atan2(to_p[1] - piv[1], to_p[0] - piv[0]) - math.atan2(frm[1] - piv[1], frm[0] - piv[0])
++                    comp = build_compass_at(piv, frm).set_z_index(int(z_ord["rim_compass"]))
++                    c_arc_b.set_stroke(color=str(col["locus_highlight"]), width=float(sw["two_h"]) + float(sw["active_highlight_delta"]))
++                    strokes_tracked["compass_arc_1"] = (c_arc_b, None)
++                    two_h_items.append("unlabelled_compass_arc_1 (1.5 continuous)")
++                    geometry_for_overlap.append(c_arc_b)
++                    self.play(FadeOut(prot), FadeIn(comp), run_time=0.55)
++                    self.play(Rotate(comp, angle=sw_rad, about_point=piv), Create(c_arc_b), run_time=1.0)
++                    self.play(c_arc_b.animate.set_stroke(color=str(col["two_h"]), width=float(sw["two_h"])), FadeOut(comp), run_time=0.4)
+                 dot_b = make_point_dot(pt["b"], str(col["points"]["b_solved"]))
+                 exported_dots[k_b] = dot_b
+                 lbl_b = reg_label(k_b, make_text(k_b, font_size=int(fs["point_label"])).move_to(pt["b"] + np.array([-0.24, -0.26 if beta_deg <= 0 else 0.26, 0.0])))
+                 strokes_tracked["tv_faint"] = (m["tv_faint"], None)
+                 geometry_for_overlap.extend([dot_b, m["tv_faint"]])
+                 ruler_tv = roller.pose(pt["a"], pt["b"], flip_side=False, zero_at_start=True).set_z_index(int(z_ord["roller"]))
+-                self.play(Transform(roller.active, ruler_tv), run_time=0.6)
++                if from_fv_proj:
++                    self.play(FadeOut(prot), Transform(roller.active, ruler_tv), run_time=0.7)
++                else:
++                    self.play(Transform(roller.active, ruler_tv), run_time=0.6)
+                 draw_active_stroke(self, m["tv_faint"], str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
+                 self.play(FadeIn(dot_b), Write(lbl_beta), run_time=0.55)
+                 roller.park(run_time=0.45)
+@@ -623,7 +707,7 @@ class Ex4LineScene(Scene):
+                 dash_dot_items.append(f"{loc['bp_name']} (1.5, #B91C1C)")
+                 geometry_for_overlap.append(m["locus_bp_line"])
+                 loci_to_draw = [(loc["bp_y"], m["locus_bp_line"], lbl_lbp)]
+-                if not phi_later:
++                if not phi_later or k_b in exported_dots:
+                     lbl_lb = reg_label(loc["b_name"], make_text(loc["b_name"], font_size=int(fs["locus_label"]), color=str(col["locus"])).next_to(mm_pt(spans["locus_max_x"] + 2.0, loc["b_y"]), RIGHT, buff=0.10))
+                     strokes_tracked["locus_b"] = (m["locus_b_line"], None)
+                     dash_dot_items.append(f"{loc['b_name']} (1.5, #B91C1C)")
+@@ -632,7 +716,7 @@ class Ex4LineScene(Scene):
+                 for ly, l_mob, l_lbl in loci_to_draw:
+                     roller.move(roller.pose(mm_pt(-5.0, ly), mm_pt(spans["locus_max_x"], ly), flip_side=True, zero_at_start=False), run_time=0.7)
+                     draw_active_stroke(self, l_mob, str(col["locus"]), float(sw["locus_dash_dot"]), hi_col=str(col["locus_highlight"]), run_time=0.8, extra_after=Write(l_lbl))
+-                if phi_later and k_b1 not in exported_dots and "proj_b1" not in strokes_tracked:
++                if phi_later and k_b1p in exported_dots and k_b1 not in exported_dots and "proj_b1" not in strokes_tracked:
+                     dot_b1 = make_point_dot(pt["b1"], str(col["points"]["aux_feet"]), radius=0.056)
+                     exported_dots[k_b1] = dot_b1
+                     lbl_b1 = reg_label(k_b1, make_text(k_b1, font_size=int(fs["point_label"])).move_to(pt["b1"] + np.array([0.28, 0.26 if abs(c["b1"][1]) < 0.1 else -0.26, 0.0])))
+@@ -647,95 +731,166 @@ class Ex4LineScene(Scene):
+             elif frame_id == "B5":
+                 theta_later = "B3-θ" in frame_path[idx + 1:]
+                 phi_later = "B3-φ" in frame_path[idx + 1:]
++                both_ends_known = (k_bp in exported_dots and k_b in exported_dots)
++                only_bp_known = (k_bp in exported_dots and k_b not in exported_dots)
+                 has_b1 = k_b1 in exported_dots and "proj_b1" in strokes_tracked
+                 has_b2p = k_b2p in exported_dots and "proj_b2" in strokes_tracked
+-                missing_projs = []
+-                if not has_b1 and not theta_later:
+-                    missing_projs.append(f"{k_b1p}→{k_b1}")
+-                if not has_b2p and not phi_later:
+-                    missing_projs.append(f"{k_b2}→{k_b2p}")
+-                step_desc = (
+-                    f"Swing bow compass from {k_ap} and {k_a} to cut loci."
+-                    if not missing_projs and not (theta_later or phi_later)
+-                    else (
+-                        f"Swing bow compass from {k_ap} (r = FV) to cut {loc['bp_name']} at {k_bp}."
+-                        if theta_later and not phi_later
+-                        else f"Project {' & '.join(missing_projs)} with roller scale. Swing bow compass from {k_ap} and {k_a} to cut loci."
+-                    )
+-                )
+-                step_mgr.show_step(step_num, step_desc)
+-                proj_steps = []
+-                if not has_b1 and not theta_later:
+-                    dot_b1 = make_point_dot(pt["b1"], str(col["points"]["aux_feet"]), radius=0.056)
+-                    exported_dots[k_b1] = dot_b1
+-                    lbl_b1 = reg_label(k_b1, make_text(k_b1, font_size=int(fs["point_label"])).move_to(pt["b1"] + (np.array([0.30, -0.26, 0.0]) if abs(c["b1"][1]) < 0.1 else np.array([0.28, -0.26, 0.0]))))
+-                    strokes_tracked["proj_b1"] = (m["proj_b1"], None)
+-                    two_h_items.append(f"proj_{k_b1p}->{k_b1} (1.5)")
+-                    geometry_for_overlap.extend([m["proj_b1"], dot_b1])
+-                    proj_steps.append((pt["b1"], pt["b1p"], m["proj_b1"], dot_b1, lbl_b1))
+-                if not has_b2p and not phi_later:
+-                    dot_b2p = make_point_dot(pt["b2p"], str(col["points"]["aux_feet"]), radius=0.056)
+-                    exported_dots[k_b2p] = dot_b2p
+-                    b2p_off = np.array([0.28, 0.26, 0.0]) if abs(c["b2p"][1]) < 0.1 else np.array([0.30, -0.26, 0.0])
+-                    lbl_b2p = reg_label(k_b2p, make_text(k_b2p, font_size=int(fs["point_label"])).move_to(pt["b2p"] + b2p_off))
+-                    strokes_tracked["proj_b2"] = (m["proj_b2"], None)
+-                    two_h_items.append(f"proj_{k_b2}->{k_b2p} (1.5)")
+-                    geometry_for_overlap.extend([m["proj_b2"], dot_b2p])
+-                    proj_steps.append((pt["b2"], pt["b2p"], m["proj_b2"], dot_b2p, lbl_b2p))
+-                for p_s, p_e, p_mob, d_mob, l_mob in proj_steps:
+-                    roller.move(roller.pose(p_s, p_e, flip_side=True, zero_at_start=False), run_time=0.65)
+-                    draw_active_stroke(self, p_mob, str(col["two_h"]), float(sw["two_h"]), run_time=0.75, extra_after=FadeIn(d_mob))
+-                    self.play(Write(l_mob), run_time=0.45)
+-                roller.park(run_time=0.55)
+-                for a_i, (spec, c_arc) in enumerate(zip(arcs_spec, m["compass_arcs"])):
+-                    if a_i == 0 and phi_later:
+-                        continue
+-                    if a_i == 1 and theta_later:
+-                        continue
+-                    strokes_tracked[f"compass_arc_{a_i}"] = (c_arc, None)
+-                    two_h_items.append(f"unlabelled_compass_arc_{a_i} (1.5 continuous)")
+-                    geometry_for_overlap.append(c_arc)
+-                    piv, frm, to_p = mm_pt(*coords[spec["centre"]]), mm_pt(*coords[spec["from"]]), mm_pt(*coords[spec["to"]])
+-                    sweep = math.atan2(to_p[1] - piv[1], to_p[0] - piv[0]) - math.atan2(frm[1] - piv[1], frm[0] - piv[0])
+-                    comp = build_compass_at(piv, frm).set_z_index(int(z_ord["rim_compass"]))
+-                    c_arc.set_stroke(color=str(col["locus_highlight"]), width=float(sw["two_h"]) + float(sw["active_highlight_delta"]))
+-                    self.play(FadeIn(comp), run_time=0.4)
+-                    self.play(Rotate(comp, angle=sweep, about_point=piv), Create(c_arc), run_time=1.05)
+-                    self.play(c_arc.animate.set_stroke(color=str(col["two_h"]), width=float(sw["two_h"])), FadeOut(comp), run_time=0.4)
+-                self.wait(beat_hold("B5"))
+-                record_beat("B5", 9.0, beat_hold("B5"))
+-            elif frame_id == "B6":
+-                step_mgr.show_step(step_num, f"Locate intersections {k_bp}, {k_b} on loci; check vertical alignment with roller scale and draw faint 2H views.")
+-                to_play_pts = []
+-                if k_bp not in exported_dots:
+-                    dot_bp = make_point_dot(pt["bp"], str(col["points"]["b_solved"]))
+-                    exported_dots[k_bp] = dot_bp
+-                    lbl_bp = reg_label(k_bp, make_text(k_bp, font_size=int(fs["point_label"])).move_to(pt["bp"] + np.array([-0.26, 0.26 if ang["theta"] >= 0 else -0.26, 0.0])))
+-                    geometry_for_overlap.append(dot_bp)
+-                    to_play_pts.append((dot_bp, lbl_bp))
+-                if k_b not in exported_dots:
++                if both_ends_known:
++                    step_mgr.show_step(step_num, f"Swing compass from {k_a} (r = {k_a}{k_b}) to {k_b1} on TV baseline and from {k_ap} (r = {k_ap}{k_bp}) to {k_b2p} on FV baseline.")
++                    roller.park(run_time=0.45)
++                    for a_i, src_k, foot_k, foot_off in (
++                        (1, k_b, k_b1, np.array([0.28, -0.26 if ang["phi"] <= 0 else 0.26, 0.0])),
++                        (0, k_bp, k_b2p, np.array([0.62, 0.26 if ang["theta"] >= 0 else -0.26, 0.0])),
++                    ):
++                        spec = arcs_spec[a_i]
++                        piv = mm_pt(*coords[spec["centre"]])
++                        frm = mm_pt(*coords[src_k])
++                        to_p = mm_pt(*coords[foot_k])
++                        sw_rad = math.atan2(to_p[1] - piv[1], to_p[0] - piv[0]) - math.atan2(frm[1] - piv[1], frm[0] - piv[0])
++                        sw_arc = Arc(radius=float(spec["radius"]) * scale, start_angle=math.atan2(frm[1] - piv[1], frm[0] - piv[0]), angle=sw_rad, arc_center=piv, stroke_width=float(sw["two_h"]) + float(sw["active_highlight_delta"]), color=str(col["locus_highlight"]))
++                        comp = build_compass_at(piv, frm).set_z_index(int(z_ord["rim_compass"]))
++                        strokes_tracked[f"compass_arc_{a_i}"] = (sw_arc, None)
++                        two_h_items.append(f"unlabelled_compass_arc_{a_i} (1.5 continuous)")
++                        geometry_for_overlap.append(sw_arc)
++                        self.play(FadeIn(comp), run_time=0.4)
++                        self.play(Rotate(comp, angle=sw_rad, about_point=piv), Create(sw_arc), run_time=1.0)
++                        self.play(sw_arc.animate.set_stroke(color=str(col["two_h"]), width=float(sw["two_h"])), FadeOut(comp), run_time=0.4)
++                        dot_f = make_point_dot(to_p, str(col["points"]["aux_feet"]), radius=0.056)
++                        exported_dots[foot_k] = dot_f
++                        lbl_f = reg_label(foot_k, make_text(foot_k, font_size=int(fs["point_label"])).move_to(to_p + foot_off))
++                        geometry_for_overlap.append(dot_f)
++                        self.play(FadeIn(dot_f), Write(lbl_f), run_time=0.5)
++                    self.wait(beat_hold("B5"))
++                    record_beat("B5", 7.8, beat_hold("B5"))
++                elif only_bp_known and has_b2p and theta_later:
++                    # Q16 route: project b' vertically to Locus of b at b
++                    step_mgr.show_step(step_num, f"Draw vertical projector from {k_bp} to cut {loc['b_name']} at {k_b}.")
+                     dot_b = make_point_dot(pt["b"], str(col["points"]["b_solved"]))
+                     exported_dots[k_b] = dot_b
+-                    b_off = np.array([-0.30, -0.26 if ang["phi"] <= 0 else 0.26, 0.0]) if ("B3-T2" in frame_path and "B3-θ" in frame_path[idx + 1:]) else np.array([-0.24, -0.26 if ang["phi"] <= 0 else 0.26, 0.0])
+-                    lbl_b = reg_label(k_b, make_text(k_b, font_size=int(fs["point_label"])).move_to(pt["b"] + b_off))
+-                    geometry_for_overlap.append(dot_b)
+-                    to_play_pts.append((dot_b, lbl_b))
+-                for d_mob, l_mob in to_play_pts:
+-                    self.play(FadeIn(d_mob), Write(l_mob), run_time=0.55)
+-                strokes_to_draw = [(pt["b"], pt["bp"], m["proj_b_end"], "proj_b_end", True, False, 0.75)]
+-                two_h_items.append(f"proj_{k_bp}-{k_b} (1.5)")
+-                if "fv_faint" not in strokes_tracked:
+-                    strokes_to_draw.append((pt["ap"], pt["bp"], m["fv_faint"], "fv_faint", True, True, 0.7))
+-                if "tv_faint" not in strokes_tracked:
+-                    strokes_to_draw.append((pt["a"], pt["b"], m["tv_faint"], "tv_faint", False, True, 0.7))
+-                for p_s, p_e, mob, skey, flip, zero_s, rt in strokes_to_draw:
+-                    strokes_tracked[skey] = (mob, None)
+-                    geometry_for_overlap.append(mob)
+-                    roller.move(roller.pose(p_s, p_e, flip_side=flip, zero_at_start=zero_s), run_time=0.6)
+-                    draw_active_stroke(self, mob, str(col["two_h"]), float(sw["two_h"]), run_time=rt)
+-                roller.park(run_time=0.45)
+-                self.wait(beat_hold("B6"))
+-                record_beat("B6", 6.2, beat_hold("B6"))
++                    lbl_b = reg_label(k_b, make_text(k_b, font_size=int(fs["point_label"])).move_to(pt["b"] + np.array([-0.26, 0.26 if ang["phi"] > 0 else -0.26, 0.0])))
++                    strokes_tracked["proj_b_end"] = (m["proj_b_end"], None)
++                    two_h_items.append(f"proj_{k_bp}-{k_b} (1.5)")
++                    geometry_for_overlap.extend([m["proj_b_end"], dot_b])
++                    roller.move(roller.pose(pt["bp"], pt["b"], flip_side=True, zero_at_start=False), run_time=0.65)
++                    draw_active_stroke(self, m["proj_b_end"], str(col["two_h"]), float(sw["two_h"]), run_time=0.75, extra_after=FadeIn(dot_b))
++                    roller.park(run_time=0.45)
++                    self.play(Write(lbl_b), run_time=0.45)
++                    self.wait(beat_hold("B5"))
++                    record_beat("B5", 4.5, beat_hold("B5"))
++                else:
++                    missing_projs = []
++                    if not has_b1 and not theta_later:
++                        missing_projs.append(f"{k_b1p}→{k_b1}")
++                    if not has_b2p and not phi_later:
++                        missing_projs.append(f"{k_b2}→{k_b2p}")
++                    step_desc = (
++                        f"Swing bow compass from {k_ap} and {k_a} to cut loci."
++                        if not missing_projs and not (theta_later or phi_later)
++                        else (
++                            f"Swing bow compass from {k_ap} (r = FV) to cut {loc['bp_name']} at {k_bp}."
++                            if theta_later and not phi_later
++                            else f"Project {' & '.join(missing_projs)} with roller scale. Swing bow compass from {k_ap} and {k_a} to cut loci."
++                        )
++                    )
++                    step_mgr.show_step(step_num, step_desc)
++                    proj_steps = []
++                    if not has_b1 and not theta_later:
++                        dot_b1 = make_point_dot(pt["b1"], str(col["points"]["aux_feet"]), radius=0.056)
++                        exported_dots[k_b1] = dot_b1
++                        lbl_b1 = reg_label(k_b1, make_text(k_b1, font_size=int(fs["point_label"])).move_to(pt["b1"] + (np.array([0.30, -0.26, 0.0]) if abs(c["b1"][1]) < 0.1 else np.array([0.28, -0.26, 0.0]))))
++                        strokes_tracked["proj_b1"] = (m["proj_b1"], None)
++                        two_h_items.append(f"proj_{k_b1p}->{k_b1} (1.5)")
++                        geometry_for_overlap.extend([m["proj_b1"], dot_b1])
++                        proj_steps.append((pt["b1"], pt["b1p"], m["proj_b1"], dot_b1, lbl_b1))
++                    if not has_b2p and not phi_later:
++                        dot_b2p = make_point_dot(pt["b2p"], str(col["points"]["aux_feet"]), radius=0.056)
++                        exported_dots[k_b2p] = dot_b2p
++                        b2p_off = np.array([0.28, 0.26, 0.0]) if abs(c["b2p"][1]) < 0.1 else np.array([0.30, -0.26, 0.0])
++                        lbl_b2p = reg_label(k_b2p, make_text(k_b2p, font_size=int(fs["point_label"])).move_to(pt["b2p"] + b2p_off))
++                        strokes_tracked["proj_b2"] = (m["proj_b2"], None)
++                        two_h_items.append(f"proj_{k_b2}->{k_b2p} (1.5)")
++                        geometry_for_overlap.extend([m["proj_b2"], dot_b2p])
++                        proj_steps.append((pt["b2"], pt["b2p"], m["proj_b2"], dot_b2p, lbl_b2p))
++                    for p_s, p_e, p_mob, d_mob, l_mob in proj_steps:
++                        roller.move(roller.pose(p_s, p_e, flip_side=True, zero_at_start=False), run_time=0.65)
++                        draw_active_stroke(self, p_mob, str(col["two_h"]), float(sw["two_h"]), run_time=0.75, extra_after=FadeIn(d_mob))
++                        self.play(Write(l_mob), run_time=0.45)
++                    roller.park(run_time=0.55)
++                    for a_i, (spec, c_arc) in enumerate(zip(arcs_spec, m["compass_arcs"])):
++                        if a_i == 0 and phi_later:
++                            continue
++                        if a_i == 1 and theta_later:
++                            continue
++                        strokes_tracked[f"compass_arc_{a_i}"] = (c_arc, None)
++                        two_h_items.append(f"unlabelled_compass_arc_{a_i} (1.5 continuous)")
++                        geometry_for_overlap.append(c_arc)
++                        piv, frm, to_p = mm_pt(*coords[spec["centre"]]), mm_pt(*coords[spec["from"]]), mm_pt(*coords[spec["to"]])
++                        sweep = math.atan2(to_p[1] - piv[1], to_p[0] - piv[0]) - math.atan2(frm[1] - piv[1], frm[0] - piv[0])
++                        comp = build_compass_at(piv, frm).set_z_index(int(z_ord["rim_compass"]))
++                        c_arc.set_stroke(color=str(col["locus_highlight"]), width=float(sw["two_h"]) + float(sw["active_highlight_delta"]))
++                        self.play(FadeIn(comp), run_time=0.4)
++                        self.play(Rotate(comp, angle=sweep, about_point=piv), Create(c_arc), run_time=1.05)
++                        self.play(c_arc.animate.set_stroke(color=str(col["two_h"]), width=float(sw["two_h"])), FadeOut(comp), run_time=0.4)
++                    self.wait(beat_hold("B5"))
++                    record_beat("B5", 9.0, beat_hold("B5"))
++            elif frame_id == "B6":
++                if verified["route"] == "ALPHA_BETA_FV":
++                    step_mgr.show_step(step_num, f"Project {k_b1}→{k_b1p} and {k_b2p}→{k_b2} to loci; join {k_ap}{k_b1p} and {k_a}{k_b2} (both = TL).")
++                    for foot_pt, end_pt, end_k, end_off, proj_mob, proj_k, tl_ref_pt, tl_mob, tl_k, flip_t in (
++                        (pt["b1"], pt["b1p"], k_b1p, np.array([0.28, 0.26 if ang["theta"] >= 0 else -0.26, 0.0]), m["proj_b1"], "proj_b1", pt["ap"], m["tl_fv"], "tl_fv", True),
++                        (pt["b2p"], pt["b2"], k_b2, np.array([0.28, -0.26 if ang["phi"] <= 0 else 0.26, 0.0]), m["proj_b2"], "proj_b2", pt["a"], m["tl_tv"], "tl_tv", False),
++                    ):
++                        dot_e = make_point_dot(end_pt, str(col["points"]["tl_endpoints"]), radius=0.056)
++                        exported_dots[end_k] = dot_e
++                        lbl_e = reg_label(end_k, make_text(end_k, font_size=int(fs["point_label"])).move_to(end_pt + end_off))
++                        strokes_tracked[proj_k] = (proj_mob, None)
++                        two_h_items.append(f"{proj_k} (1.5)")
++                        geometry_for_overlap.extend([proj_mob, dot_e])
++                        roller.move(roller.pose(foot_pt, end_pt, flip_side=True, zero_at_start=False), run_time=0.6)
++                        draw_active_stroke(self, proj_mob, str(col["two_h"]), float(sw["two_h"]), run_time=0.7, extra_after=FadeIn(dot_e))
++                        self.play(Write(lbl_e), run_time=0.4)
++                        strokes_tracked[tl_k] = (tl_mob, None)
++                        two_h_items.append(f"TL_{end_k} (1.5)")
++                        geometry_for_overlap.append(tl_mob)
++                        roller.move(roller.pose(tl_ref_pt, end_pt, flip_side=flip_t, zero_at_start=True), run_time=0.6)
++                        draw_active_stroke(self, tl_mob, str(col["two_h"]), float(sw["two_h"]), run_time=0.7)
++                    roller.park(run_time=0.45)
++                    self.wait(beat_hold("B6"))
++                    record_beat("B6", 7.2, beat_hold("B6"))
++                else:
++                    step_mgr.show_step(step_num, f"Locate intersections {k_bp}, {k_b} on loci; check vertical alignment with roller scale and draw faint 2H views.")
++                    to_play_pts = []
++                    if k_bp not in exported_dots:
++                        dot_bp = make_point_dot(pt["bp"], str(col["points"]["b_solved"]))
++                        exported_dots[k_bp] = dot_bp
++                        lbl_bp = reg_label(k_bp, make_text(k_bp, font_size=int(fs["point_label"])).move_to(pt["bp"] + np.array([-0.26, 0.26 if ang["theta"] >= 0 else -0.26, 0.0])))
++                        geometry_for_overlap.append(dot_bp)
++                        to_play_pts.append((dot_bp, lbl_bp))
++                    if k_b not in exported_dots:
++                        dot_b = make_point_dot(pt["b"], str(col["points"]["b_solved"]))
++                        exported_dots[k_b] = dot_b
++                        b_off = np.array([-0.30, -0.26 if ang["phi"] <= 0 else 0.26, 0.0]) if ("B3-T2" in frame_path and "B3-θ" in frame_path[idx + 1:]) else np.array([-0.24, -0.26 if ang["phi"] <= 0 else 0.26, 0.0])
++                        lbl_b = reg_label(k_b, make_text(k_b, font_size=int(fs["point_label"])).move_to(pt["b"] + b_off))
++                        geometry_for_overlap.append(dot_b)
++                        to_play_pts.append((dot_b, lbl_b))
++                    for d_mob, l_mob in to_play_pts:
++                        self.play(FadeIn(d_mob), Write(l_mob), run_time=0.55)
++                    strokes_to_draw = []
++                    if "proj_b_end" not in strokes_tracked:
++                        strokes_to_draw.append((pt["b"], pt["bp"], m["proj_b_end"], "proj_b_end", True, False, 0.75))
++                        two_h_items.append(f"proj_{k_bp}-{k_b} (1.5)")
++                    if "fv_faint" not in strokes_tracked:
++                        strokes_to_draw.append((pt["ap"], pt["bp"], m["fv_faint"], "fv_faint", True, True, 0.7))
++                    if "tv_faint" not in strokes_tracked:
++                        strokes_to_draw.append((pt["a"], pt["b"], m["tv_faint"], "tv_faint", False, True, 0.7))
++                    for p_s, p_e, mob, skey, flip, zero_s, rt in strokes_to_draw:
++                        strokes_tracked[skey] = (mob, None)
++                        geometry_for_overlap.append(mob)
++                        roller.move(roller.pose(p_s, p_e, flip_side=flip, zero_at_start=zero_s), run_time=0.6)
++                        draw_active_stroke(self, mob, str(col["two_h"]), float(sw["two_h"]), run_time=rt)
++                    roller.park(run_time=0.45)
++                    self.wait(beat_hold("B6"))
++                    record_beat("B6", 6.2, beat_hold("B6"))
+             elif frame_id == "B7":
+                 step_mgr.show_step(step_num, f"Align roller scale to darken final FV {k_ap}{k_bp} and TV {k_a}{k_b} (HB 4.0). Mark α, β and view labels FV, TV, TL.")
+                 fv_hb, tv_hb = Line(pt["ap"], pt["bp"], stroke_width=float(sw["hb"]), color=str(col["hb"])), Line(pt["a"], pt["b"], stroke_width=float(sw["hb"]), color=str(col["hb"]))
+@@ -763,8 +918,9 @@ class Ex4LineScene(Scene):
+                     new_arcs.append(m["arc_beta"])
+                     new_ang_lbls.append(lbl_beta)
+                 fv_ps, tl_fv_ps = (-1.0, 1.0) if ang["alpha"] < ang["theta"] else (1.0, -1.0)
++                tv_ps, tl_tv_ps = (1.0, -1.0) if ang["beta"] > ang["phi"] else (-1.0, 1.0)
+                 seg_lbls = []
+-                for sk, stxt, scol, p1_m, p2_m, s_fs, ps in (("FV", "FV", str(col["hb"]), c["ap"], c["bp"], 14, fv_ps), ("TV", "TV", str(col["hb"]), c["a"], c["b"], 14, -1.0), ("TL", "TL", str(col["view_tl"]), c["ap"], c["b1p"], 13, tl_fv_ps), ("TL_tv", "TL", str(col["view_tl"]), c["a"], c["b2"], 13, 1.0)):
++                for sk, stxt, scol, p1_m, p2_m, s_fs, ps in (("FV", "FV", str(col["hb"]), c["ap"], c["bp"], 14, fv_ps), ("TV", "TV", str(col["hb"]), c["a"], c["b"], 14, tv_ps), ("TL", "TL", str(col["view_tl"]), c["ap"], c["b1p"], 13, tl_fv_ps), ("TL_tv", "TL", str(col["view_tl"]), c["a"], c["b2"], 13, tl_tv_ps)):
+                     sl, s_ldr = place_segment_label_smart(stxt, scol, p1_m, p2_m, mm_pt, scale, future_segs, strokes_tracked, angle_specs, labels_tracked, exported_dots, (given_intro, step_mgr.box), font_size=s_fs, prefer_sign=ps)
+                     reg_label(sk, sl)
+                     if s_ldr is not None:
+diff --git a/scenes/phase_1_lines_and_points/ex4_q13/actual.json b/scenes/phase_1_lines_and_points/ex4_q13/actual.json
+new file mode 100644
+index 0000000..569eb4c
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q13/actual.json
+@@ -0,0 +1,47 @@
++{
++  "coordinates_mm_xy_relative": {
++    "m'": [
++      0.0,
++      15.0
++    ],
++    "m": [
++      0.0,
++      -10.0
++    ],
++    "n'": [
++      43.3,
++      40.0
++    ],
++    "n": [
++      43.3,
++      -46.33
++    ],
++    "n1": [
++      56.53,
++      -10.0
++    ],
++    "n2'": [
++      50.0,
++      15.0
++    ],
++    "n1'": [
++      56.53,
++      40.0
++    ],
++    "n2": [
++      50.0,
++      -46.33
++    ]
++  },
++  "derived": {
++    "TL": 61.81,
++    "theta": 23.86,
++    "phi": 36.01,
++    "FV": 50.0,
++    "TV": 56.53,
++    "alpha": 30.0,
++    "beta": 40.0,
++    "dz": 25.0,
++    "dy": 36.33
++  }
++}
+\ No newline at end of file
+diff --git a/scenes/phase_1_lines_and_points/ex4_q13/beat_timestamps.json b/scenes/phase_1_lines_and_points/ex4_q13/beat_timestamps.json
+new file mode 100644
+index 0000000..3f7dc07
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q13/beat_timestamps.json
+@@ -0,0 +1,78 @@
++{
++  "schema_version": "1.0",
++  "problem_id": "ex4_q13",
++  "beats": [
++    {
++      "id": "INTRO_QUESTION",
++      "start": 0.0,
++      "end": 2.2,
++      "hold": 1.2
++    },
++    {
++      "id": "INTRO_GIVEN",
++      "start": 2.2,
++      "end": 4.2,
++      "hold": 1.2
++    },
++    {
++      "id": "B1",
++      "start": 4.2,
++      "end": 7.95,
++      "hold": 1.0
++    },
++    {
++      "id": "B2",
++      "start": 7.95,
++      "end": 14.35,
++      "hold": 0.9
++    },
++    {
++      "id": "B3-\u03b1",
++      "start": 14.35,
++      "end": 23.05,
++      "hold": 0.9
++    },
++    {
++      "id": "B3-\u03b2",
++      "start": 23.05,
++      "end": 31.95,
++      "hold": 0.9
++    },
++    {
++      "id": "B4",
++      "start": 31.95,
++      "end": 37.55,
++      "hold": 0.9
++    },
++    {
++      "id": "B5",
++      "start": 37.55,
++      "end": 46.25,
++      "hold": 0.9
++    },
++    {
++      "id": "B6",
++      "start": 46.25,
++      "end": 54.35,
++      "hold": 0.9
++    },
++    {
++      "id": "B3-\u03b8",
++      "start": 54.35,
++      "end": 63.45,
++      "hold": 0.9
++    },
++    {
++      "id": "B3-\u03c6",
++      "start": 63.45,
++      "end": 72.55,
++      "hold": 0.9
++    },
++    {
++      "id": "B7",
++      "start": 72.55,
++      "end": 83.15,
++      "hold": 2.0
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-alpha.json b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-alpha.json
+new file mode 100644
+index 0000000..c400539
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-alpha.json
+@@ -0,0 +1,81 @@
++{
++  "problem_id": "ex4_q13",
++  "stop_at": "B3-\u03b1",
++  "label_count": 11,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q13)\u03b1=30\u00b0(FV)\u03b2=40\u00b0(TV)FV=50mmM:15mmaboveHP,10mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "m'": "m'",
++    "m": "m",
++    "dim_m'": "15",
++    "dim_m": "10",
++    "\u03b1": "\u03b1=30\u00b0",
++    "n'": "n'",
++    "FV_dim": "50"
++  },
++  "min_clearance_mm": 2.302,
++  "min_label_label_mm": 2.672,
++  "min_label_stroke_mm": 2.302,
++  "violations": [],
++  "warnings": [],
++  "label_label_violations": [],
++  "label_stroke_violations": [],
++  "semantic_violations": [],
++  "angle_leader_violations": [],
++  "arc_arc_gap_violations": [],
++  "label_side_violations": [],
++  "label_text_violations": [],
++  "angle_placement_violations": [],
++  "label_arc_distance_violations": [],
++  "arc_stagger": {
++    "source": "arc_radii.json",
++    "radii_mm": {
++      "\u03b8": 18.0,
++      "\u03c6": 26.0,
++      "\u03b1": 40.0,
++      "\u03b2": 42.0
++    },
++    "min_arc_gap_mm": 15.999,
++    "score": {
++      "violations": 0,
++      "full_given": 2,
++      "total_given": 2,
++      "min_clearance_mm": 2.588,
++      "default_dist_mm": 6,
++      "min_arc_gap_mm": 6.174
++    },
++    "warnings": [
++      {
++        "arc": "\u03b2",
++        "end": "start",
++        "line": "proj_b_end",
++        "dist_mm": 1.3,
++        "threshold_mm": 1.5,
++        "point_mm": [
++          42.0,
++          -10.0
++        ]
++      }
++    ]
++  },
++  "instrument_overlaps": [],
++  "locus_regression_violations": [],
++  "angle_label_fallbacks": [],
++  "line_class_check": {
++    "hb_4_0": [],
++    "two_h_1_5_continuous": [
++      "XY (2.0, #1E293B)",
++      "proj_a (1.5)",
++      "dim_15 (1.5)",
++      "dim_10 (1.5)",
++      "ref_ap (1.5)",
++      "arc_alpha (1.5)",
++      "fv_faint_m'n' (1.5)",
++      "dim_FV (1.5)"
++    ],
++    "dash_dot_1_5_loci": [],
++    "dashed_3_0_hidden": []
++  },
++  "result_box_corner": "none"
++}
+\ No newline at end of file
+diff --git a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-beta.json b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-beta.json
+new file mode 100644
+index 0000000..2452bed
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-beta.json
+@@ -0,0 +1,98 @@
++{
++  "problem_id": "ex4_q13",
++  "stop_at": "B3-\u03b2",
++  "label_count": 13,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q13)\u03b1=30\u00b0(FV)\u03b2=40\u00b0(TV)FV=50mmM:15mmaboveHP,10mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "m'": "m'",
++    "m": "m",
++    "dim_m'": "15",
++    "dim_m": "10",
++    "\u03b1": "\u03b1=30\u00b0",
++    "n'": "n'",
++    "FV_dim": "50",
++    "\u03b2": "\u03b2=40\u00b0",
++    "n": "n"
++  },
++  "min_clearance_mm": 2.249,
++  "min_label_label_mm": 2.672,
++  "min_label_stroke_mm": 2.249,
++  "violations": [],
++  "warnings": [
++    {
++      "arc": "\u03b2",
++      "end": "start",
++      "line": "proj_b_end",
++      "dist_mm": 1.3,
++      "threshold_mm": 1.5,
++      "point_mm": [
++        42.0,
++        -10.0
++      ]
++    }
++  ],
++  "label_label_violations": [],
++  "label_stroke_violations": [],
++  "semantic_violations": [],
++  "angle_leader_violations": [],
++  "arc_arc_gap_violations": [],
++  "label_side_violations": [],
++  "label_text_violations": [],
++  "angle_placement_violations": [],
++  "label_arc_distance_violations": [],
++  "arc_stagger": {
++    "source": "arc_radii.json",
++    "radii_mm": {
++      "\u03b8": 18.0,
++      "\u03c6": 26.0,
++      "\u03b1": 40.0,
++      "\u03b2": 42.0
++    },
++    "min_arc_gap_mm": 15.999,
++    "score": {
++      "violations": 0,
++      "full_given": 2,
++      "total_given": 2,
++      "min_clearance_mm": 2.588,
++      "default_dist_mm": 6,
++      "min_arc_gap_mm": 6.174
++    },
++    "warnings": [
++      {
++        "arc": "\u03b2",
++        "end": "start",
++        "line": "proj_b_end",
++        "dist_mm": 1.3,
++        "threshold_mm": 1.5,
++        "point_mm": [
++          42.0,
++          -10.0
++        ]
++      }
++    ]
++  },
++  "instrument_overlaps": [],
++  "locus_regression_violations": [],
++  "angle_label_fallbacks": [],
++  "line_class_check": {
++    "hb_4_0": [],
++    "two_h_1_5_continuous": [
++      "XY (2.0, #1E293B)",
++      "proj_a (1.5)",
++      "dim_15 (1.5)",
++      "dim_10 (1.5)",
++      "ref_ap (1.5)",
++      "arc_alpha (1.5)",
++      "fv_faint_m'n' (1.5)",
++      "dim_FV (1.5)",
++      "ref_a (1.5)",
++      "proj_n'-n (1.5)",
++      "arc_beta (1.5)"
++    ],
++    "dash_dot_1_5_loci": [],
++    "dashed_3_0_hidden": []
++  },
++  "result_box_corner": "none"
++}
+\ No newline at end of file
+diff --git a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-phi.json b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-phi.json
+new file mode 100644
+index 0000000..64d0ff8
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-phi.json
+@@ -0,0 +1,116 @@
++{
++  "problem_id": "ex4_q13",
++  "stop_at": "B3-\u03c6",
++  "label_count": 20,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q13)\u03b1=30\u00b0(FV)\u03b2=40\u00b0(TV)FV=50mmM:15mmaboveHP,10mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "m'": "m'",
++    "m": "m",
++    "dim_m'": "15",
++    "dim_m": "10",
++    "\u03b1": "\u03b1=30\u00b0",
++    "n'": "n'",
++    "\u03b2": "\u03b2=40\u00b0",
++    "n": "n",
++    "Locus of n'": "Locusofn'",
++    "Locus of n": "Locusofn",
++    "n1": "n1",
++    "n2'": "n2'",
++    "n1'": "n1'",
++    "n2": "n2",
++    "\u03b8": "\u03b8",
++    "\u03c6": "\u03c6"
++  },
++  "min_clearance_mm": 2.005,
++  "min_label_label_mm": 2.005,
++  "min_label_stroke_mm": 2.249,
++  "violations": [],
++  "warnings": [
++    {
++      "arc": "\u03b2",
++      "end": "start",
++      "line": "proj_b_end",
++      "dist_mm": 1.3,
++      "threshold_mm": 1.5,
++      "point_mm": [
++        42.0,
++        -10.0
++      ]
++    }
++  ],
++  "label_label_violations": [],
++  "label_stroke_violations": [],
++  "semantic_violations": [],
++  "angle_leader_violations": [],
++  "arc_arc_gap_violations": [],
++  "label_side_violations": [],
++  "label_text_violations": [],
++  "angle_placement_violations": [],
++  "label_arc_distance_violations": [],
++  "arc_stagger": {
++    "source": "arc_radii.json",
++    "radii_mm": {
++      "\u03b8": 18.0,
++      "\u03c6": 26.0,
++      "\u03b1": 40.0,
++      "\u03b2": 42.0
++    },
++    "min_arc_gap_mm": 15.999,
++    "score": {
++      "violations": 0,
++      "full_given": 2,
++      "total_given": 2,
++      "min_clearance_mm": 2.588,
++      "default_dist_mm": 6,
++      "min_arc_gap_mm": 6.174
++    },
++    "warnings": [
++      {
++        "arc": "\u03b2",
++        "end": "start",
++        "line": "proj_b_end",
++        "dist_mm": 1.3,
++        "threshold_mm": 1.5,
++        "point_mm": [
++          42.0,
++          -10.0
++        ]
++      }
++    ]
++  },
++  "instrument_overlaps": [],
++  "locus_regression_violations": [],
++  "angle_label_fallbacks": [],
++  "line_class_check": {
++    "hb_4_0": [],
++    "two_h_1_5_continuous": [
++      "XY (2.0, #1E293B)",
++      "proj_a (1.5)",
++      "dim_15 (1.5)",
++      "dim_10 (1.5)",
++      "ref_ap (1.5)",
++      "arc_alpha (1.5)",
++      "fv_faint_m'n' (1.5)",
++      "dim_FV (1.5)",
++      "ref_a (1.5)",
++      "proj_n'-n (1.5)",
++      "arc_beta (1.5)",
++      "unlabelled_compass_arc_1 (1.5 continuous)",
++      "unlabelled_compass_arc_0 (1.5 continuous)",
++      "proj_b1 (1.5)",
++      "TL_n1' (1.5)",
++      "proj_b2 (1.5)",
++      "TL_n2 (1.5)",
++      "arc_theta (1.5)",
++      "arc_phi (1.5)"
++    ],
++    "dash_dot_1_5_loci": [
++      "Locus of n' (1.5, #B91C1C)",
++      "Locus of n (1.5, #B91C1C)"
++    ],
++    "dashed_3_0_hidden": []
++  },
++  "result_box_corner": "none"
++}
+\ No newline at end of file
+diff --git a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B6.json b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B6.json
+new file mode 100644
+index 0000000..2595004
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B6.json
+@@ -0,0 +1,112 @@
++{
++  "problem_id": "ex4_q13",
++  "stop_at": "B6",
++  "label_count": 18,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q13)\u03b1=30\u00b0(FV)\u03b2=40\u00b0(TV)FV=50mmM:15mmaboveHP,10mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "m'": "m'",
++    "m": "m",
++    "dim_m'": "15",
++    "dim_m": "10",
++    "\u03b1": "\u03b1=30\u00b0",
++    "n'": "n'",
++    "\u03b2": "\u03b2=40\u00b0",
++    "n": "n",
++    "Locus of n'": "Locusofn'",
++    "Locus of n": "Locusofn",
++    "n1": "n1",
++    "n2'": "n2'",
++    "n1'": "n1'",
++    "n2": "n2"
++  },
++  "min_clearance_mm": 2.249,
++  "min_label_label_mm": 2.672,
++  "min_label_stroke_mm": 2.249,
++  "violations": [],
++  "warnings": [
++    {
++      "arc": "\u03b2",
++      "end": "start",
++      "line": "proj_b_end",
++      "dist_mm": 1.3,
++      "threshold_mm": 1.5,
++      "point_mm": [
++        42.0,
++        -10.0
++      ]
++    }
++  ],
++  "label_label_violations": [],
++  "label_stroke_violations": [],
++  "semantic_violations": [],
++  "angle_leader_violations": [],
++  "arc_arc_gap_violations": [],
++  "label_side_violations": [],
++  "label_text_violations": [],
++  "angle_placement_violations": [],
++  "label_arc_distance_violations": [],
++  "arc_stagger": {
++    "source": "arc_radii.json",
++    "radii_mm": {
++      "\u03b8": 18.0,
++      "\u03c6": 26.0,
++      "\u03b1": 40.0,
++      "\u03b2": 42.0
++    },
++    "min_arc_gap_mm": 15.999,
++    "score": {
++      "violations": 0,
++      "full_given": 2,
++      "total_given": 2,
++      "min_clearance_mm": 2.588,
++      "default_dist_mm": 6,
++      "min_arc_gap_mm": 6.174
++    },
++    "warnings": [
++      {
++        "arc": "\u03b2",
++        "end": "start",
++        "line": "proj_b_end",
++        "dist_mm": 1.3,
++        "threshold_mm": 1.5,
++        "point_mm": [
++          42.0,
++          -10.0
++        ]
++      }
++    ]
++  },
++  "instrument_overlaps": [],
++  "locus_regression_violations": [],
++  "angle_label_fallbacks": [],
++  "line_class_check": {
++    "hb_4_0": [],
++    "two_h_1_5_continuous": [
++      "XY (2.0, #1E293B)",
++      "proj_a (1.5)",
++      "dim_15 (1.5)",
++      "dim_10 (1.5)",
++      "ref_ap (1.5)",
++      "arc_alpha (1.5)",
++      "fv_faint_m'n' (1.5)",
++      "dim_FV (1.5)",
++      "ref_a (1.5)",
++      "proj_n'-n (1.5)",
++      "arc_beta (1.5)",
++      "unlabelled_compass_arc_1 (1.5 continuous)",
++      "unlabelled_compass_arc_0 (1.5 continuous)",
++      "proj_b1 (1.5)",
++      "TL_n1' (1.5)",
++      "proj_b2 (1.5)",
++      "TL_n2 (1.5)"
++    ],
++    "dash_dot_1_5_loci": [
++      "Locus of n' (1.5, #B91C1C)",
++      "Locus of n (1.5, #B91C1C)"
++    ],
++    "dashed_3_0_hidden": []
++  },
++  "result_box_corner": "none"
++}
+\ No newline at end of file
+diff --git a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B7.json b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B7.json
+new file mode 100644
+index 0000000..6ff6263
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B7.json
+@@ -0,0 +1,125 @@
++{
++  "problem_id": "ex4_q13",
++  "stop_at": "B7",
++  "label_count": 25,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q13)\u03b1=30\u00b0(FV)\u03b2=40\u00b0(TV)FV=50mmM:15mmaboveHP,10mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "m'": "m'",
++    "m": "m",
++    "dim_m'": "15",
++    "dim_m": "10",
++    "\u03b1": "\u03b1=30\u00b0",
++    "n'": "n'",
++    "\u03b2": "\u03b2=40\u00b0",
++    "n": "n",
++    "Locus of n'": "Locusofn'",
++    "Locus of n": "Locusofn",
++    "n1": "n1",
++    "n2'": "n2'",
++    "n1'": "n1'",
++    "n2": "n2",
++    "\u03b8": "\u03b8",
++    "\u03c6": "\u03c6",
++    "FV": "FV",
++    "TV": "TV",
++    "TL": "TL",
++    "TL_tv": "TL",
++    "RESULT": "RESULTTL=61.81mm\u03b8=23.86\u00b0(toHP)\u03c6=36.01\u00b0(toVP)"
++  },
++  "min_clearance_mm": 2.005,
++  "min_label_label_mm": 2.005,
++  "min_label_stroke_mm": 2.249,
++  "violations": [],
++  "warnings": [
++    {
++      "arc": "\u03b2",
++      "end": "start",
++      "line": "proj_b_end",
++      "dist_mm": 1.3,
++      "threshold_mm": 1.5,
++      "point_mm": [
++        42.0,
++        -10.0
++      ]
++    }
++  ],
++  "label_label_violations": [],
++  "label_stroke_violations": [],
++  "semantic_violations": [],
++  "angle_leader_violations": [],
++  "arc_arc_gap_violations": [],
++  "label_side_violations": [],
++  "label_text_violations": [],
++  "angle_placement_violations": [],
++  "label_arc_distance_violations": [],
++  "arc_stagger": {
++    "source": "arc_radii.json",
++    "radii_mm": {
++      "\u03b8": 18.0,
++      "\u03c6": 26.0,
++      "\u03b1": 40.0,
++      "\u03b2": 42.0
++    },
++    "min_arc_gap_mm": 15.999,
++    "score": {
++      "violations": 0,
++      "full_given": 2,
++      "total_given": 2,
++      "min_clearance_mm": 2.588,
++      "default_dist_mm": 6,
++      "min_arc_gap_mm": 6.174
++    },
++    "warnings": [
++      {
++        "arc": "\u03b2",
++        "end": "start",
++        "line": "proj_b_end",
++        "dist_mm": 1.3,
++        "threshold_mm": 1.5,
++        "point_mm": [
++          42.0,
++          -10.0
++        ]
++      }
++    ]
++  },
++  "instrument_overlaps": [],
++  "locus_regression_violations": [],
++  "angle_label_fallbacks": [],
++  "line_class_check": {
++    "hb_4_0": [
++      "m'n' FV (4.0, #0F172A)",
++      "mn TV (4.0, #0F172A)",
++      "endpoints (HB)"
++    ],
++    "two_h_1_5_continuous": [
++      "XY (2.0, #1E293B)",
++      "proj_a (1.5)",
++      "dim_15 (1.5)",
++      "dim_10 (1.5)",
++      "ref_ap (1.5)",
++      "arc_alpha (1.5)",
++      "fv_faint_m'n' (1.5)",
++      "dim_FV (1.5)",
++      "ref_a (1.5)",
++      "proj_n'-n (1.5)",
++      "arc_beta (1.5)",
++      "unlabelled_compass_arc_1 (1.5 continuous)",
++      "unlabelled_compass_arc_0 (1.5 continuous)",
++      "proj_b1 (1.5)",
++      "TL_n1' (1.5)",
++      "proj_b2 (1.5)",
++      "TL_n2 (1.5)",
++      "arc_theta (1.5)",
++      "arc_phi (1.5)"
++    ],
++    "dash_dot_1_5_loci": [
++      "Locus of n' (1.5, #B91C1C)",
++      "Locus of n (1.5, #B91C1C)"
++    ],
++    "dashed_3_0_hidden": []
++  },
++  "result_box_corner": "bottom-right"
++}
+\ No newline at end of file
+diff --git a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_SLIDE_C.json b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_SLIDE_C.json
+new file mode 100644
+index 0000000..1686568
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_SLIDE_C.json
+@@ -0,0 +1,125 @@
++{
++  "problem_id": "ex4_q13",
++  "stop_at": "SLIDE_C",
++  "label_count": 25,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q13)\u03b1=30\u00b0(FV)\u03b2=40\u00b0(TV)FV=50mmM:15mmaboveHP,10mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "m'": "m'",
++    "m": "m",
++    "dim_m'": "15",
++    "dim_m": "10",
++    "\u03b1": "\u03b1=30\u00b0",
++    "n'": "n'",
++    "\u03b2": "\u03b2=40\u00b0",
++    "n": "n",
++    "Locus of n'": "Locusofn'",
++    "Locus of n": "Locusofn",
++    "n1": "n1",
++    "n2'": "n2'",
++    "n1'": "n1'",
++    "n2": "n2",
++    "\u03b8": "\u03b8",
++    "\u03c6": "\u03c6",
++    "FV": "FV",
++    "TV": "TV",
++    "TL": "TL",
++    "TL_tv": "TL",
++    "RESULT": "RESULTTL=61.81mm\u03b8=23.86\u00b0(toHP)\u03c6=36.01\u00b0(toVP)"
++  },
++  "min_clearance_mm": 2.005,
++  "min_label_label_mm": 2.005,
++  "min_label_stroke_mm": 2.249,
++  "violations": [],
++  "warnings": [
++    {
++      "arc": "\u03b2",
++      "end": "start",
++      "line": "proj_b_end",
++      "dist_mm": 1.3,
++      "threshold_mm": 1.5,
++      "point_mm": [
++        42.0,
++        -10.0
++      ]
++    }
++  ],
++  "label_label_violations": [],
++  "label_stroke_violations": [],
++  "semantic_violations": [],
++  "angle_leader_violations": [],
++  "arc_arc_gap_violations": [],
++  "label_side_violations": [],
++  "label_text_violations": [],
++  "angle_placement_violations": [],
++  "label_arc_distance_violations": [],
++  "arc_stagger": {
++    "source": "arc_radii.json",
++    "radii_mm": {
++      "\u03b8": 18.0,
++      "\u03c6": 26.0,
++      "\u03b1": 40.0,
++      "\u03b2": 42.0
++    },
++    "min_arc_gap_mm": 15.999,
++    "score": {
++      "violations": 0,
++      "full_given": 2,
++      "total_given": 2,
++      "min_clearance_mm": 2.588,
++      "default_dist_mm": 6,
++      "min_arc_gap_mm": 6.174
++    },
++    "warnings": [
++      {
++        "arc": "\u03b2",
++        "end": "start",
++        "line": "proj_b_end",
++        "dist_mm": 1.3,
++        "threshold_mm": 1.5,
++        "point_mm": [
++          42.0,
++          -10.0
++        ]
++      }
++    ]
++  },
++  "instrument_overlaps": [],
++  "locus_regression_violations": [],
++  "angle_label_fallbacks": [],
++  "line_class_check": {
++    "hb_4_0": [
++      "m'n' FV (4.0, #0F172A)",
++      "mn TV (4.0, #0F172A)",
++      "endpoints (HB)"
++    ],
++    "two_h_1_5_continuous": [
++      "XY (2.0, #1E293B)",
++      "proj_a (1.5)",
++      "dim_15 (1.5)",
++      "dim_10 (1.5)",
++      "ref_ap (1.5)",
++      "arc_alpha (1.5)",
++      "fv_faint_m'n' (1.5)",
++      "dim_FV (1.5)",
++      "ref_a (1.5)",
++      "proj_n'-n (1.5)",
++      "arc_beta (1.5)",
++      "unlabelled_compass_arc_1 (1.5 continuous)",
++      "unlabelled_compass_arc_0 (1.5 continuous)",
++      "proj_b1 (1.5)",
++      "TL_n1' (1.5)",
++      "proj_b2 (1.5)",
++      "TL_n2 (1.5)",
++      "arc_theta (1.5)",
++      "arc_phi (1.5)"
++    ],
++    "dash_dot_1_5_loci": [
++      "Locus of n' (1.5, #B91C1C)",
++      "Locus of n (1.5, #B91C1C)"
++    ],
++    "dashed_3_0_hidden": []
++  },
++  "result_box_corner": "bottom-right"
++}
+\ No newline at end of file
+diff --git a/scenes/phase_1_lines_and_points/ex4_q16/actual.json b/scenes/phase_1_lines_and_points/ex4_q16/actual.json
+new file mode 100644
+index 0000000..478a3be
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q16/actual.json
+@@ -0,0 +1,47 @@
++{
++  "coordinates_mm_xy_relative": {
++    "a'": [
++      0.0,
++      -20.0
++    ],
++    "a": [
++      0.0,
++      0.0
++    ],
++    "b'": [
++      45.96,
++      -65.96
++    ],
++    "b2'": [
++      65.0,
++      -20.0
++    ],
++    "b2": [
++      65.0,
++      62.25
++    ],
++    "b": [
++      45.96,
++      62.25
++    ],
++    "b1": [
++      77.38,
++      0.0
++    ],
++    "b1'": [
++      77.38,
++      -65.96
++    ]
++  },
++  "derived": {
++    "TL": 90.0,
++    "theta": 30.71,
++    "phi": 43.76,
++    "FV": 65.0,
++    "TV": 77.38,
++    "alpha": 45.0,
++    "beta": 53.56,
++    "dz": -45.96,
++    "dy": -62.25
++  }
++}
+\ No newline at end of file
+diff --git a/scenes/phase_1_lines_and_points/ex4_q16/beat_timestamps.json b/scenes/phase_1_lines_and_points/ex4_q16/beat_timestamps.json
+new file mode 100644
+index 0000000..051ee52
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q16/beat_timestamps.json
+@@ -0,0 +1,90 @@
++{
++  "schema_version": "1.0",
++  "problem_id": "ex4_q16",
++  "beats": [
++    {
++      "id": "INTRO_QUESTION",
++      "start": 0.0,
++      "end": 2.2,
++      "hold": 1.2
++    },
++    {
++      "id": "INTRO_GIVEN",
++      "start": 2.2,
++      "end": 4.2,
++      "hold": 1.2
++    },
++    {
++      "id": "B1",
++      "start": 4.2,
++      "end": 7.95,
++      "hold": 1.0
++    },
++    {
++      "id": "B2",
++      "start": 7.95,
++      "end": 14.35,
++      "hold": 0.9
++    },
++    {
++      "id": "B3-\u03b1",
++      "start": 14.35,
++      "end": 23.05,
++      "hold": 0.9
++    },
++    {
++      "id": "B3-T2",
++      "start": 23.05,
++      "end": 32.75,
++      "hold": 0.9
++    },
++    {
++      "id": "B4",
++      "start": 32.75,
++      "end": 38.35,
++      "hold": 0.9
++    },
++    {
++      "id": "B5",
++      "start": 38.35,
++      "end": 43.75,
++      "hold": 0.9
++    },
++    {
++      "id": "B6",
++      "start": 43.75,
++      "end": 50.85,
++      "hold": 0.9
++    },
++    {
++      "id": "B3-\u03b8",
++      "start": 50.85,
++      "end": 59.95,
++      "hold": 0.9
++    },
++    {
++      "id": "B7",
++      "start": 59.95,
++      "end": 70.55,
++      "hold": 2.0
++    },
++    {
++      "id": "SLIDE_A",
++      "start": 70.55,
++      "end": 74.55,
++      "hold": 3.2
++    },
++    {
++      "id": "SLIDE_B",
++      "start": 74.55,
++      "end": 78.75,
++      "hold": 2.8
++    },
++    {
++      "id": "SLIDE_C",
++      "start": 78.75,
++      "end": 82.35,
++      "hold": 2.2
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-T2.json b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-T2.json
+new file mode 100644
+index 0000000..e025aeb
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-T2.json
+@@ -0,0 +1,76 @@
++{
++  "problem_id": "ex4_q16",
++  "stop_at": "B3-T2",
++  "label_count": 14,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q16)TL=90mm\u03b1=45\u00b0(FV)FV=65mmA:20mmbelowHP,inVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "20",
++    "\u03b1": "\u03b1=45\u00b0",
++    "b'": "b'",
++    "FV_dim": "65",
++    "b2'": "b2'",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "TL_tv_dim": "90"
++  },
++  "min_clearance_mm": 2.289,
++  "min_label_label_mm": 12.68,
++  "min_label_stroke_mm": 2.289,
++  "violations": [],
++  "warnings": [],
++  "label_label_violations": [],
++  "label_stroke_violations": [],
++  "semantic_violations": [],
++  "angle_leader_violations": [],
++  "arc_arc_gap_violations": [],
++  "label_side_violations": [],
++  "label_text_violations": [],
++  "angle_placement_violations": [],
++  "label_arc_distance_violations": [],
++  "arc_stagger": {
++    "source": "arc_radii.json",
++    "radii_mm": {
++      "\u03b8": 14.0,
++      "\u03c6": 26.0,
++      "\u03b1": 36.0,
++      "\u03b2": 42.0
++    },
++    "min_arc_gap_mm": 15.999,
++    "score": {
++      "violations": 0,
++      "full_given": 1,
++      "total_given": 1,
++      "min_clearance_mm": 2.281,
++      "default_dist_mm": 6,
++      "min_arc_gap_mm": 11.456
++    },
++    "warnings": []
++  },
++  "instrument_overlaps": [],
++  "locus_regression_violations": [],
++  "angle_label_fallbacks": [],
++  "line_class_check": {
++    "hb_4_0": [],
++    "two_h_1_5_continuous": [
++      "XY (2.0, #1E293B)",
++      "proj_a (1.5)",
++      "dim_20 (1.5)",
++      "ref_ap (1.5)",
++      "arc_alpha (1.5)",
++      "fv_faint_a'b' (1.5)",
++      "dim_FV (1.5)",
++      "proj_b2'->b2 (1.5)",
++      "tl_cut_arc_tl_tv (1.5 continuous)",
++      "TL_ab2 (1.5)",
++      "arc_phi (1.5)",
++      "dim_tl_tv (1.5)"
++    ],
++    "dash_dot_1_5_loci": [],
++    "dashed_3_0_hidden": []
++  },
++  "result_box_corner": "none"
++}
+\ No newline at end of file
+diff --git a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-alpha.json b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-alpha.json
+new file mode 100644
+index 0000000..ebe16e1
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-alpha.json
+@@ -0,0 +1,67 @@
++{
++  "problem_id": "ex4_q16",
++  "stop_at": "B3-\u03b1",
++  "label_count": 10,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q16)TL=90mm\u03b1=45\u00b0(FV)FV=65mmA:20mmbelowHP,inVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "20",
++    "\u03b1": "\u03b1=45\u00b0",
++    "b'": "b'",
++    "FV_dim": "65"
++  },
++  "min_clearance_mm": 2.289,
++  "min_label_label_mm": 12.68,
++  "min_label_stroke_mm": 2.289,
++  "violations": [],
++  "warnings": [],
++  "label_label_violations": [],
++  "label_stroke_violations": [],
++  "semantic_violations": [],
++  "angle_leader_violations": [],
++  "arc_arc_gap_violations": [],
++  "label_side_violations": [],
++  "label_text_violations": [],
++  "angle_placement_violations": [],
++  "label_arc_distance_violations": [],
++  "arc_stagger": {
++    "source": "arc_radii.json",
++    "radii_mm": {
++      "\u03b8": 14.0,
++      "\u03c6": 26.0,
++      "\u03b1": 36.0,
++      "\u03b2": 42.0
++    },
++    "min_arc_gap_mm": 15.999,
++    "score": {
++      "violations": 0,
++      "full_given": 1,
++      "total_given": 1,
++      "min_clearance_mm": 2.281,
++      "default_dist_mm": 6,
++      "min_arc_gap_mm": 11.456
++    },
++    "warnings": []
++  },
++  "instrument_overlaps": [],
++  "locus_regression_violations": [],
++  "angle_label_fallbacks": [],
++  "line_class_check": {
++    "hb_4_0": [],
++    "two_h_1_5_continuous": [
++      "XY (2.0, #1E293B)",
++      "proj_a (1.5)",
++      "dim_20 (1.5)",
++      "ref_ap (1.5)",
++      "arc_alpha (1.5)",
++      "fv_faint_a'b' (1.5)",
++      "dim_FV (1.5)"
++    ],
++    "dash_dot_1_5_loci": [],
++    "dashed_3_0_hidden": []
++  },
++  "result_box_corner": "none"
++}
+\ No newline at end of file
+diff --git a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-theta.json b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-theta.json
+new file mode 100644
+index 0000000..e0f8fee
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-theta.json
+@@ -0,0 +1,88 @@
++{
++  "problem_id": "ex4_q16",
++  "stop_at": "B3-\u03b8",
++  "label_count": 18,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q16)TL=90mm\u03b1=45\u00b0(FV)FV=65mmA:20mmbelowHP,inVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "20",
++    "\u03b1": "\u03b1=45\u00b0",
++    "b'": "b'",
++    "b2'": "b2'",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b": "b",
++    "b1": "b1",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8"
++  },
++  "min_clearance_mm": 2.032,
++  "min_label_label_mm": 3.021,
++  "min_label_stroke_mm": 2.032,
++  "violations": [],
++  "warnings": [],
++  "label_label_violations": [],
++  "label_stroke_violations": [],
++  "semantic_violations": [],
++  "angle_leader_violations": [],
++  "arc_arc_gap_violations": [],
++  "label_side_violations": [],
++  "label_text_violations": [],
++  "angle_placement_violations": [],
++  "label_arc_distance_violations": [],
++  "arc_stagger": {
++    "source": "arc_radii.json",
++    "radii_mm": {
++      "\u03b8": 14.0,
++      "\u03c6": 26.0,
++      "\u03b1": 36.0,
++      "\u03b2": 42.0
++    },
++    "min_arc_gap_mm": 15.999,
++    "score": {
++      "violations": 0,
++      "full_given": 1,
++      "total_given": 1,
++      "min_clearance_mm": 2.281,
++      "default_dist_mm": 6,
++      "min_arc_gap_mm": 11.456
++    },
++    "warnings": []
++  },
++  "instrument_overlaps": [],
++  "locus_regression_violations": [],
++  "angle_label_fallbacks": [],
++  "line_class_check": {
++    "hb_4_0": [],
++    "two_h_1_5_continuous": [
++      "XY (2.0, #1E293B)",
++      "proj_a (1.5)",
++      "dim_20 (1.5)",
++      "ref_ap (1.5)",
++      "arc_alpha (1.5)",
++      "fv_faint_a'b' (1.5)",
++      "dim_FV (1.5)",
++      "proj_b2'->b2 (1.5)",
++      "tl_cut_arc_tl_tv (1.5 continuous)",
++      "TL_ab2 (1.5)",
++      "arc_phi (1.5)",
++      "dim_tl_tv (1.5)",
++      "proj_b'-b (1.5)",
++      "unlabelled_compass_arc_1 (1.5 continuous)",
++      "proj_b1->b1' (1.5)",
++      "TL_a'b1' (1.5)",
++      "arc_theta (1.5)"
++    ],
++    "dash_dot_1_5_loci": [
++      "Locus of b' (1.5, #B91C1C)",
++      "Locus of b (1.5, #B91C1C)"
++    ],
++    "dashed_3_0_hidden": []
++  },
++  "result_box_corner": "none"
++}
+\ No newline at end of file
+diff --git a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B6.json b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B6.json
+new file mode 100644
+index 0000000..2a57a73
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B6.json
+@@ -0,0 +1,81 @@
++{
++  "problem_id": "ex4_q16",
++  "stop_at": "B6",
++  "label_count": 15,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q16)TL=90mm\u03b1=45\u00b0(FV)FV=65mmA:20mmbelowHP,inVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "20",
++    "\u03b1": "\u03b1=45\u00b0",
++    "b'": "b'",
++    "b2'": "b2'",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b": "b"
++  },
++  "min_clearance_mm": 2.289,
++  "min_label_label_mm": 11.847,
++  "min_label_stroke_mm": 2.289,
++  "violations": [],
++  "warnings": [],
++  "label_label_violations": [],
++  "label_stroke_violations": [],
++  "semantic_violations": [],
++  "angle_leader_violations": [],
++  "arc_arc_gap_violations": [],
++  "label_side_violations": [],
++  "label_text_violations": [],
++  "angle_placement_violations": [],
++  "label_arc_distance_violations": [],
++  "arc_stagger": {
++    "source": "arc_radii.json",
++    "radii_mm": {
++      "\u03b8": 14.0,
++      "\u03c6": 26.0,
++      "\u03b1": 36.0,
++      "\u03b2": 42.0
++    },
++    "min_arc_gap_mm": 15.999,
++    "score": {
++      "violations": 0,
++      "full_given": 1,
++      "total_given": 1,
++      "min_clearance_mm": 2.281,
++      "default_dist_mm": 6,
++      "min_arc_gap_mm": 11.456
++    },
++    "warnings": []
++  },
++  "instrument_overlaps": [],
++  "locus_regression_violations": [],
++  "angle_label_fallbacks": [],
++  "line_class_check": {
++    "hb_4_0": [],
++    "two_h_1_5_continuous": [
++      "XY (2.0, #1E293B)",
++      "proj_a (1.5)",
++      "dim_20 (1.5)",
++      "ref_ap (1.5)",
++      "arc_alpha (1.5)",
++      "fv_faint_a'b' (1.5)",
++      "dim_FV (1.5)",
++      "proj_b2'->b2 (1.5)",
++      "tl_cut_arc_tl_tv (1.5 continuous)",
++      "TL_ab2 (1.5)",
++      "arc_phi (1.5)",
++      "dim_tl_tv (1.5)",
++      "proj_b'-b (1.5)"
++    ],
++    "dash_dot_1_5_loci": [
++      "Locus of b' (1.5, #B91C1C)",
++      "Locus of b (1.5, #B91C1C)"
++    ],
++    "dashed_3_0_hidden": []
++  },
++  "result_box_corner": "none"
++}
+\ No newline at end of file
+diff --git a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B7.json b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B7.json
+new file mode 100644
+index 0000000..b3fb706
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B7.json
+@@ -0,0 +1,99 @@
++{
++  "problem_id": "ex4_q16",
++  "stop_at": "B7",
++  "label_count": 24,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q16)TL=90mm\u03b1=45\u00b0(FV)FV=65mmA:20mmbelowHP,inVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "20",
++    "\u03b1": "\u03b1=45\u00b0",
++    "b'": "b'",
++    "b2'": "b2'",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b": "b",
++    "b1": "b1",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8",
++    "\u03b2": "\u03b2",
++    "FV": "FV",
++    "TV": "TV",
++    "TL": "TL",
++    "TL_tv": "TL",
++    "RESULT": "RESULT\u03b8=30.71\u00b0(toHP)\u03c6=43.76\u00b0(toVP)"
++  },
++  "min_clearance_mm": 2.032,
++  "min_label_label_mm": 3.021,
++  "min_label_stroke_mm": 2.032,
++  "violations": [],
++  "warnings": [],
++  "label_label_violations": [],
++  "label_stroke_violations": [],
++  "semantic_violations": [],
++  "angle_leader_violations": [],
++  "arc_arc_gap_violations": [],
++  "label_side_violations": [],
++  "label_text_violations": [],
++  "angle_placement_violations": [],
++  "label_arc_distance_violations": [],
++  "arc_stagger": {
++    "source": "arc_radii.json",
++    "radii_mm": {
++      "\u03b8": 14.0,
++      "\u03c6": 26.0,
++      "\u03b1": 36.0,
++      "\u03b2": 42.0
++    },
++    "min_arc_gap_mm": 15.999,
++    "score": {
++      "violations": 0,
++      "full_given": 1,
++      "total_given": 1,
++      "min_clearance_mm": 2.281,
++      "default_dist_mm": 6,
++      "min_arc_gap_mm": 11.456
++    },
++    "warnings": []
++  },
++  "instrument_overlaps": [],
++  "locus_regression_violations": [],
++  "angle_label_fallbacks": [],
++  "line_class_check": {
++    "hb_4_0": [
++      "a'b' FV (4.0, #0F172A)",
++      "ab TV (4.0, #0F172A)",
++      "endpoints (HB)"
++    ],
++    "two_h_1_5_continuous": [
++      "XY (2.0, #1E293B)",
++      "proj_a (1.5)",
++      "dim_20 (1.5)",
++      "ref_ap (1.5)",
++      "arc_alpha (1.5)",
++      "fv_faint_a'b' (1.5)",
++      "dim_FV (1.5)",
++      "proj_b2'->b2 (1.5)",
++      "tl_cut_arc_tl_tv (1.5 continuous)",
++      "TL_ab2 (1.5)",
++      "arc_phi (1.5)",
++      "dim_tl_tv (1.5)",
++      "proj_b'-b (1.5)",
++      "unlabelled_compass_arc_1 (1.5 continuous)",
++      "proj_b1->b1' (1.5)",
++      "TL_a'b1' (1.5)",
++      "arc_theta (1.5)",
++      "arc_beta (1.5)"
++    ],
++    "dash_dot_1_5_loci": [
++      "Locus of b' (1.5, #B91C1C)",
++      "Locus of b (1.5, #B91C1C)"
++    ],
++    "dashed_3_0_hidden": []
++  },
++  "result_box_corner": "bottom-right"
++}
+\ No newline at end of file
+diff --git a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_SLIDE_C.json b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_SLIDE_C.json
+new file mode 100644
+index 0000000..ab120d1
+--- /dev/null
++++ b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_SLIDE_C.json
+@@ -0,0 +1,99 @@
++{
++  "problem_id": "ex4_q16",
++  "stop_at": "SLIDE_C",
++  "label_count": 24,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q16)TL=90mm\u03b1=45\u00b0(FV)FV=65mmA:20mmbelowHP,inVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "20",
++    "\u03b1": "\u03b1=45\u00b0",
++    "b'": "b'",
++    "b2'": "b2'",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b": "b",
++    "b1": "b1",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8",
++    "\u03b2": "\u03b2",
++    "FV": "FV",
++    "TV": "TV",
++    "TL": "TL",
++    "TL_tv": "TL",
++    "RESULT": "RESULT\u03b8=30.71\u00b0(toHP)\u03c6=43.76\u00b0(toVP)"
++  },
++  "min_clearance_mm": 2.032,
++  "min_label_label_mm": 3.021,
++  "min_label_stroke_mm": 2.032,
++  "violations": [],
++  "warnings": [],
++  "label_label_violations": [],
++  "label_stroke_violations": [],
++  "semantic_violations": [],
++  "angle_leader_violations": [],
++  "arc_arc_gap_violations": [],
++  "label_side_violations": [],
++  "label_text_violations": [],
++  "angle_placement_violations": [],
++  "label_arc_distance_violations": [],
++  "arc_stagger": {
++    "source": "arc_radii.json",
++    "radii_mm": {
++      "\u03b8": 14.0,
++      "\u03c6": 26.0,
++      "\u03b1": 36.0,
++      "\u03b2": 42.0
++    },
++    "min_arc_gap_mm": 15.999,
++    "score": {
++      "violations": 0,
++      "full_given": 1,
++      "total_given": 1,
++      "min_clearance_mm": 2.281,
++      "default_dist_mm": 6,
++      "min_arc_gap_mm": 11.456
++    },
++    "warnings": []
++  },
++  "instrument_overlaps": [],
++  "locus_regression_violations": [],
++  "angle_label_fallbacks": [],
++  "line_class_check": {
++    "hb_4_0": [
++      "a'b' FV (4.0, #0F172A)",
++      "ab TV (4.0, #0F172A)",
++      "endpoints (HB)"
++    ],
++    "two_h_1_5_continuous": [
++      "XY (2.0, #1E293B)",
++      "proj_a (1.5)",
++      "dim_20 (1.5)",
++      "ref_ap (1.5)",
++      "arc_alpha (1.5)",
++      "fv_faint_a'b' (1.5)",
++      "dim_FV (1.5)",
++      "proj_b2'->b2 (1.5)",
++      "tl_cut_arc_tl_tv (1.5 continuous)",
++      "TL_ab2 (1.5)",
++      "arc_phi (1.5)",
++      "dim_tl_tv (1.5)",
++      "proj_b'-b (1.5)",
++      "unlabelled_compass_arc_1 (1.5 continuous)",
++      "proj_b1->b1' (1.5)",
++      "TL_a'b1' (1.5)",
++      "arc_theta (1.5)",
++      "arc_beta (1.5)"
++    ],
++    "dash_dot_1_5_loci": [
++      "Locus of b' (1.5, #B91C1C)",
++      "Locus of b (1.5, #B91C1C)"
++    ],
++    "dashed_3_0_hidden": []
++  },
++  "result_box_corner": "bottom-right"
++}
+\ No newline at end of file
+diff --git a/tests/test_solvers.py b/tests/test_solvers.py
+index 7778c3a..f7e9381 100644
+--- a/tests/test_solvers.py
++++ b/tests/test_solvers.py
+@@ -110,11 +110,15 @@ class TestEx4Solvers(unittest.TestCase):
+         self.assertIn("TL_TV_FV", IMPLEMENTED_ROUTES)
+         self.assertIn("TL_FV_BZ", IMPLEMENTED_ROUTES)
+         self.assertIn("TL_THETA_BETA", IMPLEMENTED_ROUTES)
++        self.assertIn("ALPHA_BETA_FV", IMPLEMENTED_ROUTES)
+         self.assertIn("TV_THETA_PHI", IMPLEMENTED_ROUTES)
++        self.assertIn("TL_FV_ALPHA", IMPLEMENTED_ROUTES)
+         self.assertEqual(validate_route("TL_TV_FV")["problems"], ["Q7"])
+         self.assertEqual(validate_route("TL_FV_BZ")["problems"], ["Q8"])
+         self.assertEqual(validate_route("TL_THETA_BETA")["problems"], ["Q10"])
++        self.assertEqual(validate_route("ALPHA_BETA_FV")["problems"], ["Q13"])
+         self.assertEqual(validate_route("TV_THETA_PHI")["problems"], ["Q14"])
++        self.assertEqual(validate_route("TL_FV_ALPHA")["problems"], ["Q16"])
+         with self.assertRaises(NotImplementedError):
+             validate_route("ENDPROJ_POS")
+         with self.assertRaises(ValueError) as ctx:
+@@ -157,7 +161,7 @@ class TestEx4Solvers(unittest.TestCase):
+ 
+         tok = load_tokens()
+         arc_data = load_arc_radii()
+-        for req_pid in ("ex4_q07", "ex4_q08", "ex4_q10"):
++        for req_pid in ("ex4_q07", "ex4_q08", "ex4_q10", "ex4_q13", "ex4_q16"):
+             self.assertIn(req_pid, arc_data, f"Missing arc_radii.json entry for {req_pid}")
+         role_map = {"theta": "θ", "phi": "φ", "alpha": "α", "beta": "β"}
+         for vp in sorted(PROBLEMS_DIR.glob("q*/verified.json")):
+@@ -186,6 +190,38 @@ class TestEx4Solvers(unittest.TestCase):
+                     g = segs_min_dist_np(*segs[keys[i]], *segs[keys[j]])
+                     self.assertGreaterEqual(g, 4.0 - 1e-6, f"{pid} {keys[i]}-{keys[j]} gap={g:.3f}")
+ 
++    def test_q13_uses_m_n_end_letters(self) -> None:
++        import re
++        from orthoflow_engine.geometry import format_given_summary, format_result_lines
++
++        v = json.loads((PROBLEMS_DIR / "q13" / "verified.json").read_text(encoding="utf-8"))
++        self.assertEqual(v["ends"], ["m", "n"])
++        given_txt = format_given_summary(v)
++        self.assertIn("M:", given_txt)
++        self.assertNotIn("A:", given_txt)
++        self.assertNotIn("B:", given_txt)
++        res_txt = "\n".join(format_result_lines(v))
++        self.assertNotIn("A:", res_txt)
++        self.assertNotIn("B:", res_txt)
++        q13_dir = REPO_ROOT / "scenes" / "phase_1_lines_and_points" / "ex4_q13"
++        reports = sorted(q13_dir.glob("qc_report_*.json"))
++        if reports:
++            forbidden_re = re.compile(r"\b(a'|b'|a1'|b1'|a2'|b2'|a1|b1|a2|b2|a|b)\b|Locus of b|A:|B:")
++            for rp in reports:
++                rep = json.loads(rp.read_text(encoding="utf-8"))
++                self.assertIn("label_texts", rep, f"{rp.name} missing label_texts")
++                for name, txt in rep["label_texts"].items():
++                    if name in ("Given", "STEPS", "RESULT"):
++                        self.assertNotRegex(txt, r"\b(a'|b'|a'b'|ab|a1'|b1'|a2'|b2')\b|Locus of b|\bA:|\bB:", f"{rp.name} {name}: {txt!r}")
++                    elif name.startswith("Locus of "):
++                        self.assertIn("Locus of n", name, f"{rp.name} locus name: {name!r}")
++                        self.assertIn("Locusofn", txt.replace(" ", ""), f"{rp.name} locus text: {txt!r}")
++                        self.assertNotIn("Locusofb", txt.replace(" ", ""), f"{rp.name} locus text: {txt!r}")
++                    elif name in ("m'", "m", "n'", "n", "n1'", "n1", "n2'", "n2"):
++                        self.assertEqual(txt, name)
++                    else:
++                        self.assertNotRegex(name, forbidden_re, f"{rp.name} label key: {name!r}")
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tools/solve_arcs.py b/tools/solve_arcs.py
+index d4f681c..57a58ed 100644
+--- a/tools/solve_arcs.py
++++ b/tools/solve_arcs.py
+@@ -390,6 +390,16 @@ def solve_problem_arcs(verified: dict[str, Any], tok: dict[str, Any]) -> dict[st
+ 
+     # 1. Precompute arc polylines and 37x37 pairwise gap tables across R in [14..50]
+     role_keys = ("θ", "φ", "α", "β")
++    frame_path = list(verified.get("frame_path") or [])
++    eval_order = tuple(
++        sorted(
++            role_keys,
++            key=lambda sym: (
++                frame_path.index(f"B3-{sym}") if f"B3-{sym}" in frame_path else len(frame_path),
++                role_keys.index(sym),
++            ),
++        )
++    )
+     arc_seg_cache: dict[str, dict[int, tuple[np.ndarray, np.ndarray]]] = {k: {} for k in role_keys}
+     for k in role_keys:
+         vx, vy = vertices[k]
+@@ -480,7 +490,7 @@ def solve_problem_arcs(verified: dict[str, Any], tok: dict[str, Any]) -> dict[st
+         fallbacks: list[str] = []
+         stages_used: dict[str, str] = {}
+ 
+-        for k in role_keys:
++        for k in eval_order:
+             vx, vy = vertices[k]
+             r = rmap[k]
+             sw = sweeps[k]
+@@ -590,13 +600,26 @@ def solve_problem_arcs(verified: dict[str, Any], tok: dict[str, Any]) -> dict[st
+             "warnings": warns,
+         }
+ 
+-    # Evaluate default, near-default (even + small step) candidates within < 10s budget
++    # Evaluate default, outer-spread samples (to avoid inner-label crowding), then near-default candidates
+     prioritized: list[tuple[int, int, int, int]] = []
+     seen_t: set[tuple[int, int, int, int]] = set()
+-    for r_th, r_ph, r_al, r_be, _, _ in candidates:
++    cand_set = {(r_th, r_ph, r_al, r_be) for r_th, r_ph, r_al, r_be, _, _ in candidates}
++    seed_list = [DEFAULT_RADII] + [
++        (DEFAULT_RADII[0] + dt, DEFAULT_RADII[1] + dp, DEFAULT_RADII[2] + da, DEFAULT_RADII[3] + db)
++        for da in (0, 2, 4, 6, 8, -2, -4)
++        for db in (0, 2, 4, -2)
++        for dt in (0, -2, 2, -4, 4)
++        for dp in (0, -2, 2)
++        if abs(dt) + abs(dp) <= 4
++    ]
++    for t4 in seed_list:
++        if t4 in cand_set and t4 not in seen_t:
++            seen_t.add(t4)
++            prioritized.append(t4)
++    for r_th, r_ph, r_al, r_be, _, d_def in candidates:
+         t4 = (r_th, r_ph, r_al, r_be)
+         is_even = (r_th % 2 == 0 and r_ph % 2 == 0 and r_al % 2 == 0 and r_be % 2 == 0)
+-        if is_even or t4 == DEFAULT_RADII:
++        if (is_even or d_def <= 6) and t4 not in seen_t:
+             seen_t.add(t4)
+             prioritized.append(t4)
+         if len(prioritized) >= 160:
+@@ -622,7 +645,8 @@ def solve_problem_arcs(verified: dict[str, Any], tok: dict[str, Any]) -> dict[st
+             best_res = res
+         if t4 == DEFAULT_RADII and res["full_given"] == n_given:
+             break
+-        if (time.perf_counter() - t0) > 6.5 and best_res is not None:
++        budget_s = 6.5 if (best_res is not None and best_res["full_given"] == n_given) else 9.0
++        if (time.perf_counter() - t0) > budget_s and best_res is not None:
+             break
+ 
+     if best_res is None:

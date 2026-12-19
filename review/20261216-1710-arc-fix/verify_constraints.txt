@@ -1,3 +1,0 @@
-exit_code=0
-QC reports scanned: 5 | angle_label_fallbacks: 2 [{'problem_id': 'ex4_q12', 'label': 'θ', 'report': 'scenes\\phase_1_lines_and_points\\ex4_q12\\qc_report_B7.json'}, {'problem_id': 'ex4_q14', 'label': 'φ', 'report': 'scenes\\phase_1_lines_and_points\\ex4_q14\\qc_report_B7.json'}]
-CONSTRAINTS PASS (0 violations)
