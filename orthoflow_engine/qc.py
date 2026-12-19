@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Callable
 
@@ -13,6 +14,159 @@ from .geometry import aabb_to_segments_mm, bbox_clearance_units, extract_segment
 from .instruments import check_instrument_overlaps
 from .labels import check_angle_semantic, check_label_side
 from .tokens import ANGLE_SYMBOL_TO_KEY, angle_label_text, is_angle_given, load_tokens
+
+
+def _seg_pt_dist(px: float, py: float, x1: float, y1: float, x2: float, y2: float) -> float:
+    vx, vy = x2 - x1, y2 - y1
+    d2 = vx * vx + vy * vy
+    if d2 < 1e-12:
+        return math.hypot(px - x1, py - y1)
+    t = max(0.0, min(1.0, ((px - x1) * vx + (py - y1) * vy) / d2))
+    return math.hypot(px - (x1 + t * vx), py - (y1 + t * vy))
+
+
+def _segs_strict_cross(
+    ax: float, ay: float, bx: float, by: float,
+    cx: float, cy: float, dx: float, dy: float,
+) -> bool:
+    def ccw(p1x: float, p1y: float, p2x: float, p2y: float, p3x: float, p3y: float) -> float:
+        return (p2x - p1x) * (p3y - p1y) - (p2y - p1y) * (p3x - p1x)
+
+    d1 = ccw(cx, cy, dx, dy, ax, ay)
+    d2 = ccw(cx, cy, dx, dy, bx, by)
+    d3 = ccw(ax, ay, bx, by, cx, cy)
+    d4 = ccw(ax, ay, bx, by, dx, dy)
+    return ((d1 > 0 and d2 < 0) or (d1 < 0 and d2 > 0)) and ((d3 > 0 and d4 < 0) or (d3 < 0 and d4 > 0))
+
+
+def check_point_label_association(
+    exported_dots: dict[str, object],
+    labels_tracked: list[tuple[str, Text]],
+    stroke_segments: dict[str, tuple[list[tuple[float, float, float, float]], str | None]],
+    scale: float,
+    max_dist_mm: float = 8.0,
+    incident_tol_mm: float = 0.5,
+) -> list[dict[str, object]]:
+    """Ensure every point label centre is <= max_dist_mm from its dot with no separating stroke."""
+    violations: list[dict[str, object]] = []
+    inc_u = incident_tol_mm * scale
+    for lbl_name, lbl_mob in labels_tracked:
+        if lbl_name not in exported_dots:
+            continue
+        dot_mob = exported_dots[lbl_name]
+        dc = dot_mob.get_center()  # type: ignore[attr-defined]
+        lc = lbl_mob.get_center()
+        dx_u, dy_u = float(dc[0]), float(dc[1])
+        lx_u, ly_u = float(lc[0]), float(lc[1])
+        dist_mm = math.hypot(lx_u - dx_u, ly_u - dy_u) / scale
+        if dist_mm > max_dist_mm:
+            violations.append(
+                {
+                    "label": lbl_name,
+                    "reason": "too_far_from_dot",
+                    "dist_mm": round(dist_mm, 3),
+                    "max_allowed_mm": max_dist_mm,
+                }
+            )
+        for stroke_key, (segs, owner) in stroke_segments.items():
+            if owner is not None and owner == lbl_name:
+                continue
+            if not segs:
+                continue
+            # Skip strokes incident on (passing through) this dot itself
+            if any(_seg_pt_dist(dx_u, dy_u, *s) <= inc_u for s in segs):
+                continue
+            if any(_segs_strict_cross(dx_u, dy_u, lx_u, ly_u, *s) for s in segs):
+                violations.append(
+                    {
+                        "label": lbl_name,
+                        "reason": "crossed_stroke",
+                        "stroke": stroke_key,
+                        "dist_mm": round(dist_mm, 3),
+                    }
+                )
+    return violations
+
+
+def check_segment_tag_association(
+    verified: dict,
+    labels_tracked: list[tuple[str, Text]],
+    stroke_segments: dict[str, tuple[list[tuple[float, float, float, float]], str | None]],
+    pt_to_mm: Callable[[np.ndarray], tuple[float, float]],
+    scale: float,
+    max_dist_mm: float = 8.0,
+    min_margin_mm: float = 1.5,
+) -> list[dict[str, object]]:
+    """Ensure every FV, TV, TL tag is <= max_dist_mm of own segment and >= min_margin_mm closer than any other."""
+    p1, p2 = verified.get("ends", ["a", "b"])
+    coords = verified["coordinates_mm_xy_relative"]
+    k_ap, k_bp, k_a, k_b = f"{p1}'", f"{p2}'", p1, p2
+    k_b1p, k_b2 = f"{p2}1'", f"{p2}2"
+    tag_defs: dict[str, tuple[tuple[str, ...], tuple[float, float], tuple[float, float], tuple[float, float]]] = {
+        "FV": (("fv_hb", "fv_faint"), tuple(coords[k_ap]), tuple(coords[k_bp]), tuple(coords[k_b1p])),
+        "TL": (("tl_fv",), tuple(coords[k_ap]), tuple(coords[k_b1p]), tuple(coords[k_bp])),
+        "TV": (("tv_hb", "tv_faint"), tuple(coords[k_a]), tuple(coords[k_b]), tuple(coords[k_b2])),
+        "TL_tv": (("tl_tv",), tuple(coords[k_a]), tuple(coords[k_b2]), tuple(coords[k_b])),
+    }
+    violations: list[dict[str, object]] = []
+    for lbl_name, lbl_mob in labels_tracked:
+        if lbl_name not in tag_defs:
+            continue
+        own_keys, sp1, sp2, partner_end = tag_defs[lbl_name]
+        active_own = next((k for k in own_keys if k in stroke_segments), None)
+        if active_own is None:
+            continue
+        own_segs = stroke_segments[active_own][0]
+        own_dist = aabb_to_segments_mm(lbl_mob, own_segs, scale)
+        other_dists: dict[str, float] = {}
+        for skey, (segs, owner) in stroke_segments.items():
+            if skey in own_keys or (owner is not None and owner == lbl_name):
+                continue
+            if not segs:
+                continue
+            other_dists[skey] = aabb_to_segments_mm(lbl_mob, segs, scale)
+        closest_other = min(other_dists, key=other_dists.get) if other_dists else None
+        closest_other_mm = other_dists[closest_other] if closest_other else float("inf")
+        margin_mm = closest_other_mm - own_dist
+
+        if own_dist > max_dist_mm:
+            violations.append(
+                {
+                    "label": lbl_name,
+                    "reason": "too_far_from_own",
+                    "own_segment": active_own,
+                    "own_mm": round(own_dist, 3),
+                    "max_allowed_mm": max_dist_mm,
+                }
+            )
+        if margin_mm < min_margin_mm:
+            violations.append(
+                {
+                    "label": lbl_name,
+                    "reason": "margin_too_small",
+                    "own_segment": active_own,
+                    "own_mm": round(own_dist, 3),
+                    "closest_other": closest_other,
+                    "closest_other_mm": round(closest_other_mm, 3),
+                    "margin_mm": round(margin_mm, 3),
+                    "min_margin_mm": min_margin_mm,
+                }
+            )
+        # Check away-from-partner side (cross product relative to own segment p1->p2)
+        cx, cy = pt_to_mm(lbl_mob.get_center())
+        dx, dy = sp2[0] - sp1[0], sp2[1] - sp1[1]
+        partner_side = dx * (partner_end[1] - sp1[1]) - dy * (partner_end[0] - sp1[0])
+        lbl_side = dx * (cy - sp1[1]) - dy * (cx - sp1[0])
+        if abs(partner_side) > 1e-6 and lbl_side * partner_side > 0:
+            violations.append(
+                {
+                    "label": lbl_name,
+                    "reason": "wrong_side_toward_partner",
+                    "own_segment": active_own,
+                    "own_mm": round(own_dist, 3),
+                }
+            )
+    return violations
 
 
 def check_locus_regression(
@@ -203,6 +357,8 @@ def export_and_qc(
 
     instrument_overlaps = check_instrument_overlaps(active_instrument, ui_cards, labels_tracked, exported_dots)
     locus_violations = check_locus_regression(verified, labels_tracked, pt_to_mm, locus_max_x_mm)
+    point_assoc_violations = check_point_label_association(exported_dots, labels_tracked, stroke_segments, scale)
+    segment_tag_violations = check_segment_tag_association(verified, labels_tracked, stroke_segments, pt_to_mm, scale)
     angle_placement_violations = list(placement_violations or [])
     arc_warnings = [
         w for w in ((stagger_info or {}).get("warnings") or [])
@@ -221,6 +377,8 @@ def export_and_qc(
         + label_arc_distance_violations
         + instrument_overlaps
         + locus_violations
+        + point_assoc_violations
+        + segment_tag_violations
     )
     safe_tag = stop_at.replace("θ", "theta").replace("φ", "phi").replace("β", "beta").replace("α", "alpha")
     label_texts = {name: str(getattr(mob, "text", "")) for name, mob in labels_tracked if hasattr(mob, "text")}
@@ -243,6 +401,8 @@ def export_and_qc(
         "label_text_violations": label_text_violations,
         "angle_placement_violations": angle_placement_violations,
         "label_arc_distance_violations": label_arc_distance_violations,
+        "point_label_association_violations": point_assoc_violations,
+        "segment_tag_association_violations": segment_tag_violations,
         "arc_stagger": stagger_info or {},
         "instrument_overlaps": instrument_overlaps,
         "locus_regression_violations": locus_violations,

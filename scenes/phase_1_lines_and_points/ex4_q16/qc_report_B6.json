@@ -19,7 +19,7 @@
     "b": "b"
   },
   "min_clearance_mm": 2.289,
-  "min_label_label_mm": 11.847,
+  "min_label_label_mm": 7.32,
   "min_label_stroke_mm": 2.289,
   "violations": [],
   "warnings": [],
@@ -32,6 +32,8 @@
   "label_text_violations": [],
   "angle_placement_violations": [],
   "label_arc_distance_violations": [],
+  "point_label_association_violations": [],
+  "segment_tag_association_violations": [],
   "arc_stagger": {
     "source": "arc_radii.json",
     "radii_mm": {

@@ -459,8 +459,8 @@ class Ex4LineScene(Scene):
                 else:
                     ap_lx = -9.5 if abs(c["ap"][1]) < 0.1 else -5.6
                     ap_ly = 4.5 if abs(c["ap"][1]) < 0.1 else (c["ap"][1] + 5.0 if c["ap"][1] < 0 else c["ap"][1] - 5.0)
-                    a_lx = (-11.0 if c["ap"][1] < 0 else -8.0) if abs(c["a"][1]) < 0.1 else -5.6
-                    a_ly = (4.5 if c["ap"][1] < 0 else -5.2) if abs(c["a"][1]) < 0.1 else (c["a"][1] + 5.0)
+                    a_lx = (-6.0 if c["ap"][1] < 0 else -8.0) if abs(c["a"][1]) < 0.1 else -5.6
+                    a_ly = (-4.5 if c["ap"][1] < 0 else -5.2) if abs(c["a"][1]) < 0.1 else (c["a"][1] + 5.0)
                     lbl_ap, lbl_a = reg_label(k_ap, make_text(k_ap, font_size=int(fs["point_label"])).move_to(mm_pt(ap_lx, ap_ly))), reg_label(k_a, make_text(k_a, font_size=int(fs["point_label"])).move_to(mm_pt(a_lx, a_ly)))
                     if abs(c["a"][1]) > 0.1:
                         roller.move(roller.pose(mm_pt(c["a"][0], 0.0), pt["a"], flip_side=False, zero_at_start=True), run_time=0.55)
@@ -552,7 +552,7 @@ class Ex4LineScene(Scene):
                     c["ap"], pt["ap"], k_ap, has_ref["ap"], m["ref_ap"], "ref_ap", True,
                     c["b2p"], pt["b2p"], k_b2p, (np.array([0.28, -0.26, 0.0]) if abs(c["b2p"][1]) >= 0.1 and ang["phi"] > 0 else (np.array([-0.28, 0.26, 0.0]) if abs(c["b2p"][1]) < 0.1 else np.array([0.28, -0.26, 0.0]))),
                     c["a"], pt["a"], k_a, has_ref["a"], m["ref_a"], "ref_a", False,
-                    c["b2"], pt["b2"], k_b2, np.array([0.30, -0.28 if ang["phi"] <= 0 else 0.28, 0.0]),
+                    c["b2"], pt["b2"], k_b2, np.array([0.26, 0.26, 0.0]) if ang["phi"] > 0 else np.array([0.30, -0.28, 0.0]),
                     m["proj_b2"], "proj_b2", m["tl_tv"], "tl_tv", m["arc_phi"], "arc_phi",
                     "FV", float(derived["FV"]), "FV_dim", 9.8 if abs(c["b2p"][1]) < 0.1 else -float(lay["dim_offset_tl_mm"]),
                     "TL_tv_dim", -float(lay["dim_offset_tl_mm"]) if ang["phi"] > 0 else float(lay["dim_offset_tl_mm"]),
@@ -740,7 +740,7 @@ class Ex4LineScene(Scene):
                     roller.park(run_time=0.45)
                     for a_i, src_k, foot_k, foot_off in (
                         (1, k_b, k_b1, np.array([0.28, -0.26 if ang["phi"] <= 0 else 0.26, 0.0])),
-                        (0, k_bp, k_b2p, np.array([0.62, 0.26 if ang["theta"] >= 0 else -0.26, 0.0])),
+                        (0, k_bp, k_b2p, np.array([-0.075, 0.20 if ang["theta"] >= 0 else -0.20, 0.0])),
                     ):
                         spec = arcs_spec[a_i]
                         piv = mm_pt(*coords[spec["centre"]])
@@ -919,9 +919,15 @@ class Ex4LineScene(Scene):
                     new_ang_lbls.append(lbl_beta)
                 fv_ps, tl_fv_ps = (-1.0, 1.0) if ang["alpha"] < ang["theta"] else (1.0, -1.0)
                 tv_ps, tl_tv_ps = (1.0, -1.0) if ang["beta"] > ang["phi"] else (-1.0, 1.0)
+                use_assoc = verified["id"] in ("ex4_q13", "ex4_q16")
                 seg_lbls = []
-                for sk, stxt, scol, p1_m, p2_m, s_fs, ps in (("FV", "FV", str(col["hb"]), c["ap"], c["bp"], 14, fv_ps), ("TV", "TV", str(col["hb"]), c["a"], c["b"], 14, tv_ps), ("TL", "TL", str(col["view_tl"]), c["ap"], c["b1p"], 13, tl_fv_ps), ("TL_tv", "TL", str(col["view_tl"]), c["a"], c["b2"], 13, tl_tv_ps)):
-                    sl, s_ldr = place_segment_label_smart(stxt, scol, p1_m, p2_m, mm_pt, scale, future_segs, strokes_tracked, angle_specs, labels_tracked, exported_dots, (given_intro, step_mgr.box), font_size=s_fs, prefer_sign=ps)
+                for sk, stxt, scol, p1_m, p2_m, s_fs, ps, o_keys, partner_m in (
+                    ("FV", "FV", str(col["hb"]), c["ap"], c["bp"], 14, fv_ps, ("fv_hb", "fv_faint"), c["b1p"]),
+                    ("TV", "TV", str(col["hb"]), c["a"], c["b"], 14, tv_ps, ("tv_hb", "tv_faint"), c["b2"]),
+                    ("TL", "TL", str(col["view_tl"]), c["ap"], c["b1p"], 13, tl_fv_ps, ("tl_fv",), c["bp"]),
+                    ("TL_tv", "TL", str(col["view_tl"]), c["a"], c["b2"], 13, tl_tv_ps, ("tl_tv",), c["b"]),
+                ):
+                    sl, s_ldr = place_segment_label_smart(stxt, scol, p1_m, p2_m, mm_pt, scale, future_segs, strokes_tracked, angle_specs, labels_tracked, exported_dots, (given_intro, step_mgr.box), font_size=s_fs, prefer_sign=ps, enforce_assoc=use_assoc, own_keys=o_keys, partner_end_mm=partner_m)
                     reg_label(sk, sl)
                     if s_ldr is not None:
                         strokes_tracked[f"leader_{sk}"] = (s_ldr, sk)
