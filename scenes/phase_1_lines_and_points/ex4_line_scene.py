@@ -37,6 +37,7 @@ from orthoflow_engine import (  # noqa: E402
     make_point_dot,
     make_text,
     place_angle_label_smart,
+    place_point_label_smart,
     place_segment_label_smart,
     play_ending_slides,
     prepare_ex4_bundle,
@@ -92,6 +93,7 @@ class Ex4LineScene(Scene):
 
         labels_tracked, strokes_tracked, exported_dots = [], {}, {}
         angle_label_fallbacks, angle_placement_violations, hb_items, two_h_items, dash_dot_items, dashed_hidden_items = [], [], [], [], [], []
+        tight_cell_notes: list[dict[str, object]] = []
         geometry_for_overlap, temp_dim_mobs, result_box_corner = [], [], "none"
         beats, t_cursor = [], 0.0
 
@@ -757,7 +759,15 @@ class Ex4LineScene(Scene):
                         self.play(sw_arc.animate.set_stroke(color=str(col["two_h"]), width=float(sw["two_h"])), FadeOut(comp), run_time=0.4)
                         dot_f = make_point_dot(to_p, str(col["points"]["aux_feet"]), radius=0.056)
                         exported_dots[foot_k] = dot_f
-                        lbl_f = reg_label(foot_k, make_text(foot_k, font_size=int(fs["point_label"])).move_to(to_p + foot_off))
+                        if verified["route"] == "ALPHA_BETA_FV" and foot_k == k_b2p:
+                            from orthoflow_engine.geometry import extract_segments_from_mobject as _ext_segs
+                            _thick = [s for tk in ("xy_line", "fv_hb", "tv_hb") if tk in strokes_tracked for s in _ext_segs(strokes_tracked[tk][0])]
+                            _faint = [s for fk, (fm, _) in strokes_tracked.items() if fk not in ("xy_line", "fv_hb", "tv_hb") for s in _ext_segs(fm)]
+                            _faint.extend(_ext_segs(m["proj_b1"]) + _ext_segs(m["proj_b2"]) + _ext_segs(m["tl_fv"]))
+                            _cell_x = (min(c["bp"][0], c["b1p"][0]), max(c["bp"][0], c["b1p"][0]))
+                            lbl_f = reg_label(foot_k, place_point_label_smart(foot_k, c["b2p"], mm_pt, scale, _faint, _thick, labels_tracked, dot_f, preferred_offset_mm=(-1.5, 4.0), tight_cell_notes=tight_cell_notes, cell_x_bounds_mm=_cell_x, problem_id=verified["id"]))
+                        else:
+                            lbl_f = reg_label(foot_k, make_text(foot_k, font_size=int(fs["point_label"])).move_to(to_p + foot_off))
                         geometry_for_overlap.append(dot_f)
                         self.play(FadeIn(dot_f), Write(lbl_f), run_time=0.5)
                     self.wait(beat_hold("B5"))
@@ -955,13 +965,13 @@ class Ex4LineScene(Scene):
                 record_beat("B7", 8.6, beat_hold("B7"))
 
             if idx == stop_idx:
-                export_and_qc(verified, stop_at, out_dir, scale, pt_to_mm, exported_dots, labels_tracked, strokes_tracked, angle_specs, hb_items, two_h_items, dash_dot_items, dashed_hidden_items, result_box_corner, angle_label_fallbacks, roller.active, [("Given", given_intro), ("STEPS", step_mgr.box)], spans["locus_max_x"], stagger_info=stagger_info, placement_violations=angle_placement_violations)
+                export_and_qc(verified, stop_at, out_dir, scale, pt_to_mm, exported_dots, labels_tracked, strokes_tracked, angle_specs, hb_items, two_h_items, dash_dot_items, dashed_hidden_items, result_box_corner, angle_label_fallbacks, roller.active, [("Given", given_intro), ("STEPS", step_mgr.box)], spans["locus_max_x"], stagger_info=stagger_info, placement_violations=angle_placement_violations, tight_cell_notes=tight_cell_notes)
                 write_beat_timestamps(out_dir, verified["id"], beats)
                 if env_stop:
                     return
 
         def on_slide_stop(slide_tag: str) -> None:
-            export_and_qc(verified, slide_tag, out_dir, scale, pt_to_mm, exported_dots, labels_tracked, strokes_tracked, angle_specs, hb_items, two_h_items, dash_dot_items, dashed_hidden_items, result_box_corner, angle_label_fallbacks, roller.active, [("Given", given_intro), ("STEPS", step_mgr.box)], spans["locus_max_x"], stagger_info=stagger_info, placement_violations=angle_placement_violations)
+            export_and_qc(verified, slide_tag, out_dir, scale, pt_to_mm, exported_dots, labels_tracked, strokes_tracked, angle_specs, hb_items, two_h_items, dash_dot_items, dashed_hidden_items, result_box_corner, angle_label_fallbacks, roller.active, [("Given", given_intro), ("STEPS", step_mgr.box)], spans["locus_max_x"], stagger_info=stagger_info, placement_violations=angle_placement_violations, tight_cell_notes=tight_cell_notes)
             write_beat_timestamps(out_dir, verified["id"], beats)
 
         play_ending_slides(self, verified, step_mgr, stop_at, record_beat, on_stop_qc=on_slide_stop)

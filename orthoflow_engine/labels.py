@@ -384,7 +384,150 @@ def place_segment_label_smart(
                     )
                     return cand, Line(seg_anchor, end_pt, stroke_width=sw_2h, color=color)
 
-    cand = make_text(label_text, font_size=font_size, color=color).move_to(
+    cand = make_text(label_text, font_size=fs_eff if (fs_eff := font_size) else 14, color=color).move_to(
         mm_pt(x1 + 0.55 * dx + prefer_sign * 18.0 * nx, y1 + 0.55 * dy + prefer_sign * 18.0 * ny)
     )
     return cand, Line(mid_anchor, cand.get_center(), stroke_width=sw_2h, color=color)
+
+
+def place_point_label_smart(
+    label_name: str,
+    dot_mm: tuple[float, float],
+    mm_pt: Callable[[float, float], np.ndarray],
+    scale: float,
+    faint_segs: list[tuple[float, float, float, float]],
+    thick_segs: list[tuple[float, float, float, float]],
+    labels_tracked: list[tuple[str, Text]],
+    dot_mob: object,
+    preferred_offset_mm: tuple[float, float] = (5.0, 5.0),
+    font_size: int | None = None,
+    tight_cell_notes: list[dict[str, object]] | None = None,
+    cell_x_bounds_mm: tuple[float, float] | None = None,
+    problem_id: str = "",
+) -> Text:
+    """Place a point label via tight-cell tiers (POINT labels only):
+
+    Tier 0: >= 2.0 mm from ALL strokes, labels, and dot.
+    Tier 1: >= point_label_tight_clearance_mm (1.4 mm) from FAINT strokes only (still >= 2.0 mm from thick/labels/dot).
+    Tier 2: shrink label down to point_label_min_scale (0.85) with Tier 1 clearance.
+    """
+    from .geometry import _segments_intersect
+
+    tok = load_tokens()
+    fs = int(tok["font"]["sizes"]["point_label"] if font_size is None else font_size)
+    std_clr = float(tok["layout"]["label_clearance_min_mm"])
+    tight_clr = float(tok["layout"].get("point_label_tight_clearance_mm", 1.4))
+    min_scale = float(tok["layout"].get("point_label_min_scale", 0.85))
+    col_txt = str(tok["colors"]["text"])
+
+    vx, vy = dot_mm
+    cands_mm: list[tuple[float, float]] = [(vx + preferred_offset_mm[0], vy + preferred_offset_mm[1])]
+    for dy in (4.0, 5.0, 6.0, 3.5, 6.5, -4.0, -5.0, -6.0, -3.5, -6.5):
+        for dx in (-4.0, -3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, -5.0, 6.0, -6.0):
+            pt = (vx + dx, vy + dy)
+            if math.hypot(dx, dy) <= 8.5:
+                cands_mm.append(pt)
+
+    # Filter out any non-incident crossing strokes from line of sight check
+    all_check_segs = faint_segs + thick_segs
+    dot_pt_u = mm_pt(vx, vy)
+    non_inc_segs = [
+        s for s in all_check_segs
+        if min(math.hypot(dot_pt_u[0] - s[0], dot_pt_u[1] - s[1]), math.hypot(dot_pt_u[0] - s[2], dot_pt_u[1] - s[3])) > 0.5 * scale
+    ]
+
+    def _valid(cand: Text, cx_mm: float, cy_mm: float, faint_req: float) -> tuple[bool, float]:
+        if cell_x_bounds_mm is not None:
+            if not (cell_x_bounds_mm[0] <= cx_mm <= cell_x_bounds_mm[1]):
+                return False, 0.0
+        # Bounding-box edge to dot <= 8.0 mm
+        d_dot = bbox_clearance_units(cand, dot_mob) / scale
+        if d_dot > 8.0 or d_dot < 0.8:
+            return False, 0.0
+        lc = cand.get_center()
+        lx_u, ly_u = float(lc[0]), float(lc[1])
+        dx_u, dy_u = float(dot_pt_u[0]), float(dot_pt_u[1])
+        if any(_segments_intersect(dx_u, dy_u, lx_u, ly_u, *s) for s in non_inc_segs):
+            return False, 0.0
+        if thick_segs and aabb_to_segments_mm(cand, thick_segs, scale) < std_clr:
+            return False, 0.0
+        d_faint = aabb_to_segments_mm(cand, faint_segs, scale) if faint_segs else 99.0
+        if d_faint < faint_req:
+            return False, 0.0
+        for _, ol in labels_tracked:
+            if bbox_clearance_units(cand, ol) / scale < std_clr:
+                return False, 0.0
+        return True, d_faint
+
+    def _search(lbl_scale: float, faint_req: float) -> tuple[Text, float] | None:
+        best: tuple[tuple[float, float], Text, float] | None = None
+        for cx_mm, cy_mm in cands_mm:
+            cand = make_text(label_name, font_size=fs, color=col_txt)
+            if lbl_scale < 1.0 - 1e-6:
+                cand.scale(lbl_scale)
+            cand.move_to(mm_pt(cx_mm, cy_mm))
+            ok, d_faint = _valid(cand, cx_mm, cy_mm, faint_req)
+            if not ok:
+                continue
+            pref_d = math.hypot(cx_mm - (vx + preferred_offset_mm[0]), cy_mm - (vy + preferred_offset_mm[1]))
+            key = (-round(d_faint, 3), round(pref_d, 3))
+            if best is None or key < best[0]:
+                best = (key, cand, d_faint)
+        return (best[1], best[2]) if best is not None else None
+
+    # Tier 0: standard 2.0 mm clearance, scale 1.0
+    hit = _search(1.0, std_clr)
+    if hit is not None:
+        return hit[0]
+
+    # Tier 1: tight 1.4 mm from faint strokes only, scale 1.0
+    hit = _search(1.0, tight_clr)
+    if hit is not None:
+        if tight_cell_notes is not None:
+            tight_cell_notes.append(
+                {
+                    "problem_id": problem_id,
+                    "label": label_name,
+                    "tier": 1,
+                    "label_scale": 1.0,
+                    "faint_clearance_mm": round(hit[1], 3),
+                    "reason": "tight_cell_faint_clearance",
+                }
+            )
+        return hit[0]
+
+    # Tier 2: shrink label down to min_scale (0.85), tight 1.4 mm from faint strokes only
+    for sc in (0.95, 0.90, min_scale):
+        if sc < min_scale - 1e-6:
+            continue
+        hit = _search(sc, tight_clr)
+        if hit is not None:
+            if tight_cell_notes is not None:
+                tight_cell_notes.append(
+                    {
+                        "problem_id": problem_id,
+                        "label": label_name,
+                        "tier": 2,
+                        "label_scale": round(sc, 2),
+                        "faint_clearance_mm": round(hit[1], 3),
+                        "reason": "tight_cell_scaled_and_faint_clearance",
+                    }
+                )
+            return hit[0]
+
+    # Fallback: closest spot (will be caught by QC if invalid)
+    fallback = make_text(label_name, font_size=fs, color=col_txt).scale(min_scale).move_to(
+        mm_pt(vx + preferred_offset_mm[0], vy + preferred_offset_mm[1])
+    )
+    if tight_cell_notes is not None:
+        tight_cell_notes.append(
+            {
+                "problem_id": problem_id,
+                "label": label_name,
+                "tier": -1,
+                "label_scale": round(min_scale, 2),
+                "faint_clearance_mm": round(aabb_to_segments_mm(fallback, faint_segs, scale) if faint_segs else 99.0, 3),
+                "reason": "tight_cell_exhausted",
+            }
+        )
+    return fallback

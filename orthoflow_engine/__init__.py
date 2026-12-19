@@ -48,7 +48,7 @@ if TYPE_CHECKING:
         clip_to_drawing_zone,
         place_roller_along,
     )
-    from .labels import check_angle_semantic, place_angle_label_smart, place_segment_label_smart
+    from .labels import check_angle_semantic, place_angle_label_smart, place_point_label_smart, place_segment_label_smart
     from .qc import check_locus_regression, export_and_qc, write_beat_timestamps
     from .slides import StepCardManager, build_intro_cards, build_result_card, play_ending_slides
 
@@ -78,6 +78,7 @@ _LAZY_MAP: dict[str, tuple[str, str]] = {
     "extract_segments_from_mobject": (".geometry", "extract_segments_from_mobject"),
     "check_angle_semantic": (".labels", "check_angle_semantic"),
     "place_angle_label_smart": (".labels", "place_angle_label_smart"),
+    "place_point_label_smart": (".labels", "place_point_label_smart"),
     "place_segment_label_smart": (".labels", "place_segment_label_smart"),
     "build_intro_cards": (".slides", "build_intro_cards"),
     "StepCardManager": (".slides", "StepCardManager"),

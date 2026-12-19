@@ -18,20 +18,24 @@ def compute_sheet_transform(
     layout_tok = load_tokens()["layout"]
     scale = float(verified["layout"]["scale_units_per_mm_max"])
     extent = verified["layout"]["extent_mm"]
-    xy_y = round(-0.5 * (float(extent["ymin"]) + float(extent["ymax"])) * scale, 4)
     thresh = float(layout_tok["xmax_wide_threshold_mm"])
     xmax = float(extent["xmax"])
+    locus_right_est_mm = (
+        max(float(layout_tok["ref_max_x_min_mm"]), xmax + float(layout_tok["ref_max_x_extra_mm"]))
+        + float(layout_tok["locus_label_width_est_mm"])
+    )
     if xmax <= thresh:
         x0 = float(layout_tok["x0_compact"])
     else:
-        locus_right_est_mm = (
-            max(float(layout_tok["ref_max_x_min_mm"]), xmax + float(layout_tok["ref_max_x_extra_mm"]))
-            + float(layout_tok["locus_label_width_est_mm"])
-        )
         x0 = max(
             float(layout_tok["x0_wide_min"]),
             min(float(layout_tok["x0_wide"]), float(layout_tok["drawing_zone_right_safe"]) - locus_right_est_mm * scale),
         )
+    step_left = float(layout_tok["canvas_x_max"]) - float(layout_tok["card_corner_buff"]) - float(layout_tok["step_box_width"])
+    max_fit_scale = (step_left - x0) / locus_right_est_mm
+    if scale > max_fit_scale:
+        scale = round(max_fit_scale, 4)
+    xy_y = round(-0.5 * (float(extent["ymin"]) + float(extent["ymax"])) * scale, 4)
 
     def mm_pt(x_mm: float, y_mm: float) -> np.ndarray:
         return np.array([x0 + x_mm * scale, xy_y + y_mm * scale, 0.0])

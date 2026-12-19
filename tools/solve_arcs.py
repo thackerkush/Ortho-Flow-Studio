@@ -49,8 +49,28 @@ _TEXT_BOX_UNITS: dict[str, tuple[float, float]] = {
 
 
 def compute_sheet_scale(verified: dict[str, Any]) -> float:
-    """Pure-Python equivalent of geometry.compute_sheet_transform scale."""
-    return float(verified["layout"]["scale_units_per_mm_max"])
+    """Pure-Python equivalent of geometry.compute_sheet_transform scale (incl. auto-fit)."""
+    layout_tok = load_tokens()["layout"]
+    scale = float(verified["layout"]["scale_units_per_mm_max"])
+    extent = verified["layout"]["extent_mm"]
+    thresh = float(layout_tok["xmax_wide_threshold_mm"])
+    xmax = float(extent["xmax"])
+    locus_right_est_mm = (
+        max(float(layout_tok["ref_max_x_min_mm"]), xmax + float(layout_tok["ref_max_x_extra_mm"]))
+        + float(layout_tok["locus_label_width_est_mm"])
+    )
+    if xmax <= thresh:
+        x0 = float(layout_tok["x0_compact"])
+    else:
+        x0 = max(
+            float(layout_tok["x0_wide_min"]),
+            min(float(layout_tok["x0_wide"]), float(layout_tok["drawing_zone_right_safe"]) - locus_right_est_mm * scale),
+        )
+    step_left = float(layout_tok["canvas_x_max"]) - float(layout_tok["card_corner_buff"]) - float(layout_tok["step_box_width"])
+    max_fit_scale = (step_left - x0) / locus_right_est_mm
+    if scale > max_fit_scale:
+        scale = round(max_fit_scale, 4)
+    return scale
 
 
 def estimate_label_size_mm(text: str, scale: float) -> tuple[float, float]:

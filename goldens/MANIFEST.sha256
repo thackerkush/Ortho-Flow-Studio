@@ -25,6 +25,12 @@
 # tol: ex4_q14/q14_B5.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q14/q14_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q14/q14_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q16/q16_B3-T2.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q16/q16_B3-α.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q16/q16_B3-θ.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q16/q16_B6.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q16/q16_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q16/q16_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # note: Intentional update: Q12 outer-sector angle-label candidate addition moved phi=45 deg label in Q6 B5/B7/SLIDE_C (204 px / 0.0885% diff vs pre-refactor; min clearance improved 2.005 -> 2.067 mm).
 # note: v1.2-arcs approved (sector containment + precomputed arc_radii)
 # note: v1.3-q07 approved (TL_TV_FV route, reusable B3-T1/B3-T2)
@@ -54,3 +60,9 @@ e3c0fe3f510676c693196ef3cdf3437abf15712865d5a40962dd70a08ec8aeb5  ex4_q12/q12_B7
 9ba3622a7df1a80cde03faa956be0b9bce43ebb0bc1117d3ff30e91b30a9e4cf  ex4_q14/q14_B5.png
 e39eeb294c32fd2fa32ac52edc13053e3ab99c591ebcac5fd6c2d72bdc39c3c5  ex4_q14/q14_B7.png
 b1870783de39b94d2bcc30a0424b7bd69ffac4b963b1ac3dcd46db43e18e5544  ex4_q14/q14_SLIDE_C.png
+5a3cecb5503534aab4865c5bf31fdf38ce0b3535cccbc4c7bbbaea6de85964f8  ex4_q16/q16_B3-T2.png
+08e5b170ede5a2335c9e25d46ab0939d8c781a3012995cc66ed013791d622bb3  ex4_q16/q16_B3-α.png
+21d8da8d458007494badb582a4957c11b940ef2245a02fa379a1ff3d8c610159  ex4_q16/q16_B3-θ.png
+e4054b2854d9cc89353bb2bdc3d1d1c68bf3a0db67e5cb62d2d9c0305cbf125e  ex4_q16/q16_B6.png
+2fe5eeb192abd9ab49ed9dde4016a3b35e40344831c8e6f1d41054e7331b6d11  ex4_q16/q16_B7.png
+ac2217e8f9cb446a2983584cce46d35af8613d4f64aa00aca03500a8d8170249  ex4_q16/q16_SLIDE_C.png

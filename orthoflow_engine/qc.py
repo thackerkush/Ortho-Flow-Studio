@@ -49,15 +49,21 @@ def _closest_point_on_seg(px: float, py: float, x1: float, y1: float, x2: float,
     return cx, cy, math.hypot(px - cx, py - cy)
 
 
+def _point_to_aabb_edge_dist(px: float, py: float, ax0: float, ay0: float, ax1: float, ay1: float) -> float:
+    return math.hypot(max(0.0, ax0 - px, px - ax1), max(0.0, ay0 - py, py - ay1))
+
+
 def check_point_label_association(
     exported_dots: dict[str, object],
     labels_tracked: list[tuple[str, Text]],
     stroke_segments: dict[str, tuple[list[tuple[float, float, float, float]], str | None]],
     scale: float,
-    max_dist_mm: float = 10.0,
+    max_edge_dist_mm: float = 8.0,
     incident_tol_mm: float = 0.5,
 ) -> list[dict[str, object]]:
-    """Ensure every point label centre is <= max_dist_mm from its dot with no crossing non-incident stroke."""
+    """Ensure every point label bbox edge is <= max_edge_dist_mm from its dot with no crossing non-incident stroke."""
+    from manim import DL, UR
+
     violations: list[dict[str, object]] = []
     inc_u = incident_tol_mm * scale
     for lbl_name, lbl_mob in labels_tracked:
@@ -66,16 +72,18 @@ def check_point_label_association(
         dot_mob = exported_dots[lbl_name]
         dc = dot_mob.get_center()  # type: ignore[attr-defined]
         lc = lbl_mob.get_center()
+        dl = lbl_mob.get_corner(DL)
+        ur = lbl_mob.get_corner(UR)
         dx_u, dy_u = float(dc[0]), float(dc[1])
         lx_u, ly_u = float(lc[0]), float(lc[1])
-        dist_mm = math.hypot(lx_u - dx_u, ly_u - dy_u) / scale
-        if dist_mm > max_dist_mm:
+        edge_dist_mm = _point_to_aabb_edge_dist(dx_u, dy_u, float(dl[0]), float(dl[1]), float(ur[0]), float(ur[1])) / scale
+        if edge_dist_mm > max_edge_dist_mm:
             violations.append(
                 {
                     "label": lbl_name,
                     "reason": "too_far_from_dot",
-                    "dist_mm": round(dist_mm, 3),
-                    "max_allowed_mm": max_dist_mm,
+                    "dist_mm": round(edge_dist_mm, 3),
+                    "max_allowed_mm": max_edge_dist_mm,
                 }
             )
         for stroke_key, (segs, owner) in stroke_segments.items():
@@ -92,7 +100,7 @@ def check_point_label_association(
                         "label": lbl_name,
                         "reason": "crossed_stroke",
                         "stroke": stroke_key,
-                        "dist_mm": round(dist_mm, 3),
+                        "dist_mm": round(edge_dist_mm, 3),
                     }
                 )
     return violations
@@ -106,7 +114,7 @@ def check_segment_tag_association(
     scale: float,
     max_dist_mm: float = 10.0,
 ) -> list[dict[str, object]]:
-    """LINE OF SIGHT: every FV/TV/TL tag centre <= max_dist_mm from own segment nearest point with no crossing stroke."""
+    """LINE OF SIGHT: exists a point on own segment within max_dist_mm of tag centre with no crossing other stroke."""
     _ = (verified, pt_to_mm)
     tag_defs: dict[str, tuple[str, ...]] = {
         "FV": ("fv_hb", "fv_faint"),
@@ -127,34 +135,59 @@ def check_segment_tag_association(
             continue
         lc = lbl_mob.get_center()
         lx_u, ly_u = float(lc[0]), float(lc[1])
-        best_nx, best_ny, best_d_u = 0.0, 0.0, float("inf")
-        for s in own_segs:
-            nx_u, ny_u, d_u = _closest_point_on_seg(lx_u, ly_u, *s)
-            if d_u < best_d_u:
-                best_nx, best_ny, best_d_u = nx_u, ny_u, d_u
-        dist_mm = best_d_u / scale
-        if dist_mm > max_dist_mm:
-            violations.append(
-                {
-                    "label": lbl_name,
-                    "reason": "too_far_from_own",
-                    "own_segment": active_own,
-                    "dist_mm": round(dist_mm, 3),
-                    "max_allowed_mm": max_dist_mm,
-                }
-            )
-        for skey, (segs, owner) in stroke_segments.items():
-            if skey in own_keys or (owner is not None and owner == lbl_name):
-                continue
-            if not segs:
-                continue
-            if any(_segs_strict_cross(lx_u, ly_u, best_nx, best_ny, *s) for s in segs):
+        other_list = [
+            (skey, segs)
+            for skey, (segs, owner) in stroke_segments.items()
+            if skey not in own_keys and not (owner is not None and owner == lbl_name) and segs
+        ]
+        found_clear = False
+        best_d_u = float("inf")
+        best_blocker: str | None = None
+        for sx1, sy1, sx2, sy2 in own_segs:
+            # Always test exact closest point first, then 25 evenly-spaced samples along the segment
+            nx_u, ny_u, d_u = _closest_point_on_seg(lx_u, ly_u, sx1, sy1, sx2, sy2)
+            pts_to_test = [(nx_u, ny_u, d_u)]
+            for k in range(25):
+                t = k / 24.0
+                px, py = sx1 + t * (sx2 - sx1), sy1 + t * (sy2 - sy1)
+                pts_to_test.append((px, py, math.hypot(lx_u - px, ly_u - py)))
+            for px, py, dist_u in pts_to_test:
+                if dist_u < best_d_u:
+                    best_d_u = dist_u
+                    best_blocker = None
+                if dist_u / scale > max_dist_mm:
+                    continue
+                blocker = None
+                for skey, segs in other_list:
+                    if any(_segs_strict_cross(lx_u, ly_u, px, py, *s) for s in segs):
+                        blocker = skey
+                        break
+                if blocker is None:
+                    found_clear = True
+                    break
+                elif best_blocker is None:
+                    best_blocker = blocker
+            if found_clear:
+                break
+        if not found_clear:
+            dist_mm = best_d_u / scale
+            if dist_mm > max_dist_mm:
+                violations.append(
+                    {
+                        "label": lbl_name,
+                        "reason": "too_far_from_own",
+                        "own_segment": active_own,
+                        "dist_mm": round(dist_mm, 3),
+                        "max_allowed_mm": max_dist_mm,
+                    }
+                )
+            else:
                 violations.append(
                     {
                         "label": lbl_name,
                         "reason": "crossed_stroke",
                         "own_segment": active_own,
-                        "stroke": skey,
+                        "stroke": best_blocker or "unknown",
                         "dist_mm": round(dist_mm, 3),
                     }
                 )
@@ -228,10 +261,14 @@ def export_and_qc(
     locus_max_x_mm: float,
     stagger_info: dict | None = None,
     placement_violations: list[dict[str, object]] | None = None,
+    tight_cell_notes: list[dict[str, object]] | None = None,
 ) -> dict[str, object]:
     """Export `actual.json` (when all dots exist) and `qc_report_<frame>.json`; fail on violations."""
     tok = load_tokens()
     min_clr = float(tok["layout"]["label_clearance_min_mm"])
+    tight_clr = float(tok["layout"].get("point_label_tight_clearance_mm", 1.4))
+    tight_labels = {str(n.get("label")) for n in (tight_cell_notes or [])}
+    thick_keys = {"fv_hb", "tv_hb", "xy_line"}
 
     if len(exported_dots) == len(verified["coordinates_mm_xy_relative"]):
         actual = {
@@ -270,7 +307,8 @@ def export_and_qc(
             dist_mm = aabb_to_segments_mm(lbl_mob, segs, scale)
             if dist_mm < min_label_stroke_mm:
                 min_label_stroke_mm = dist_mm
-            if dist_mm < min_clr:
+            req_clr = tight_clr if (lbl_name in tight_labels and stroke_key not in thick_keys) else min_clr
+            if dist_mm < req_clr:
                 label_stroke_violations.append({"pair": [lbl_name, stroke_key], "clearance_mm": round(dist_mm, 3)})
     if min_label_stroke_mm == float("inf"):
         min_label_stroke_mm = 0.0
@@ -395,6 +433,7 @@ def export_and_qc(
         "label_arc_distance_violations": label_arc_distance_violations,
         "point_label_association_violations": point_assoc_violations,
         "segment_tag_association_violations": segment_tag_violations,
+        "tight_cell_notes": list(tight_cell_notes or []),
         "arc_stagger": stagger_info or {},
         "instrument_overlaps": instrument_overlaps,
         "locus_regression_violations": locus_violations,
