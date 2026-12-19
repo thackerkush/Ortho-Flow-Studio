@@ -208,6 +208,8 @@ def build_compass_arc(spec: dict, coords: dict, mm_pt: Callable[[float, float], 
 def format_given_summary(verified: dict) -> str:
     """Format a compact GIVEN summary block from verified.json."""
     g = verified["given"]
+    ends = verified.get("ends", ["a", "b"])
+    p1_cap, p2_cap = str(ends[0]).upper(), str(ends[1]).upper()
     lines = [f"GIVEN ({verified['exercise']} Q{verified['question']})"]
     if "TL" in g:
         lines.append(f"TL = {g['TL']} mm")
@@ -228,11 +230,11 @@ def format_given_summary(verified: dict) -> str:
         z = a_info.get("z", 0)
         y = a_info.get("y", 0)
         if z == 0 and y == 0:
-            lines.append("A: in HP and in VP")
+            lines.append(f"{p1_cap}: in HP and in VP")
         else:
             z_str = "in HP" if z == 0 else (f"{abs(z)} mm above HP" if z > 0 else f"{abs(z)} mm below HP")
             y_str = "in VP" if y == 0 else (f"{abs(y)} mm in front of VP" if y > 0 else f"{abs(y)} mm behind VP")
-            lines.append(f"A: {z_str},")
+            lines.append(f"{p1_cap}: {z_str},")
             lines.append(f"   {y_str}")
     if "B" in g:
         b_info = g["B"]
@@ -244,28 +246,31 @@ def format_given_summary(verified: dict) -> str:
             by = b_info["y"]
             b_parts.append("in VP" if by == 0 else (f"{abs(by)} mm in front of VP" if by > 0 else f"{abs(by)} mm behind VP"))
         if len(b_parts) == 2:
-            lines.append(f"B: {b_parts[0]},")
+            lines.append(f"{p2_cap}: {b_parts[0]},")
             lines.append(f"   {b_parts[1]}")
         elif len(b_parts) == 1:
-            lines.append(f"B: {b_parts[0]}")
+            lines.append(f"{p2_cap}: {b_parts[0]}")
     return "\n".join(lines)
 
 
 def format_result_lines(verified: dict) -> list[str]:
     """Format RESULT lines with B's HP/VP position grouped cleanly like GIVEN."""
     raw = list(verified["result_lines"])
+    ends = verified.get("ends", ["a", "b"])
+    p2_low, p2_cap = str(ends[1]).lower(), str(ends[1]).upper()
+    prefix = f"{p2_low}:"
     out: list[str] = []
     i = 0
     while i < len(raw):
         cur = raw[i]
-        if i + 1 < len(raw) and cur.lower().startswith("b:") and raw[i + 1].lower().startswith("b:"):
+        if i + 1 < len(raw) and cur.lower().startswith(prefix) and raw[i + 1].lower().startswith(prefix):
             z_part = cur.split(":", 1)[1].strip()
             y_part = raw[i + 1].split(":", 1)[1].strip()
-            out.append(f"B: {z_part},")
+            out.append(f"{p2_cap}: {z_part},")
             out.append(f"   {y_part}")
             i += 2
-        elif cur.startswith("b:"):
-            out.append("B:" + cur[2:])
+        elif cur.startswith(prefix):
+            out.append(f"{p2_cap}:" + cur[len(prefix):])
             i += 1
         else:
             out.append(cur)

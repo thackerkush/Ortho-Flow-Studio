@@ -47,8 +47,8 @@ This file is the **only** skill file loaded by default. Load additional files st
 - **Cards & Ending:** `Given` top-left, `Step` top-right (1 step at a time), `Result` bottom-right **only at `B7`** (`B: <z>,\n   <y>`), followed by `SLIDE_A` -> `SLIDE_B` -> `SLIDE_C`.
 
 ## Supported Routes Today
-- Implemented in `Ex4LineScene`: `TL_THETA_PHI` (`q06`, `q12`), `TL_TV_FV` (`q07`), `TL_FV_BZ` (`q08`), `TL_THETA_BETA` (`q10`), `TV_THETA_PHI` (`q14`).
-- Unknown routes raise `ValueError` listing all 11 supported routes; pending routes (`q09`, `q11`, `q13`, `q15`–`q17`) raise `NotImplementedError` pointing to `docs/frames_extension.md`.
+- Implemented in `Ex4LineScene`: `TL_THETA_PHI` (`q06`, `q12`), `TL_TV_FV` (`q07`), `TL_FV_BZ` (`q08`), `TL_THETA_BETA` (`q10`), `ALPHA_BETA_FV` (`q13`), `TV_THETA_PHI` (`q14`), `TL_FV_ALPHA` (`q16`).
+- Unknown routes raise `ValueError` listing all 11 supported routes; pending routes (`q09`, `q11`, `q15`, `q17`) raise `NotImplementedError` pointing to `docs/frames_extension.md`.
 
 ## Tests & Review
 ```powershell

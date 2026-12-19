@@ -222,11 +222,13 @@ def export_and_qc(
         + instrument_overlaps
         + locus_violations
     )
-    safe_tag = stop_at.replace("θ", "theta").replace("φ", "phi").replace("β", "beta")
+    safe_tag = stop_at.replace("θ", "theta").replace("φ", "phi").replace("β", "beta").replace("α", "alpha")
+    label_texts = {name: str(getattr(mob, "text", "")) for name, mob in labels_tracked if hasattr(mob, "text")}
     report = {
         "problem_id": verified["id"],
         "stop_at": stop_at,
         "label_count": len(labels_tracked),
+        "label_texts": label_texts,
         "min_clearance_mm": round(min(min_label_label_mm, min_label_stroke_mm), 3),
         "min_label_label_mm": round(min_label_label_mm, 3),
         "min_label_stroke_mm": round(min_label_stroke_mm, 3),

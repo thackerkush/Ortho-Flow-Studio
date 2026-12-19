@@ -20,10 +20,10 @@ SUPPORTED_ROUTES: dict[str, dict[str, Any]] = {
     "ENDPROJ_POS": {"implemented": False, "problems": ["Q9"]},
     "TL_THETA_BETA": {"implemented": True, "problems": ["Q10"]},
     "ENDPROJ_PHI": {"implemented": False, "problems": ["Q11"]},
-    "ALPHA_BETA_FV": {"implemented": False, "problems": ["Q13"]},
+    "ALPHA_BETA_FV": {"implemented": True, "problems": ["Q13"]},
     "TV_THETA_PHI": {"implemented": True, "problems": ["Q14"]},
     "ENDPROJ_FV_THETA": {"implemented": False, "problems": ["Q15"]},
-    "TL_FV_ALPHA": {"implemented": False, "problems": ["Q16"]},
+    "TL_FV_ALPHA": {"implemented": True, "problems": ["Q16"]},
     "PHI_TV_BY": {"implemented": False, "problems": ["Q17"]},
 }
 IMPLEMENTED_ROUTES = tuple(k for k, v in SUPPORTED_ROUTES.items() if v["implemented"])
@@ -81,6 +81,7 @@ def beat_hold(beat_id: str, segment_length: float | None = None) -> float:
         "B3-T1": 0.9,
         "B3-T2": 0.9,
         "B3-β": 0.9,
+        "B3-α": 0.9,
         "B3-φ": 0.9,
         "B4": 0.9,
         "B5": 0.9,

@@ -390,6 +390,16 @@ def solve_problem_arcs(verified: dict[str, Any], tok: dict[str, Any]) -> dict[st
 
     # 1. Precompute arc polylines and 37x37 pairwise gap tables across R in [14..50]
     role_keys = ("θ", "φ", "α", "β")
+    frame_path = list(verified.get("frame_path") or [])
+    eval_order = tuple(
+        sorted(
+            role_keys,
+            key=lambda sym: (
+                frame_path.index(f"B3-{sym}") if f"B3-{sym}" in frame_path else len(frame_path),
+                role_keys.index(sym),
+            ),
+        )
+    )
     arc_seg_cache: dict[str, dict[int, tuple[np.ndarray, np.ndarray]]] = {k: {} for k in role_keys}
     for k in role_keys:
         vx, vy = vertices[k]
@@ -480,7 +490,7 @@ def solve_problem_arcs(verified: dict[str, Any], tok: dict[str, Any]) -> dict[st
         fallbacks: list[str] = []
         stages_used: dict[str, str] = {}
 
-        for k in role_keys:
+        for k in eval_order:
             vx, vy = vertices[k]
             r = rmap[k]
             sw = sweeps[k]
@@ -590,13 +600,26 @@ def solve_problem_arcs(verified: dict[str, Any], tok: dict[str, Any]) -> dict[st
             "warnings": warns,
         }
 
-    # Evaluate default, near-default (even + small step) candidates within < 10s budget
+    # Evaluate default, outer-spread samples (to avoid inner-label crowding), then near-default candidates
     prioritized: list[tuple[int, int, int, int]] = []
     seen_t: set[tuple[int, int, int, int]] = set()
-    for r_th, r_ph, r_al, r_be, _, _ in candidates:
+    cand_set = {(r_th, r_ph, r_al, r_be) for r_th, r_ph, r_al, r_be, _, _ in candidates}
+    seed_list = [DEFAULT_RADII] + [
+        (DEFAULT_RADII[0] + dt, DEFAULT_RADII[1] + dp, DEFAULT_RADII[2] + da, DEFAULT_RADII[3] + db)
+        for da in (0, 2, 4, 6, 8, -2, -4)
+        for db in (0, 2, 4, -2)
+        for dt in (0, -2, 2, -4, 4)
+        for dp in (0, -2, 2)
+        if abs(dt) + abs(dp) <= 4
+    ]
+    for t4 in seed_list:
+        if t4 in cand_set and t4 not in seen_t:
+            seen_t.add(t4)
+            prioritized.append(t4)
+    for r_th, r_ph, r_al, r_be, _, d_def in candidates:
         t4 = (r_th, r_ph, r_al, r_be)
         is_even = (r_th % 2 == 0 and r_ph % 2 == 0 and r_al % 2 == 0 and r_be % 2 == 0)
-        if is_even or t4 == DEFAULT_RADII:
+        if (is_even or d_def <= 6) and t4 not in seen_t:
             seen_t.add(t4)
             prioritized.append(t4)
         if len(prioritized) >= 160:
@@ -622,7 +645,8 @@ def solve_problem_arcs(verified: dict[str, Any], tok: dict[str, Any]) -> dict[st
             best_res = res
         if t4 == DEFAULT_RADII and res["full_given"] == n_given:
             break
-        if (time.perf_counter() - t0) > 6.5 and best_res is not None:
+        budget_s = 6.5 if (best_res is not None and best_res["full_given"] == n_given) else 9.0
+        if (time.perf_counter() - t0) > budget_s and best_res is not None:
             break
 
     if best_res is None:

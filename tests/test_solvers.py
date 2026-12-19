@@ -110,11 +110,15 @@ class TestEx4Solvers(unittest.TestCase):
         self.assertIn("TL_TV_FV", IMPLEMENTED_ROUTES)
         self.assertIn("TL_FV_BZ", IMPLEMENTED_ROUTES)
         self.assertIn("TL_THETA_BETA", IMPLEMENTED_ROUTES)
+        self.assertIn("ALPHA_BETA_FV", IMPLEMENTED_ROUTES)
         self.assertIn("TV_THETA_PHI", IMPLEMENTED_ROUTES)
+        self.assertIn("TL_FV_ALPHA", IMPLEMENTED_ROUTES)
         self.assertEqual(validate_route("TL_TV_FV")["problems"], ["Q7"])
         self.assertEqual(validate_route("TL_FV_BZ")["problems"], ["Q8"])
         self.assertEqual(validate_route("TL_THETA_BETA")["problems"], ["Q10"])
+        self.assertEqual(validate_route("ALPHA_BETA_FV")["problems"], ["Q13"])
         self.assertEqual(validate_route("TV_THETA_PHI")["problems"], ["Q14"])
+        self.assertEqual(validate_route("TL_FV_ALPHA")["problems"], ["Q16"])
         with self.assertRaises(NotImplementedError):
             validate_route("ENDPROJ_POS")
         with self.assertRaises(ValueError) as ctx:
@@ -157,7 +161,7 @@ class TestEx4Solvers(unittest.TestCase):
 
         tok = load_tokens()
         arc_data = load_arc_radii()
-        for req_pid in ("ex4_q07", "ex4_q08", "ex4_q10"):
+        for req_pid in ("ex4_q07", "ex4_q08", "ex4_q10", "ex4_q13", "ex4_q16"):
             self.assertIn(req_pid, arc_data, f"Missing arc_radii.json entry for {req_pid}")
         role_map = {"theta": "θ", "phi": "φ", "alpha": "α", "beta": "β"}
         for vp in sorted(PROBLEMS_DIR.glob("q*/verified.json")):
@@ -185,6 +189,38 @@ class TestEx4Solvers(unittest.TestCase):
                 for j in range(i + 1, 4):
                     g = segs_min_dist_np(*segs[keys[i]], *segs[keys[j]])
                     self.assertGreaterEqual(g, 4.0 - 1e-6, f"{pid} {keys[i]}-{keys[j]} gap={g:.3f}")
+
+    def test_q13_uses_m_n_end_letters(self) -> None:
+        import re
+        from orthoflow_engine.geometry import format_given_summary, format_result_lines
+
+        v = json.loads((PROBLEMS_DIR / "q13" / "verified.json").read_text(encoding="utf-8"))
+        self.assertEqual(v["ends"], ["m", "n"])
+        given_txt = format_given_summary(v)
+        self.assertIn("M:", given_txt)
+        self.assertNotIn("A:", given_txt)
+        self.assertNotIn("B:", given_txt)
+        res_txt = "\n".join(format_result_lines(v))
+        self.assertNotIn("A:", res_txt)
+        self.assertNotIn("B:", res_txt)
+        q13_dir = REPO_ROOT / "scenes" / "phase_1_lines_and_points" / "ex4_q13"
+        reports = sorted(q13_dir.glob("qc_report_*.json"))
+        if reports:
+            forbidden_re = re.compile(r"\b(a'|b'|a1'|b1'|a2'|b2'|a1|b1|a2|b2|a|b)\b|Locus of b|A:|B:")
+            for rp in reports:
+                rep = json.loads(rp.read_text(encoding="utf-8"))
+                self.assertIn("label_texts", rep, f"{rp.name} missing label_texts")
+                for name, txt in rep["label_texts"].items():
+                    if name in ("Given", "STEPS", "RESULT"):
+                        self.assertNotRegex(txt, r"\b(a'|b'|a'b'|ab|a1'|b1'|a2'|b2')\b|Locus of b|\bA:|\bB:", f"{rp.name} {name}: {txt!r}")
+                    elif name.startswith("Locus of "):
+                        self.assertIn("Locus of n", name, f"{rp.name} locus name: {name!r}")
+                        self.assertIn("Locusofn", txt.replace(" ", ""), f"{rp.name} locus text: {txt!r}")
+                        self.assertNotIn("Locusofb", txt.replace(" ", ""), f"{rp.name} locus text: {txt!r}")
+                    elif name in ("m'", "m", "n'", "n", "n1'", "n1", "n2'", "n2"):
+                        self.assertEqual(txt, name)
+                    else:
+                        self.assertNotRegex(name, forbidden_re, f"{rp.name} label key: {name!r}")
 
 
 if __name__ == "__main__":
