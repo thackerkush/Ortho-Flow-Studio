@@ -10,16 +10,16 @@ Modular BIS SP-46 / ADTW Study video pipeline for 102ES Engineering Graphics (Ex
 - `scenes/phase_1_lines_and_points/ex4_line_scene.py`: Slim parameterized `Ex4LineScene`.
 - `scenes/assets/`: Calibrated SVGs (`adtw_*.svg`, no `<text>` tags) & `adtw_instruments.py`.
 - `goldens/` & `goldens/MANIFEST.sha256`: Approved `640x360` golden keyframes (`ex4_q06`, `ex4_q12`, `ex4_q14`) and per-file tolerances (updated only by `tools/approve_golden.py`).
-- `tools/`: `solve_lines.py` (R/O), `diff_actual.py` (R/O), `solve_arcs.py`, `approve_golden.py`, `verify_constraints.py`, `doctor.py`, `render.py`, `push_review.py`.
+- `tools/`: `solve_lines.py` (R/O), `diff_actual.py` (R/O), `solve_arcs.py`, `approve_golden.py`, `verify_constraints.py`, `doctor.py`, `render.py`, `push_review.py`, `test_all.py`.
 - `problems/ex4/qNN/`: `verified.json` (R/O geometry), `spec.md`, `ref.png`, and `_index.json`.
 - `voiceovers/<problem_id>/`: Future voiceover assets (`script.md`, audio, optional `.srt`; see `docs/ROADMAP.md`).
-- `tests/`: `expected_ex4.json`, `test_solvers.py` (all 11 routes), `test_golden_drift.py`.
+- `tests/`: `expected_ex4.json`, `test_solvers.py` (all 11 routes), `test_golden_drift.py` (integration opt-in via `ORTHOFLOW_INTEGRATION=1`), `test_push_review.py`. Run via `python tools/test_all.py` (`--fast` default, `--full` sets `ORTHOFLOW_INTEGRATION=1`).
 
 ## Routing Table (Problem Type -> Route -> Scene Status)
 | Problem Type / Given Set | Route | Problems | Frame Path | Scene Status |
 |---|---|---|---|---|
 | `TL, θ, φ, A` | `TL_THETA_PHI` | Q6, Q12 | `B1→B2→B3-θ→B3-φ→B4→B5→B6→B7` | **Implemented** (`Ex4LineScene`) |
-| `TL, TV, FV, A` | `TL_TV_FV` | Q7 | `B1→B2→B3-T1→B3-T2→B4→B5→B6→B7` | Pending (`B3-T1`, `B3-T2`) |
+| `TL, TV, FV, A` | `TL_TV_FV` | Q7 | `B1→B2→B3-T1→B3-T2→B4→B5→B6→B7` | **Implemented** (`Ex4LineScene`) |
 | `TL, FV, A, B.z` | `TL_FV_BZ` | Q8 | `B1→B2→B3-T2→B4→B5→B6→B3-θ→B7` | Pending (`B3-T2`, post-B6 `B3-θ`) |
 | `dx, A, B` | `ENDPROJ_POS` | Q9 | `B1→B2→B4→B5→B6→B3-θ→B3-φ→B7→B8` | Pending (post-B6 `B3-θ/φ`, `B8`) |
 | `TL, θ, β, A` | `TL_THETA_BETA` | Q10 | `B1→B2→B3-θ→B4→B3-β→B6→B3-φ→B7` | Pending (`B3-β`, post-B6 `B3-φ`) |
@@ -36,6 +36,7 @@ Modular BIS SP-46 / ADTW Study video pipeline for 102ES Engineering Graphics (Ex
 3. Add expected values to `tests/expected_ex4.json` and tests in `tests/test_solvers.py`, render keyframes via `tools/render.py --keyframes --stop-at B5 B7 SLIDE_A SLIDE_B SLIDE_C --contact-sheet`, verify `diff_actual.py` (`DIFF PASS`), then approve goldens with `tools/approve_golden.py`.
 
 ## Changelog
+- **wip/q07:** Implemented route `TL_TV_FV` (Ex.4 Q7, reusable `B3-T1`/`B3-T2` blocks), solved `ex4_q07` arc radii, made golden integration tests opt-in via `ORTHOFLOW_INTEGRATION=1`, and added `tools/test_all.py` (`--fast`/`--full`).
 - **v1.4 (`v1.2-arcs`):** Enforced sector containment (`label_side`), `=value` label text rule for given angles only, always-drawn `α`/`β`, precomputed per-problem radii (`tools/solve_arcs.py` → `core/arc_radii.json`), and expanded goldens to Q6, Q12, Q14 (`goldens/MANIFEST.sha256`).
 - **v1.3 (v1.1-q14):** Implemented route `TV_THETA_PHI` (Ex.4 Q14, `B3-TV` step + pre-B7 TL suppression).
 - Review: `python tools/push_review.py --name <slug> --pack <ids>`

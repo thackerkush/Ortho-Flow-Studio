@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from manim import Create, FadeIn, FadeOut, LEFT, Line, RIGHT, Rotate, Scene, Transform, UP, VGroup, Write, config
+from manim import Arc, Create, FadeIn, FadeOut, LEFT, Line, RIGHT, Rotate, Scene, Transform, UP, VGroup, Write, config
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
@@ -48,7 +48,7 @@ config.renderer = "cairo"
 config.background_color = load_tokens()["colors"]["sheet_bg"]
 
 DEFAULT_PROBLEM_PATH = REPO_ROOT / "problems" / "ex4" / "q06" / "verified.json"
-STOP_ALIASES = {"B3T": "B3-θ", "B3-theta": "B3-θ", "B3TV": "B3-TV", "B3P": "B3-φ", "B3-phi": "B3-φ", "B3B": "B3-β", "B3-beta": "B3-β"}
+STOP_ALIASES = {"B3T": "B3-θ", "B3-theta": "B3-θ", "B3TV": "B3-TV", "B3T1": "B3-T1", "B3T2": "B3-T2", "B3P": "B3-φ", "B3-phi": "B3-φ", "B3B": "B3-β", "B3-beta": "B3-β"}
 
 
 class Ex4LineScene(Scene):
@@ -162,6 +162,136 @@ class Ex4LineScene(Scene):
             self.wait(beat_hold(f"B3-{sym}"))
             record_beat(f"B3-{sym}", 6.2, beat_hold(f"B3-{sym}"))
 
+        def run_b3_tl_from_view(
+            step_num: int,
+            beat_id: str,
+            sym: str,
+            ang_deg: float,
+            base_c: tuple[float, float],
+            base_pt: np.ndarray,
+            base_k: str,
+            has_base_ref: bool,
+            base_ref_mob: Line,
+            base_ref_key: str,
+            base_flip: bool,
+            foot_c: tuple[float, float],
+            foot_pt: np.ndarray,
+            foot_k: str,
+            foot_lbl_off: np.ndarray,
+            tl_ref_c: tuple[float, float],
+            tl_ref_pt: np.ndarray,
+            tl_ref_k: str,
+            has_tl_ref: bool,
+            tl_ref_mob: Line,
+            tl_ref_key: str,
+            tl_flip: bool,
+            tl_end_c: tuple[float, float],
+            tl_end_pt: np.ndarray,
+            tl_end_k: str,
+            tl_end_lbl_off: np.ndarray,
+            proj_mob: Line,
+            proj_key: str,
+            tl_mob: Line,
+            tl_key: str,
+            arc_mob: Arc,
+            arc_key: str,
+            view_name: str,
+            view_dim_val: float,
+            view_dim_key: str,
+            view_dim_off: float,
+            tl_dim_key: str,
+            tl_dim_off: float,
+            show_view_dim: bool = True,
+            show_tl_dim: bool = True,
+        ) -> None:
+            tl_val = float(derived["TL"])
+            tl_desc = f"TL = {tl_val:g} mm" if show_tl_dim else "TL"
+            step_mgr.show_step(
+                step_num,
+                f"Mark {foot_k} on {view_name} baseline ({base_k}{foot_k} = {view_dim_val:g} mm); draw perpendicular. Compass from {tl_ref_k} (r = {tl_desc}) cuts at {tl_end_k}; protractor marks {sym}.",
+            )
+            dot_foot = make_point_dot(foot_pt, str(col["points"]["aux_feet"]), radius=0.056)
+            dot_tl_end = make_point_dot(tl_end_pt, str(col["points"]["tl_endpoints"]), radius=0.056)
+            exported_dots[foot_k], exported_dots[tl_end_k] = dot_foot, dot_tl_end
+            lbl_foot = reg_label(foot_k, make_text(foot_k, font_size=int(fs["point_label"])).move_to(foot_pt + foot_lbl_off))
+            lbl_tl_end = reg_label(tl_end_k, make_text(tl_end_k, font_size=int(fs["point_label"])).move_to(tl_end_pt + tl_end_lbl_off))
+            if has_base_ref and base_ref_key not in strokes_tracked:
+                strokes_tracked[base_ref_key] = (base_ref_mob, None)
+                two_h_items.append(f"{base_ref_key} (1.5)")
+                geometry_for_overlap.append(base_ref_mob)
+                roller.move(roller.pose(base_pt, mm_pt(spans["ref_max_x"], base_c[1]), flip_side=base_flip, zero_at_start=True), run_time=0.6)
+                draw_active_stroke(self, base_ref_mob, str(col["two_h"]), float(sw["two_h"]), run_time=0.7)
+            roller.move(roller.pose(base_pt, foot_pt, flip_side=base_flip, zero_at_start=True), run_time=0.55)
+            self.play(FadeIn(dot_foot), Write(lbl_foot), run_time=0.55)
+            if show_view_dim:
+                dim_v_g, dim_v_lbl = make_aligned_dim(mm_pt, scale, base_c, foot_c, offset_mm=view_dim_off, label_text=f"{view_dim_val:g}", t_label=0.72)
+                reg_label(view_dim_key, dim_v_lbl)
+                strokes_tracked[view_dim_key] = (dim_v_g, None)
+                temp_dim_mobs.append((view_dim_key, dim_v_g, view_dim_key, dim_v_lbl))
+                two_h_items.append(f"dim_{view_name} (1.5)")
+                geometry_for_overlap.append(dim_v_g)
+                self.play(Create(dim_v_g), FadeIn(dim_v_lbl), run_time=0.65)
+            strokes_tracked[proj_key] = (proj_mob, None)
+            two_h_items.append(f"proj_{foot_k}->{tl_end_k} (1.5)")
+            geometry_for_overlap.extend([proj_mob, dot_foot, dot_tl_end])
+            roller.move(roller.pose(foot_pt, tl_end_pt, flip_side=True, zero_at_start=False), run_time=0.65)
+            draw_active_stroke(self, proj_mob, str(col["two_h"]), float(sw["two_h"]), run_time=0.75)
+            if has_tl_ref and tl_ref_key not in strokes_tracked:
+                strokes_tracked[tl_ref_key] = (tl_ref_mob, None)
+                two_h_items.append(f"{tl_ref_key} (1.5)")
+                geometry_for_overlap.append(tl_ref_mob)
+                roller.move(roller.pose(tl_ref_pt, mm_pt(spans["ref_max_x"], tl_ref_c[1]), flip_side=tl_flip, zero_at_start=True), run_time=0.6)
+                draw_active_stroke(self, tl_ref_mob, str(col["two_h"]), float(sw["two_h"]), run_time=0.7)
+            roller.park(run_time=0.5)
+            # Compass swing cutting perpendicular at tl_end_pt (short 2H continuous arc)
+            cut_span_rad = math.radians(10.0)
+            tl_r_units = tl_val * scale
+            end_ang = math.atan2(tl_end_pt[1] - tl_ref_pt[1], tl_end_pt[0] - tl_ref_pt[0])
+            cut_start = end_ang - cut_span_rad
+            cut_arc = Arc(radius=tl_r_units, start_angle=cut_start, angle=2.0 * cut_span_rad, arc_center=tl_ref_pt, stroke_width=float(sw["two_h"]), color=str(col["locus_highlight"]))
+            cut_from = tl_ref_pt + tl_r_units * np.array([math.cos(cut_start), math.sin(cut_start), 0.0])
+            cut_key = f"tl_cut_arc_{tl_key}"
+            strokes_tracked[cut_key] = (cut_arc, None)
+            two_h_items.append(f"{cut_key} (1.5 continuous)")
+            geometry_for_overlap.append(cut_arc)
+            comp = build_compass_at(tl_ref_pt, cut_from).set_z_index(int(z_ord["rim_compass"]))
+            self.play(FadeIn(comp), run_time=0.4)
+            self.play(Rotate(comp, angle=2.0 * cut_span_rad, about_point=tl_ref_pt), Create(cut_arc), run_time=0.95)
+            self.play(cut_arc.animate.set_stroke(color=str(col["two_h"]), width=float(sw["two_h"])), FadeOut(comp), run_time=0.4)
+            # Protractor marks rim tick + ray and places symbol-only (or given) angle label
+            strokes_tracked[tl_key], strokes_tracked[arc_key] = (tl_mob, None), (arc_mob, None)
+            two_h_items.extend([f"TL_{tl_ref_k}{tl_end_k} (1.5)", f"{arc_key} (1.5)"])
+            geometry_for_overlap.extend([tl_mob, arc_mob])
+            ang_txt = angle_label_text(verified, sym)
+            ang_given = is_angle_given(verified, sym)
+            lbl_ang, _ = place_angle_label_smart(sym, ang_txt, str(col["angle"]), tl_ref_c, float(angle_specs[sym]["r_mm"]), 0.0, ang_deg, arc_mob, mm_pt, scale, future_segs, angle_specs, labels_tracked, verified["id"], angle_label_fallbacks, fallback_text=(sym if ang_given else None), arc_segs_by_name=arc_segs, is_given=ang_given, placement_violations=angle_placement_violations)
+            reg_label(sym, lbl_ang)
+            prot_r = float(tok["radii"]["protractor_default"])
+            prot = build_protractor(radius=prot_r, downward=(ang_deg < 0)).shift(tl_ref_pt).set_z_index(int(z_ord["protractor"]))
+            t_dir = np.array([math.cos(math.radians(ang_deg)), math.sin(math.radians(ang_deg)), 0.0])
+            rim_pt = tl_ref_pt + t_dir * prot_r
+            rim_tick = Line(rim_pt - t_dir * 0.10, rim_pt + t_dir * 0.08, stroke_width=2.8, color=str(col["accent"])).set_z_index(int(z_ord["rim_compass"]))
+            rim_ray = Line(tl_ref_pt, rim_pt, stroke_width=2.2, color=str(col["accent"])).set_z_index(int(z_ord["rim_compass"]))
+            self.play(FadeIn(prot), Create(arc_mob), run_time=0.85)
+            self.play(Create(rim_ray), Create(rim_tick), run_time=0.6)
+            ruler_tl = roller.pose(tl_ref_pt, tl_end_pt, flip_side=tl_flip, zero_at_start=True).set_z_index(int(z_ord["roller"]))
+            self.play(FadeOut(prot), Transform(roller.active, ruler_tl), run_time=0.8)
+            draw_active_stroke(self, tl_mob, str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
+            self.play(FadeIn(dot_tl_end), Write(lbl_ang), run_time=0.55)
+            roller.park(run_time=0.5)
+            if show_tl_dim:
+                dim_tl_g, dim_tl_lbl = make_aligned_dim(mm_pt, scale, tl_ref_c, tl_end_c, offset_mm=tl_dim_off, label_text=f"{tl_val:g}")
+                reg_label(tl_dim_key, dim_tl_lbl)
+                strokes_tracked[tl_dim_key] = (dim_tl_g, None)
+                temp_dim_mobs.append((tl_dim_key, dim_tl_g, tl_dim_key, dim_tl_lbl))
+                two_h_items.append(f"dim_{tl_key} (1.5)")
+                self.play(Write(lbl_tl_end), Create(dim_tl_g), run_time=0.65)
+                self.play(FadeIn(dim_tl_lbl), run_time=0.45)
+            else:
+                self.play(Write(lbl_tl_end), run_time=0.55)
+            self.wait(beat_hold(beat_id))
+            record_beat(beat_id, 8.8, beat_hold(beat_id))
+
         for idx, frame_id in enumerate(frame_path):
             step_num = idx + 1
             if frame_id == "B1":
@@ -194,7 +324,11 @@ class Ex4LineScene(Scene):
                     self.play(FadeIn(dot_a), Write(lbl_ap), run_time=0.65)
                     self.play(Write(lbl_a), run_time=0.55)
                 else:
-                    lbl_ap, lbl_a = reg_label(k_ap, make_text(k_ap, font_size=int(fs["point_label"])).move_to(mm_pt(-5.6, c["ap"][1] - 5.0))), reg_label(k_a, make_text(k_a, font_size=int(fs["point_label"])).move_to(mm_pt(-5.6, c["a"][1] + 5.0)))
+                    ap_lx = -9.5 if abs(c["ap"][1]) < 0.1 else -5.6
+                    ap_ly = 4.5 if abs(c["ap"][1]) < 0.1 else (c["ap"][1] - 5.0)
+                    a_lx = -8.0 if abs(c["a"][1]) < 0.1 else -5.6
+                    a_ly = -5.2 if abs(c["a"][1]) < 0.1 else (c["a"][1] + 5.0)
+                    lbl_ap, lbl_a = reg_label(k_ap, make_text(k_ap, font_size=int(fs["point_label"])).move_to(mm_pt(ap_lx, ap_ly))), reg_label(k_a, make_text(k_a, font_size=int(fs["point_label"])).move_to(mm_pt(a_lx, a_ly)))
                     if abs(c["a"][1]) > 0.1:
                         roller.move(roller.pose(mm_pt(c["a"][0], 0.0), pt["a"], flip_side=False, zero_at_start=True), run_time=0.55)
                     self.play(FadeIn(dot_a), Write(lbl_ap), run_time=0.6)
@@ -266,6 +400,32 @@ class Ex4LineScene(Scene):
                 self.play(Write(lbl_b1p), run_time=0.45)
                 self.wait(beat_hold("B3-TV"))
                 record_beat("B3-TV", 8.0, beat_hold("B3-TV"))
+            elif frame_id == "B3-T1":
+                run_b3_tl_from_view(
+                    step_num, "B3-T1", "θ", ang["theta"],
+                    c["a"], pt["a"], k_a, has_ref["a"], m["ref_a"], "ref_a", False,
+                    c["b1"], pt["b1"], k_b1, np.array([0.28, -0.26, 0.0]),
+                    c["ap"], pt["ap"], k_ap, has_ref["ap"], m["ref_ap"], "ref_ap", True,
+                    c["b1p"], pt["b1p"], k_b1p, np.array([0.30, 0.28 if ang["theta"] >= 0 else -0.28, 0.0]),
+                    m["proj_b1"], "proj_b1", m["tl_fv"], "tl_fv", m["arc_theta"], "arc_theta",
+                    "TV", float(derived["TV"]), "TV_dim", float(lay["dim_offset_tl_mm"]),
+                    "TL_fv_dim", -float(lay["dim_offset_tl_mm"]),
+                    show_view_dim=("TV" in verified.get("given", {})),
+                    show_tl_dim=("TL" in verified.get("given", {}) and "TL_tv_dim" not in strokes_tracked),
+                )
+            elif frame_id == "B3-T2":
+                run_b3_tl_from_view(
+                    step_num, "B3-T2", "φ", ang["phi"],
+                    c["ap"], pt["ap"], k_ap, has_ref["ap"], m["ref_ap"], "ref_ap", True,
+                    c["b2p"], pt["b2p"], k_b2p, np.array([-0.28, 0.26, 0.0]) if abs(c["b2p"][1]) < 0.1 else np.array([0.28, -0.26, 0.0]),
+                    c["a"], pt["a"], k_a, has_ref["a"], m["ref_a"], "ref_a", False,
+                    c["b2"], pt["b2"], k_b2, np.array([0.30, -0.28 if ang["phi"] <= 0 else 0.28, 0.0]),
+                    m["proj_b2"], "proj_b2", m["tl_tv"], "tl_tv", m["arc_phi"], "arc_phi",
+                    "FV", float(derived["FV"]), "FV_dim", 9.8,
+                    "TL_tv_dim", float(lay["dim_offset_tl_mm"]),
+                    show_view_dim=("FV" in verified.get("given", {})),
+                    show_tl_dim=("TL" in verified.get("given", {}) and "TL_fv_dim" not in strokes_tracked),
+                )
             elif frame_id == "B3-θ":
                 run_b3(step_num, "θ", float(derived["theta"]), ang["theta"], c["ap"], pt["ap"], k_ap, pt["b1p"], c["b1p"], k_b1p, has_ref["ap"], m["ref_ap"], "ref_ap", m["tl_fv"], "tl_fv", m["arc_theta"], "arc_theta", "TL_fv_dim", -float(lay["dim_offset_tl_mm"]), True, np.array([0.26, 0.26, 0.0]))
             elif frame_id == "B3-φ":
@@ -292,7 +452,18 @@ class Ex4LineScene(Scene):
                 record_beat("B4", 4.7, beat_hold("B4"))
             elif frame_id == "B5":
                 has_b1 = k_b1 in exported_dots and "proj_b1" in strokes_tracked
-                step_mgr.show_step(step_num, f"Project {k_b2}→{k_b2p} with roller scale. Swing bow compass from {k_ap} and {k_a} to cut loci." if has_b1 else f"Project {k_b1p}→{k_b1} & {k_b2}→{k_b2p} with roller scale. Swing bow compass from {k_ap} and {k_a} to cut loci.")
+                has_b2p = k_b2p in exported_dots and "proj_b2" in strokes_tracked
+                missing_projs = []
+                if not has_b1:
+                    missing_projs.append(f"{k_b1p}→{k_b1}")
+                if not has_b2p:
+                    missing_projs.append(f"{k_b2}→{k_b2p}")
+                step_desc = (
+                    f"Swing bow compass from {k_ap} and {k_a} to cut loci."
+                    if not missing_projs
+                    else f"Project {' & '.join(missing_projs)} with roller scale. Swing bow compass from {k_ap} and {k_a} to cut loci."
+                )
+                step_mgr.show_step(step_num, step_desc)
                 proj_steps = []
                 if not has_b1:
                     dot_b1 = make_point_dot(pt["b1"], str(col["points"]["aux_feet"]), radius=0.056)
@@ -302,14 +473,15 @@ class Ex4LineScene(Scene):
                     two_h_items.append(f"proj_{k_b1p}->{k_b1} (1.5)")
                     geometry_for_overlap.extend([m["proj_b1"], dot_b1])
                     proj_steps.append((pt["b1"], pt["b1p"], m["proj_b1"], dot_b1, lbl_b1))
-                dot_b2p = make_point_dot(pt["b2p"], str(col["points"]["aux_feet"]), radius=0.056)
-                exported_dots[k_b2p] = dot_b2p
-                b2p_off = np.array([0.28, 0.26, 0.0]) if abs(c["b2p"][1]) < 0.1 else np.array([0.30, -0.26, 0.0])
-                lbl_b2p = reg_label(k_b2p, make_text(k_b2p, font_size=int(fs["point_label"])).move_to(pt["b2p"] + b2p_off))
-                strokes_tracked["proj_b2"] = (m["proj_b2"], None)
-                two_h_items.append(f"proj_{k_b2}->{k_b2p} (1.5)")
-                geometry_for_overlap.extend([m["proj_b2"], dot_b2p])
-                proj_steps.append((pt["b2"], pt["b2p"], m["proj_b2"], dot_b2p, lbl_b2p))
+                if not has_b2p:
+                    dot_b2p = make_point_dot(pt["b2p"], str(col["points"]["aux_feet"]), radius=0.056)
+                    exported_dots[k_b2p] = dot_b2p
+                    b2p_off = np.array([0.28, 0.26, 0.0]) if abs(c["b2p"][1]) < 0.1 else np.array([0.30, -0.26, 0.0])
+                    lbl_b2p = reg_label(k_b2p, make_text(k_b2p, font_size=int(fs["point_label"])).move_to(pt["b2p"] + b2p_off))
+                    strokes_tracked["proj_b2"] = (m["proj_b2"], None)
+                    two_h_items.append(f"proj_{k_b2}->{k_b2p} (1.5)")
+                    geometry_for_overlap.extend([m["proj_b2"], dot_b2p])
+                    proj_steps.append((pt["b2"], pt["b2p"], m["proj_b2"], dot_b2p, lbl_b2p))
                 for a_i, c_arc in enumerate(m["compass_arcs"]):
                     strokes_tracked[f"compass_arc_{a_i}"] = (c_arc, None)
                     two_h_items.append(f"unlabelled_compass_arc_{a_i} (1.5 continuous)")

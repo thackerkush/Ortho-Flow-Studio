@@ -23,6 +23,30 @@
     "warnings": [],
     "solve_seconds": 6.754
   },
+  "ex4_q07": {
+    "problem_id": "ex4_q07",
+    "theta": 20,
+    "phi": 26,
+    "alpha": 36,
+    "beta": 42,
+    "score": {
+      "violations": 0,
+      "full_given": 0,
+      "total_given": 0,
+      "min_clearance_mm": 2.149,
+      "default_dist_mm": 0,
+      "min_arc_gap_mm": 12.0
+    },
+    "stages": {
+      "\u03b8": "a",
+      "\u03c6": "a",
+      "\u03b1": "a",
+      "\u03b2": "a"
+    },
+    "fallbacks": [],
+    "warnings": [],
+    "solve_seconds": 4.309
+  },
   "ex4_q12": {
     "problem_id": "ex4_q12",
     "theta": 18,

@@ -47,11 +47,12 @@ This file is the **only** skill file loaded by default. Load additional files st
 - **Cards & Ending:** `Given` top-left, `Step` top-right (1 step at a time), `Result` bottom-right **only at `B7`** (`B: <z>,\n   <y>`), followed by `SLIDE_A` -> `SLIDE_B` -> `SLIDE_C`.
 
 ## Supported Routes Today
-- Implemented in `Ex4LineScene`: `TL_THETA_PHI` (`q06`, `q12`).
-- Unknown routes raise `ValueError` listing all 11 supported routes; pending routes (`q07`–`q11`, `q13`–`q17`) raise `NotImplementedError` pointing to `docs/frames_extension.md`.
+- Implemented in `Ex4LineScene`: `TL_THETA_PHI` (`q06`, `q12`), `TL_TV_FV` (`q07`), `TV_THETA_PHI` (`q14`).
+- Unknown routes raise `ValueError` listing all 11 supported routes; pending routes (`q08`–`q11`, `q13`, `q15`–`q17`) raise `NotImplementedError` pointing to `docs/frames_extension.md`.
 
 ## Tests & Review
 ```powershell
-python -m unittest discover -s tests -v
+python tools/test_all.py          # fast suite (default, no Manim, < 10 s)
+python tools/test_all.py --full   # full suite incl. live Manim golden drift (ORTHOFLOW_INTEGRATION=1)
 ```
 Review: `python tools/push_review.py --name <slug> --pack <ids>`

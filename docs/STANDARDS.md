@@ -24,7 +24,7 @@ Machine-readable tokens live in `.agent/skills/orthoflow/core/style_tokens.json`
 ## 5. Cards, Result Format, Frame Sequence & 3-Slide Ending
 - **Intro:** Title + wrapped `problem_text` card (`card_presets.question`) + `Given` card -> fade Title/Question, dock `Given` top-left (`card_presets.given`), reveal `Step` card (`card_presets.step`, 1 detailed step `STEP k of N` at a time).
 - **Result card (`B7` only):** Appears **only after all steps complete**, corner `DOWN+RIGHT` (`DOWN+LEFT` on overlap; `card_presets.result`). `format_result_lines` outputs `verified["result_lines"]` as data, normalizing paired `"b: ..."` space-point lines to uppercase `"B: <z> mm above HP,"` + `"   <y> mm in front of VP"` (`result_format`).
-- **Implemented `Ex4LineScene` steps:** `B1` (`XY`) -> `B2` (end-A projector, `a'`, `a`, dims `dim_offset_a_mm`) -> `B3-θ` (`ref_ap`, protractor + TL `b1'`) / `B3-TV` (`ref_a`, `b1` at TV with dim, `proj_b1`, protractor `θ` at `a'` to `b1'`, no pre-B7 TL dim) -> `B3-φ` (`ref_a`, protractor + ray to `b2`) -> `B4` (fade step dims, draw loci) -> `B5` (project missing baseline feet, park roller, compass arcs) -> `B6` (`b'`, `b`, end projector, faint views) -> `B7` (HB `FV`/`TV`, `α`/`β`, `FV`/`TV`/`TL` tags, `RESULT`).
+- **Implemented `Ex4LineScene` steps:** `B1` (`XY`) -> `B2` (end-A projector, `a'`, `a`, dims `dim_offset_a_mm`) -> `B3-θ` (`ref_ap`, protractor + TL `b1'`) / `B3-TV` (`ref_a`, `b1` at TV with dim, `proj_b1`, protractor `θ` at `a'` to `b1'`, no pre-B7 TL dim) / `B3-T1` (`b1` at TV, perp, compass TL to `b1'`, protractor `θ` symbol) / `B3-T2` (`b2'` at FV, perp, compass TL to `b2`, protractor `φ` symbol) -> `B3-φ` (`ref_a`, protractor + ray to `b2`) -> `B4` (fade step dims, draw loci) -> `B5` (project missing baseline feet, park roller, compass arcs) -> `B6` (`b'`, `b`, end projector, faint views) -> `B7` (HB `FV`/`TV`, `α`/`β`, `FV`/`TV`/`TL` tags, `RESULT`).
 - **3-Slide Ending (`STOP_AT` unset):** Full `#FFFFFF` backdrop (`layout.backdrop_width x height`, `scene_z_order.backdrop`) -> **Slide A** (2-column unabbreviated `full_step_records`, `card_presets.summary_card`) -> **Slide B** (split `GIVEN | RESULT`, `card_presets.slide_b`) -> **Slide C** (remove `steps_box` & content behind backdrop, fade backdrop out to reveal clean final figure).
 - **Render profiles (`profiles`):** Keyframe/draft `360p15` (`640x360`, 15 fps; static PNGs via `-r 640,360 --fps 15 -s`, legacy `-ql` forbidden); Final `1080p30` (`1920x1080`, 30 fps); Cairo + CPU `libx264`; sequential renders (`profiles.one_parallel_render_max=1`).
 
@@ -32,7 +32,7 @@ Machine-readable tokens live in `.agent/skills/orthoflow/core/style_tokens.json`
 | Route | Frame Path | Scene Status |
 |---|---|---|
 | `TL_THETA_PHI` (Q6, Q12) | `B1 → B2 → B3-θ → B3-φ → B4 → B5 → B6 → B7` | Implemented (`Ex4LineScene`) |
-| `TL_TV_FV` (Q7) | `B1 → B2 → B3-T1 → B3-T2 → B4 → B5 → B6 → B7` | Pending (`B3-T1`, `B3-T2`) |
+| `TL_TV_FV` (Q7) | `B1 → B2 → B3-T1 → B3-T2 → B4 → B5 → B6 → B7` | Implemented (`Ex4LineScene`) |
 | `TL_FV_BZ` (Q8) | `B1 → B2 → B3-T2 → B4 → B5 → B6 → B3-θ → B7` | Pending (`B3-T2`, post-B6 `B3-θ`) |
 | `ENDPROJ_POS` (Q9) | `B1 → B2 → B4 → B5 → B6 → B3-θ → B3-φ → B7 → B8` | Pending (post-B6 `B3-θ/φ`, `B8`) |
 | `TL_THETA_BETA` (Q10) | `B1 → B2 → B3-θ → B4 → B3-β → B6 → B3-φ → B7` | Pending (`B3-β`, post-B6 `B3-φ`) |

@@ -15,7 +15,7 @@ ARC_RADII_PATH = CORE_DIR / "arc_radii.json"
 
 SUPPORTED_ROUTES: dict[str, dict[str, Any]] = {
     "TL_THETA_PHI": {"implemented": True, "problems": ["Q6", "Q12"]},
-    "TL_TV_FV": {"implemented": False, "problems": ["Q7"]},
+    "TL_TV_FV": {"implemented": True, "problems": ["Q7"]},
     "TL_FV_BZ": {"implemented": False, "problems": ["Q8"]},
     "ENDPROJ_POS": {"implemented": False, "problems": ["Q9"]},
     "TL_THETA_BETA": {"implemented": False, "problems": ["Q10"]},
@@ -78,6 +78,8 @@ def beat_hold(beat_id: str, segment_length: float | None = None) -> float:
         "B2": 0.9,
         "B3-θ": 0.9,
         "B3-TV": 0.9,
+        "B3-T1": 0.9,
+        "B3-T2": 0.9,
         "B3-φ": 0.9,
         "B4": 0.9,
         "B5": 0.9,

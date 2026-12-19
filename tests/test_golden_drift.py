@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import os
 import subprocess
 import sys
 import tempfile
@@ -100,7 +101,10 @@ class TestGoldensUnit(unittest.TestCase):
                         self.assertEqual(im.size, (640, 360))
 
 
-@unittest.skipUnless(_manim_available(), "Manim CE is not installed")
+@unittest.skipUnless(
+    _manim_available() and os.environ.get("ORTHOFLOW_INTEGRATION") == "1",
+    "Opt-in integration test: set ORTHOFLOW_INTEGRATION=1 (and install Manim CE) to run",
+)
 class TestGoldensIntegration(unittest.TestCase):
     """Integration test: render Q6, Q12, Q14 keyframes into temp dirs and compare against goldens/."""
 

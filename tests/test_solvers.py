@@ -107,10 +107,12 @@ class TestEx4Solvers(unittest.TestCase):
         from orthoflow_engine.tokens import IMPLEMENTED_ROUTES, validate_route
 
         self.assertIn("TL_THETA_PHI", IMPLEMENTED_ROUTES)
+        self.assertIn("TL_TV_FV", IMPLEMENTED_ROUTES)
         self.assertIn("TV_THETA_PHI", IMPLEMENTED_ROUTES)
+        self.assertEqual(validate_route("TL_TV_FV")["problems"], ["Q7"])
         self.assertEqual(validate_route("TV_THETA_PHI")["problems"], ["Q14"])
         with self.assertRaises(NotImplementedError):
-            validate_route("TL_TV_FV")
+            validate_route("TL_FV_BZ")
         with self.assertRaises(ValueError) as ctx:
             validate_route("UNKNOWN_ROUTE")
         self.assertIn("TL_THETA_PHI", str(ctx.exception))
@@ -151,6 +153,7 @@ class TestEx4Solvers(unittest.TestCase):
 
         tok = load_tokens()
         arc_data = load_arc_radii()
+        self.assertIn("ex4_q07", arc_data, "Missing arc_radii.json entry for ex4_q07")
         role_map = {"theta": "θ", "phi": "φ", "alpha": "α", "beta": "β"}
         for vp in sorted(PROBLEMS_DIR.glob("q*/verified.json")):
             v = json.loads(vp.read_text(encoding="utf-8"))
