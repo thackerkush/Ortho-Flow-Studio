@@ -276,11 +276,11 @@ def place_segment_label_smart(
     for stroke_mob, _ in strokes_tracked.values():
         all_segs.extend(extract_segments_from_mobject(stroke_mob))
 
-    def is_seg_lbl_clear(cand: Text, anchor_mm: tuple[float, float]) -> bool:
+    def is_seg_lbl_clear(cand: Text, anchor_mm: tuple[float, float], allow_in_arc: bool = False) -> bool:
         c_pos = cand.get_center()
         if abs(c_pos[0]) + cand.width * 0.5 > 6.6 or abs(c_pos[1]) + cand.height * 0.5 > 3.7:
             return False
-        if check_angle_semantic("__view_label__", anchor_mm, angle_specs):
+        if not allow_in_arc and check_angle_semantic("__view_label__", anchor_mm, angle_specs):
             return False
         if aabb_to_segments_mm(cand, all_segs, scale) < (2.0 if enforce_assoc else 2.2):
             return False
@@ -321,35 +321,40 @@ def place_segment_label_smart(
                     bx, by, bd = cx_, cy_, d_
             return bx, by, bd
 
-        t_assoc = (0.58, 0.65, 0.50, 0.70, 0.62, 0.68, 0.72, 0.42, 0.78, 0.85, 0.34, 0.25, 0.90)
-        off_assoc = (4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.5, 9.0)
-        tiers: list[list[tuple[tuple[float, float, float], Text]]] = [[], []]
-        for side in (prefer_sign, -prefer_sign):
-            for off_mm in off_assoc:
-                for t in t_assoc:
-                    cx_mm = x1 + t * dx + side * off_mm * nx
-                    cy_mm = y1 + t * dy + side * off_mm * ny
-                    cand = make_text(label_text, font_size=font_size, color=color).move_to(mm_pt(cx_mm, cy_mm))
-                    if not is_seg_lbl_clear(cand, (cx_mm, cy_mm)):
-                        continue
-                    lc = cand.get_center()
-                    lx_u, ly_u = float(lc[0]), float(lc[1])
-                    if own_segs:
-                        nx_u, ny_u, d_u = _closest_u(lx_u, ly_u)
-                        d_own = d_u / scale
-                        if d_own > 10.0:
+        t_assoc = (0.58, 0.60, 0.65, 0.50, 0.70, 0.62, 0.68, 0.72, 0.75, 0.42, 0.78, 0.80, 0.85, 0.34, 0.25, 0.90)
+        off_assoc = (3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.5, 9.0)
+        tiers: list[list[tuple[tuple[float, float, float], Text]]] = [[], [], []]
+        for allow_in_arc in (False, True):
+            if allow_in_arc and (tiers[0] or tiers[1]):
+                break
+            for side in (prefer_sign, -prefer_sign):
+                for off_mm in off_assoc:
+                    for t in t_assoc:
+                        cx_mm = x1 + t * dx + side * off_mm * nx
+                        cy_mm = y1 + t * dy + side * off_mm * ny
+                        cand = make_text(label_text, font_size=font_size, color=color).move_to(mm_pt(cx_mm, cy_mm))
+                        if not is_seg_lbl_clear(cand, (cx_mm, cy_mm), allow_in_arc=allow_in_arc):
                             continue
-                        if any(_segments_intersect(lx_u, ly_u, nx_u, ny_u, *os) for os in other_segs):
-                            continue
-                    else:
-                        d_own = off_mm
-                    lbl_side = dx * (cy_mm - y1) - dy * (cx_mm - x1)
-                    away_ok = (abs(partner_side) <= 1e-6) or (lbl_side * partner_side <= 0)
-                    score = (round(d_own, 3), round(abs(t - 0.58), 3), round(off_mm, 3))
-                    if away_ok:
-                        tiers[0].append((score, cand))
-                    else:
-                        tiers[1].append((score, cand))
+                        lc = cand.get_center()
+                        lx_u, ly_u = float(lc[0]), float(lc[1])
+                        if own_segs:
+                            nx_u, ny_u, d_u = _closest_u(lx_u, ly_u)
+                            d_own = d_u / scale
+                            if d_own > 10.0:
+                                continue
+                            if any(_segments_intersect(lx_u, ly_u, nx_u, ny_u, *os) for os in other_segs):
+                                continue
+                        else:
+                            d_own = off_mm
+                        lbl_side = dx * (cy_mm - y1) - dy * (cx_mm - x1)
+                        away_ok = (abs(partner_side) <= 1e-6) or (lbl_side * partner_side <= 0)
+                        score = (round(d_own, 3), round(abs(t - 0.58), 3), round(off_mm, 3))
+                        if allow_in_arc:
+                            tiers[2].append((score, cand))
+                        elif away_ok:
+                            tiers[0].append((score, cand))
+                        else:
+                            tiers[1].append((score, cand))
         for tier in tiers:
             if tier:
                 tier.sort(key=lambda x: x[0])
@@ -404,14 +409,21 @@ def place_point_label_smart(
     tight_cell_notes: list[dict[str, object]] | None = None,
     cell_x_bounds_mm: tuple[float, float] | None = None,
     problem_id: str = "",
-) -> Text:
+    maskable_strokes: dict[str, list[tuple[float, float, float, float]]] | None = None,
+    non_maskable_faint_segs: list[tuple[float, float, float, float]] | None = None,
+) -> tuple[Text, object | None]:
     """Place a point label via tight-cell tiers (POINT labels only):
 
     Tier 0: >= 2.0 mm from ALL strokes, labels, and dot.
     Tier 1: >= point_label_tight_clearance_mm (1.4 mm) from FAINT strokes only (still >= 2.0 mm from thick/labels/dot).
     Tier 2: shrink label down to point_label_min_scale (0.85) with Tier 1 clearance.
+    Tier 3: masked label — allow overlapping ONLY faint 2H construction strokes (projectors/baselines/compass arcs),
+            with a background-coloured mask rectangle (1.0 mm padding), preferring least masked stroke length.
+    Returns `(label_mob, mask_rect_or_None)`.
     """
+    from manim import DL, Rectangle, UR
     from .geometry import _segments_intersect
+    from .qc import clipped_length_in_aabb, is_maskable_faint_stroke
 
     tok = load_tokens()
     fs = int(tok["font"]["sizes"]["point_label"] if font_size is None else font_size)
@@ -419,17 +431,18 @@ def place_point_label_smart(
     tight_clr = float(tok["layout"].get("point_label_tight_clearance_mm", 1.4))
     min_scale = float(tok["layout"].get("point_label_min_scale", 0.85))
     col_txt = str(tok["colors"]["text"])
+    bg_col = str(tok["colors"]["sheet_bg"])
 
     vx, vy = dot_mm
     cands_mm: list[tuple[float, float]] = [(vx + preferred_offset_mm[0], vy + preferred_offset_mm[1])]
     for dy in (4.0, 5.0, 6.0, 3.5, 6.5, -4.0, -5.0, -6.0, -3.5, -6.5):
         for dx in (-4.0, -3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, -5.0, 6.0, -6.0):
             pt = (vx + dx, vy + dy)
-            if math.hypot(dx, dy) <= 8.5:
+            if math.hypot(dx, dy) <= 9.5:
                 cands_mm.append(pt)
 
     # Filter out any non-incident crossing strokes from line of sight check
-    all_check_segs = faint_segs + thick_segs
+    all_check_segs = faint_segs + thick_segs + list(non_maskable_faint_segs or [])
     dot_pt_u = mm_pt(vx, vy)
     non_inc_segs = [
         s for s in all_check_segs
@@ -440,9 +453,9 @@ def place_point_label_smart(
         if cell_x_bounds_mm is not None:
             if not (cell_x_bounds_mm[0] <= cx_mm <= cell_x_bounds_mm[1]):
                 return False, 0.0
-        # Bounding-box edge to dot <= 8.0 mm
+        # Bounding-box edge to dot <= 10.0 mm
         d_dot = bbox_clearance_units(cand, dot_mob) / scale
-        if d_dot > 8.0 or d_dot < 0.8:
+        if d_dot > 10.0 or d_dot < 0.8:
             return False, 0.0
         lc = cand.get_center()
         lx_u, ly_u = float(lc[0]), float(lc[1])
@@ -478,7 +491,7 @@ def place_point_label_smart(
     # Tier 0: standard 2.0 mm clearance, scale 1.0
     hit = _search(1.0, std_clr)
     if hit is not None:
-        return hit[0]
+        return hit[0], None
 
     # Tier 1: tight 1.4 mm from faint strokes only, scale 1.0
     hit = _search(1.0, tight_clr)
@@ -494,7 +507,7 @@ def place_point_label_smart(
                     "reason": "tight_cell_faint_clearance",
                 }
             )
-        return hit[0]
+        return hit[0], None
 
     # Tier 2: shrink label down to min_scale (0.85), tight 1.4 mm from faint strokes only
     for sc in (0.95, 0.90, min_scale):
@@ -513,9 +526,80 @@ def place_point_label_smart(
                         "reason": "tight_cell_scaled_and_faint_clearance",
                     }
                 )
-            return hit[0]
+            return hit[0], None
 
-    # Fallback: closest spot (will be caught by QC if invalid)
+    # Tier 3: masked label (overlap ONLY faint 2H construction strokes, background rect with 1.0 mm padding)
+    pad_u = 1.0 * scale
+    maskable_dict = {
+        k: segs for k, segs in (maskable_strokes or {}).items()
+        if is_maskable_faint_stroke(k) and segs
+    }
+    best_t3: tuple[tuple[float, float], Text, float, list[str]] | None = None
+    for lbl_sc in (1.0, 0.95, 0.90, min_scale):
+        if lbl_sc < min_scale - 1e-6:
+            continue
+        for cx_mm, cy_mm in cands_mm:
+            if cell_x_bounds_mm is not None and not (cell_x_bounds_mm[0] <= cx_mm <= cell_x_bounds_mm[1]):
+                continue
+            cand = make_text(label_name, font_size=fs, color=col_txt)
+            if lbl_sc < 1.0 - 1e-6:
+                cand.scale(lbl_sc)
+            cand.move_to(mm_pt(cx_mm, cy_mm))
+            d_dot = bbox_clearance_units(cand, dot_mob) / scale
+            if d_dot > 10.0 or d_dot < 0.8:
+                continue
+            if thick_segs and aabb_to_segments_mm(cand, thick_segs, scale) < std_clr:
+                continue
+            if non_maskable_faint_segs and aabb_to_segments_mm(cand, non_maskable_faint_segs, scale) < tight_clr:
+                continue
+            if any(bbox_clearance_units(cand, ol) / scale < std_clr for _, ol in labels_tracked):
+                continue
+            dl = cand.get_corner(DL)
+            ur = cand.get_corner(UR)
+            ax0, ay0 = float(dl[0]) - pad_u, float(dl[1]) - pad_u
+            ax1, ay1 = float(ur[0]) + pad_u, float(ur[1]) + pad_u
+            total_len_mm = 0.0
+            masked_keys: list[str] = []
+            for sk, segs in maskable_dict.items():
+                sk_len = sum(clipped_length_in_aabb(*s, ax0, ay0, ax1, ay1) for s in segs) / scale
+                if sk_len > 1e-3 or aabb_to_segments_mm(cand, segs, scale) < std_clr:
+                    masked_keys.append(sk)
+                    total_len_mm += sk_len
+            pref_d = math.hypot(cx_mm - (vx + preferred_offset_mm[0]), cy_mm - (vy + preferred_offset_mm[1]))
+            key = (round(total_len_mm, 3), round(pref_d, 3))
+            if best_t3 is None or key < best_t3[0]:
+                best_t3 = (key, cand, total_len_mm, masked_keys)
+        if best_t3 is not None and lbl_sc == 1.0:
+            break
+
+    if best_t3 is not None:
+        _, chosen, masked_len_mm, masked_keys = best_t3
+        z_mask = int(tok["layout"]["z_order"]["halo_labels"]) - 1
+        z_lbl = int(tok["layout"]["z_order"]["halo_labels"])
+        mask_rect = Rectangle(
+            width=chosen.width + 2.0 * pad_u,
+            height=chosen.height + 2.0 * pad_u,
+            fill_color=bg_col,
+            fill_opacity=1.0,
+            stroke_width=0.0,
+        ).move_to(chosen.get_center()).set_z_index(z_mask)
+        chosen.set_z_index(z_lbl)
+        if tight_cell_notes is not None:
+            tight_cell_notes.append(
+                {
+                    "problem_id": problem_id,
+                    "label": label_name,
+                    "tier": 3,
+                    "label_scale": 1.0,
+                    "masked_strokes": sorted(masked_keys),
+                    "masked_length_mm": round(masked_len_mm, 3),
+                    "has_mask": True,
+                    "reason": "masked_label",
+                }
+            )
+        return chosen, mask_rect
+
+    # Fallback (should not happen)
     fallback = make_text(label_name, font_size=fs, color=col_txt).scale(min_scale).move_to(
         mm_pt(vx + preferred_offset_mm[0], vy + preferred_offset_mm[1])
     )
@@ -526,8 +610,8 @@ def place_point_label_smart(
                 "label": label_name,
                 "tier": -1,
                 "label_scale": round(min_scale, 2),
-                "faint_clearance_mm": round(aabb_to_segments_mm(fallback, faint_segs, scale) if faint_segs else 99.0, 3),
+                "has_mask": False,
                 "reason": "tight_cell_exhausted",
             }
         )
-    return fallback
+    return fallback, None

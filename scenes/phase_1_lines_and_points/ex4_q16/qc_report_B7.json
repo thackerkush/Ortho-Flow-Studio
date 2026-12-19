@@ -43,6 +43,7 @@
   "label_arc_distance_violations": [],
   "point_label_association_violations": [],
   "segment_tag_association_violations": [],
+  "tight_cell_notes": [],
   "arc_stagger": {
     "source": "arc_radii.json",
     "radii_mm": {

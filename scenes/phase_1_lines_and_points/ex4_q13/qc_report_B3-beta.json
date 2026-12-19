@@ -16,9 +16,9 @@
     "\u03b2": "\u03b2=40\u00b0",
     "n": "n"
   },
-  "min_clearance_mm": 2.249,
-  "min_label_label_mm": 2.672,
-  "min_label_stroke_mm": 2.249,
+  "min_clearance_mm": 2.311,
+  "min_label_label_mm": 2.679,
+  "min_label_stroke_mm": 2.311,
   "violations": [],
   "warnings": [
     {
@@ -42,6 +42,9 @@
   "label_text_violations": [],
   "angle_placement_violations": [],
   "label_arc_distance_violations": [],
+  "point_label_association_violations": [],
+  "segment_tag_association_violations": [],
+  "tight_cell_notes": [],
   "arc_stagger": {
     "source": "arc_radii.json",
     "radii_mm": {
@@ -55,7 +58,7 @@
       "violations": 0,
       "full_given": 2,
       "total_given": 2,
-      "min_clearance_mm": 2.588,
+      "min_clearance_mm": 2.609,
       "default_dist_mm": 6,
       "min_arc_gap_mm": 6.174
     },

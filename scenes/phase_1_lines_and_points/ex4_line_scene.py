@@ -759,17 +759,28 @@ class Ex4LineScene(Scene):
                         self.play(sw_arc.animate.set_stroke(color=str(col["two_h"]), width=float(sw["two_h"])), FadeOut(comp), run_time=0.4)
                         dot_f = make_point_dot(to_p, str(col["points"]["aux_feet"]), radius=0.056)
                         exported_dots[foot_k] = dot_f
+                        lbl_mask = None
                         if verified["route"] == "ALPHA_BETA_FV" and foot_k == k_b2p:
                             from orthoflow_engine.geometry import extract_segments_from_mobject as _ext_segs
-                            _thick = [s for tk in ("xy_line", "fv_hb", "tv_hb") if tk in strokes_tracked for s in _ext_segs(strokes_tracked[tk][0])]
-                            _faint = [s for fk, (fm, _) in strokes_tracked.items() if fk not in ("xy_line", "fv_hb", "tv_hb") for s in _ext_segs(fm)]
-                            _faint.extend(_ext_segs(m["proj_b1"]) + _ext_segs(m["proj_b2"]) + _ext_segs(m["tl_fv"]))
+                            from orthoflow_engine.qc import is_maskable_faint_stroke as _is_maskable
+                            _thick = [s for tk in ("xy_line", "fv_hb", "tv_hb", "locus_bp", "locus_b") if tk in strokes_tracked for s in _ext_segs(strokes_tracked[tk][0])]
+                            _maskable = {fk: _ext_segs(fm) for fk, (fm, _) in strokes_tracked.items() if _is_maskable(fk)}
+                            _maskable.setdefault("proj_b1", _ext_segs(m["proj_b1"]))
+                            _maskable.setdefault("proj_b2", _ext_segs(m["proj_b2"]))
+                            _non_mask_faint = [s for fk, (fm, _) in strokes_tracked.items() if fk not in ("xy_line", "fv_hb", "tv_hb", "locus_bp", "locus_b") and not _is_maskable(fk) for s in _ext_segs(fm)]
+                            _non_mask_faint.extend(_ext_segs(m["tl_fv"]))
+                            _faint = [s for segs in _maskable.values() for s in segs] + _non_mask_faint
                             _cell_x = (min(c["bp"][0], c["b1p"][0]), max(c["bp"][0], c["b1p"][0]))
-                            lbl_f = reg_label(foot_k, place_point_label_smart(foot_k, c["b2p"], mm_pt, scale, _faint, _thick, labels_tracked, dot_f, preferred_offset_mm=(-1.5, 4.0), tight_cell_notes=tight_cell_notes, cell_x_bounds_mm=_cell_x, problem_id=verified["id"]))
+                            _lbl_mob, lbl_mask = place_point_label_smart(foot_k, c["b2p"], mm_pt, scale, _faint, _thick, labels_tracked, dot_f, preferred_offset_mm=(-1.5, 4.5), tight_cell_notes=tight_cell_notes, cell_x_bounds_mm=_cell_x, problem_id=verified["id"], maskable_strokes=_maskable, non_maskable_faint_segs=_non_mask_faint)
+                            lbl_f = reg_label(foot_k, _lbl_mob)
                         else:
                             lbl_f = reg_label(foot_k, make_text(foot_k, font_size=int(fs["point_label"])).move_to(to_p + foot_off))
                         geometry_for_overlap.append(dot_f)
-                        self.play(FadeIn(dot_f), Write(lbl_f), run_time=0.5)
+                        if lbl_mask is not None:
+                            self.play(FadeIn(dot_f), FadeIn(lbl_mask), run_time=0.45)
+                            self.play(Write(lbl_f), run_time=0.45)
+                        else:
+                            self.play(FadeIn(dot_f), Write(lbl_f), run_time=0.5)
                     self.wait(beat_hold("B5"))
                     record_beat("B5", 7.8, beat_hold("B5"))
                 elif only_bp_known and has_b2p and theta_later:

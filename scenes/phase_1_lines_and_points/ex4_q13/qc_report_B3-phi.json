@@ -23,9 +23,9 @@
     "\u03b8": "\u03b8",
     "\u03c6": "\u03c6"
   },
-  "min_clearance_mm": 2.005,
-  "min_label_label_mm": 2.005,
-  "min_label_stroke_mm": 2.249,
+  "min_clearance_mm": 0.0,
+  "min_label_label_mm": 2.043,
+  "min_label_stroke_mm": 0.0,
   "violations": [],
   "warnings": [
     {
@@ -49,6 +49,23 @@
   "label_text_violations": [],
   "angle_placement_violations": [],
   "label_arc_distance_violations": [],
+  "point_label_association_violations": [],
+  "segment_tag_association_violations": [],
+  "tight_cell_notes": [
+    {
+      "problem_id": "ex4_q13",
+      "label": "n2'",
+      "tier": 3,
+      "label_scale": 1.0,
+      "masked_strokes": [
+        "compass_arc_0",
+        "proj_b_end"
+      ],
+      "masked_length_mm": 5.551,
+      "has_mask": true,
+      "reason": "masked_label"
+    }
+  ],
   "arc_stagger": {
     "source": "arc_radii.json",
     "radii_mm": {
@@ -62,7 +79,7 @@
       "violations": 0,
       "full_given": 2,
       "total_given": 2,
-      "min_clearance_mm": 2.588,
+      "min_clearance_mm": 2.609,
       "default_dist_mm": 6,
       "min_arc_gap_mm": 6.174
     },

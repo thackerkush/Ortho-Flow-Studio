@@ -222,6 +222,23 @@ class TestEx4Solvers(unittest.TestCase):
                     else:
                         self.assertNotRegex(name, forbidden_re, f"{rp.name} label key: {name!r}")
 
+    def test_masked_label_tier3_rules(self) -> None:
+        from orthoflow_engine.qc import clipped_length_in_aabb, is_maskable_faint_stroke, validate_tight_cell_masks
+
+        # Allowed faint 2H construction strokes
+        for ok_key in ("proj_b1", "ref_ap", "compass_arc_0", "tl_cut_arc_tl_tv"):
+            self.assertTrue(is_maskable_faint_stroke(ok_key), ok_key)
+        # Forbidden strokes: thick/HB, XY, loci, dims, final views
+        for bad_key in ("fv_hb", "tv_hb", "xy_line", "locus_bp", "locus_b", "FV_dim", "TL_tv_dim"):
+            self.assertFalse(is_maskable_faint_stroke(bad_key), bad_key)
+        # Pure Liang-Barsky clipped length inside [0,10] x [0,10]
+        self.assertAlmostEqual(clipped_length_in_aabb(-5.0, 5.0, 15.0, 5.0, 0.0, 0.0, 10.0, 10.0), 10.0, places=6)
+        self.assertAlmostEqual(clipped_length_in_aabb(0.0, 20.0, 10.0, 20.0, 0.0, 0.0, 10.0, 10.0), 0.0, places=6)
+        # Mask validator rejects missing mask and forbidden stroke
+        self.assertEqual(validate_tight_cell_masks([{"label": "n2'", "tier": 3, "has_mask": True, "masked_strokes": ["compass_arc_0"]}]), [])
+        self.assertTrue(validate_tight_cell_masks([{"label": "n2'", "tier": 3, "has_mask": False, "masked_strokes": ["compass_arc_0"]}]))
+        self.assertTrue(validate_tight_cell_masks([{"label": "n2'", "tier": 3, "has_mask": True, "masked_strokes": ["locus_bp"]}]))
+
 
 if __name__ == "__main__":
     unittest.main()

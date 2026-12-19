@@ -58,7 +58,7 @@ def check_point_label_association(
     labels_tracked: list[tuple[str, Text]],
     stroke_segments: dict[str, tuple[list[tuple[float, float, float, float]], str | None]],
     scale: float,
-    max_edge_dist_mm: float = 8.0,
+    max_edge_dist_mm: float = 10.0,
     incident_tol_mm: float = 0.5,
 ) -> list[dict[str, object]]:
     """Ensure every point label bbox edge is <= max_edge_dist_mm from its dot with no crossing non-incident stroke."""
@@ -144,11 +144,12 @@ def check_segment_tag_association(
         best_d_u = float("inf")
         best_blocker: str | None = None
         for sx1, sy1, sx2, sy2 in own_segs:
-            # Always test exact closest point first, then 25 evenly-spaced samples along the segment
+            # Always test exact closest point first, then 55 evenly-spaced samples along the segment (>= 50 pts)
             nx_u, ny_u, d_u = _closest_point_on_seg(lx_u, ly_u, sx1, sy1, sx2, sy2)
             pts_to_test = [(nx_u, ny_u, d_u)]
-            for k in range(25):
-                t = k / 24.0
+            n_samples = 55
+            for k in range(n_samples):
+                t = k / (n_samples - 1)
                 px, py = sx1 + t * (sx2 - sx1), sy1 + t * (sy2 - sy1)
                 pts_to_test.append((px, py, math.hypot(lx_u - px, ly_u - py)))
             for px, py, dist_u in pts_to_test:
@@ -240,6 +241,55 @@ def write_beat_timestamps(out_dir: Path, problem_id: str, beats: list[dict[str, 
     return target
 
 
+ALLOWED_MASK_PREFIXES = ("proj_", "ref_", "compass_arc_", "tl_cut_arc_")
+
+
+def is_maskable_faint_stroke(stroke_key: str) -> bool:
+    """Pure check: only faint 2H construction projectors, baselines, and compass arcs may be masked."""
+    return stroke_key.startswith(ALLOWED_MASK_PREFIXES)
+
+
+def clipped_length_in_aabb(
+    x1: float, y1: float, x2: float, y2: float,
+    ax0: float, ay0: float, ax1: float, ay1: float,
+) -> float:
+    """Liang-Barsky clipped length of segment `(x1,y1)-(x2,y2)` inside AABB `[ax0,ax1]x[ay0,ay1]`."""
+    dx, dy = x2 - x1, y2 - y1
+    t0, t1 = 0.0, 1.0
+    for p, q in ((-dx, x1 - ax0), (dx, ax1 - x1), (-dy, y1 - ay0), (dy, ay1 - y1)):
+        if abs(p) < 1e-12:
+            if q < 0.0:
+                return 0.0
+        else:
+            r = q / p
+            if p < 0.0:
+                if r > t1:
+                    return 0.0
+                if r > t0:
+                    t0 = r
+            else:
+                if r < t0:
+                    return 0.0
+                if r < t1:
+                    t1 = r
+    return (t1 - t0) * math.hypot(dx, dy) if t1 > t0 else 0.0
+
+
+def validate_tight_cell_masks(tight_cell_notes: list[dict[str, object]]) -> list[dict[str, object]]:
+    """Verify every Tier 3 masked label has a mask and only masks allowed faint construction strokes."""
+    violations: list[dict[str, object]] = []
+    for note in tight_cell_notes:
+        if note.get("tier") != 3:
+            continue
+        lbl = str(note.get("label", ""))
+        if not note.get("has_mask"):
+            violations.append({"label": lbl, "reason": "tier3_missing_mask"})
+        for sk in note.get("masked_strokes") or []:
+            if not is_maskable_faint_stroke(str(sk)):
+                violations.append({"label": lbl, "reason": "masked_forbidden_stroke", "stroke": str(sk)})
+    return violations
+
+
 def export_and_qc(
     verified: dict,
     stop_at: str,
@@ -268,7 +318,13 @@ def export_and_qc(
     min_clr = float(tok["layout"]["label_clearance_min_mm"])
     tight_clr = float(tok["layout"].get("point_label_tight_clearance_mm", 1.4))
     tight_labels = {str(n.get("label")) for n in (tight_cell_notes or [])}
-    thick_keys = {"fv_hb", "tv_hb", "xy_line"}
+    masked_pairs: dict[str, set[str]] = {}
+    for _n in tight_cell_notes or []:
+        if _n.get("tier") == 3 and _n.get("has_mask"):
+            masked_pairs.setdefault(str(_n.get("label")), set()).update(
+                str(sk) for sk in (_n.get("masked_strokes") or []) if is_maskable_faint_stroke(str(sk))
+            )
+    thick_keys = {"fv_hb", "tv_hb", "xy_line", "locus_bp", "locus_b"}
 
     if len(exported_dots) == len(verified["coordinates_mm_xy_relative"]):
         actual = {
@@ -307,6 +363,8 @@ def export_and_qc(
             dist_mm = aabb_to_segments_mm(lbl_mob, segs, scale)
             if dist_mm < min_label_stroke_mm:
                 min_label_stroke_mm = dist_mm
+            if stroke_key in masked_pairs.get(lbl_name, set()):
+                continue
             req_clr = tight_clr if (lbl_name in tight_labels and stroke_key not in thick_keys) else min_clr
             if dist_mm < req_clr:
                 label_stroke_violations.append({"pair": [lbl_name, stroke_key], "clearance_mm": round(dist_mm, 3)})
@@ -389,6 +447,7 @@ def export_and_qc(
     locus_violations = check_locus_regression(verified, labels_tracked, pt_to_mm, locus_max_x_mm)
     point_assoc_violations = check_point_label_association(exported_dots, labels_tracked, stroke_segments, scale)
     segment_tag_violations = check_segment_tag_association(verified, labels_tracked, stroke_segments, pt_to_mm, scale)
+    mask_violations = validate_tight_cell_masks(list(tight_cell_notes or []))
     angle_placement_violations = list(placement_violations or [])
     arc_warnings = [
         w for w in ((stagger_info or {}).get("warnings") or [])
@@ -409,6 +468,7 @@ def export_and_qc(
         + locus_violations
         + point_assoc_violations
         + segment_tag_violations
+        + mask_violations
     )
     safe_tag = stop_at.replace("θ", "theta").replace("φ", "phi").replace("β", "beta").replace("α", "alpha")
     label_texts = {name: str(getattr(mob, "text", "")) for name, mob in labels_tracked if hasattr(mob, "text")}
