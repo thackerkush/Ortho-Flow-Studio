@@ -1,3 +1,0 @@
-exit_code=0
-QC reports scanned: 24 | angle_label_fallbacks: 3 [{'problem_id': 'ex4_q14', 'label': 'φ', 'report': 'scenes\\phase_1_lines_and_points\\ex4_q14\\qc_report_B5.json'}, {'problem_id': 'ex4_q14', 'label': 'φ', 'report': 'scenes\\phase_1_lines_and_points\\ex4_q14\\qc_report_B7.json'}, {'problem_id': 'ex4_q14', 'label': 'φ', 'report': 'scenes\\phase_1_lines_and_points\\ex4_q14\\qc_report_SLIDE_C.json'}] | warnings: 7
-CONSTRAINTS PASS (0 violations)
