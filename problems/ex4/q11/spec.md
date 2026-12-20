@@ -43,7 +43,7 @@ Line classes, colours, radii and label rules are NOT repeated here: see STANDARD
 | 5 | B5 | Project b2 to FV baseline through a' = b2' (a'b2' = FV = 80); compass centre a', r = 80 cuts the vertical projector through b at b' (60.00, -62.92). | 2H continuous arc | b2', b' |
 | 6 | B6 | Draw thin a'b' ; Locus of b' through b' (62.92 mm below XY). | 2H / Locus dash-dot | b', Locus of b' |
 | 7 | B3-θ | (derived) Compass centre a, r = ab = 100, swing b to TV baseline = b1; project to Locus of b' = b1' (100.00, -62.92); a'b1' = TL = 113.14; protractor reads θ = 27.89° at a'. | 2H faint | b1, b1', θ |
-| 8 | B7 | Re-stroke ONLY final a'b' and ab to HB; show α = 41.41° and β = 53.13°; RESULT card (appears only after all steps; bottom-right): TL = 113.14 mm; θ = 27.89° (to HP); a in quadrant IV; b in quadrant III; angle arcs are staggered and colour-matched (θ/φ inner, α/β outer), no leaders or arrows; tag FV, TV, TL. | HB | α, β, FV/TV/TL tags, RESULT |
+| 8 | B7 | Re-stroke ONLY final a'b' and ab to HB; show α = 41.41° and β = 53.13°; RESULT card (appears only after all steps; bottom-right): TL = 113.14 mm; θ = 27.89° (to HP); A in quadrant IV; B in quadrant III; angle arcs are staggered and colour-matched (θ/φ inner, α/β outer), no leaders or arrows; tag FV, TV, TL. | HB | α, β, FV/TV/TL tags, RESULT |
 | 9 | End A | Full white backdrop; unabbreviated step summary in 2 columns. | - | Step summary |
 | 10 | End B | Split GIVEN / RESULT slide. | - | GIVEN, RESULT |
 | 11 | End C | Remove STEP card, fade backdrop out to reveal the clean final figure. | - | - |

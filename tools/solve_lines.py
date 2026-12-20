@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """OrthoFlow Ex.4 straight-line solver (First Angle, mm).
 givens JSON -> problems/ex4/qNN/{verified.json, spec.md, ref.png}
-spec.md format v1 + routes for Q13-Q17 + faculty_sheet comparison; scene support per route; optional per-problem scale_cap; B8 traces only if asked (2026-12-20): follows docs/STANDARDS.md; verified.json schema unchanged.
+spec.md format v1 + routes for Q13-Q17 + faculty_sheet comparison; scene support per route; optional per-problem scale_cap; B8 traces only if asked; quadrant line uses uppercase space points (2026-12-20): follows docs/STANDARDS.md; verified.json schema unchanged.
 Usage: python tools/solve_lines.py --givens tools/givens/<file>.json --out problems/ex4 [--no-png]
 """
 import argparse, json, pathlib, re, sys
@@ -270,7 +270,7 @@ def result_lines(p, S, ends):
     for k in p["asked"]:
         if k in m: r.append(m[k])
         elif k == "B_pos": r += [f"{b}: {hp_t(S['zB'])}", f"{b}: {vp_t(S['yB'])}"]
-        elif k == "quadrants": r.append(f"{a} in quadrant {quad(S['yA'], S['zA'])}; {b} in quadrant {quad(S['yB'], S['zB'])}")
+        elif k == "quadrants": r.append(f"{a.upper()} in quadrant {quad(S['yA'], S['zA'])}; {b.upper()} in quadrant {quad(S['yB'], S['zB'])}")
     return r
 
 

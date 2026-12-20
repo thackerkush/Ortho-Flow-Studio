@@ -43,7 +43,7 @@ Line classes, colours, radii and label rules are NOT repeated here: see STANDARD
 | 5 | B6 | Vertical projector from q1 up to Locus of q' = q1' (100.00, 40.00); vertical projector from q2' to Locus of q = q2 (69.46, 50.00). | 2H | q1', q2 |
 | 6 | B3-θ | (derived) Join p'q1' = TL = 105.95; protractor reads θ = 19.29° at p'. | 2H faint | θ, TL |
 | 7 | B3-φ | (derived) Join pq2 = TL = 105.95; protractor reads φ = 49.03° at p. | 2H faint | φ, TL |
-| 8 | B7 | Re-stroke ONLY final p'q' and pq to HB; RESULT card (appears only after all steps; bottom-right): TL = 105.95 mm; θ = 19.29° (to HP); φ = 49.03° (to VP); p in quadrant I; q in quadrant II; angle arcs are staggered and colour-matched (θ/φ inner, α/β outer), no leaders or arrows; tag FV, TV, TL. | HB | α, β, FV/TV/TL tags, RESULT |
+| 8 | B7 | Re-stroke ONLY final p'q' and pq to HB; RESULT card (appears only after all steps; bottom-right): TL = 105.95 mm; θ = 19.29° (to HP); φ = 49.03° (to VP); P in quadrant I; Q in quadrant II; angle arcs are staggered and colour-matched (θ/φ inner, α/β outer), no leaders or arrows; tag FV, TV, TL. | HB | α, β, FV/TV/TL tags, RESULT |
 | 9 | End A | Full white backdrop; unabbreviated step summary in 2 columns. | - | Step summary |
 | 10 | End B | Split GIVEN / RESULT slide. | - | GIVEN, RESULT |
 | 11 | End C | Remove STEP card, fade backdrop out to reveal the clean final figure. | - | - |

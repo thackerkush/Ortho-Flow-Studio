@@ -19,6 +19,12 @@
 # tol: ex4_q10/q10_B3-φ.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q10/q10_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q10/q10_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q11/q11_B2.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q11/q11_B3-θ.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q11/q11_B3-φ.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q11/q11_B6.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q11/q11_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q11/q11_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q12/q12_B5.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q12/q12_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q13/q13_B3-α.png max_mean_abs=0.10 max_pct_diff_px=0.15
@@ -37,6 +43,12 @@
 # tol: ex4_q16/q16_B6.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q16/q16_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q16/q16_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q17/q17_B3-θ.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q17/q17_B3-φ.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q17/q17_B4.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q17/q17_B6.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q17/q17_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q17/q17_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # note: Intentional update: Q12 outer-sector angle-label candidate addition moved phi=45 deg label in Q6 B5/B7/SLIDE_C (204 px / 0.0885% diff vs pre-refactor; min clearance improved 2.005 -> 2.067 mm).
 # note: v1.2-arcs approved (sector containment + precomputed arc_radii)
 # note: v1.3-q07 approved (TL_TV_FV route, reusable B3-T1/B3-T2)
@@ -60,6 +72,12 @@ c6847b3ccb9f9a8856fbcf520841ab253420f4551e5d5a8acc1b13406a2a8a64  ex4_q10/q10_B3
 f7d1ae618f2677648ebb2ce676f65094cbc492b087e1c22cb46da10203538baa  ex4_q10/q10_B3-φ.png
 91b81162150fcc0b3cb87a11b10850a674d17725dfb4825fca24bcea7a01d278  ex4_q10/q10_B7.png
 5c49ef2a21b1738a64031a172be99bf9cf69395eaf44d52a47996da291b912ac  ex4_q10/q10_SLIDE_C.png
+32dbdd108effb26715bf5a1c281abfcd9e39e72058b4acc75039b0457ef2b4c2  ex4_q11/q11_B2.png
+46aebad5c19559c77dd6846546a4856fba80859ac724bcb7b035e45be1a5ef53  ex4_q11/q11_B3-θ.png
+e0945fdb48db1f1ffb92a41cfa9696522d3d881690265bfbbb734526c98c800b  ex4_q11/q11_B3-φ.png
+6ff7b6600efabdd3e18f2943c192bdafdf2809ebe1ba45b26e9a6725461a5b5f  ex4_q11/q11_B6.png
+2b3ca8c240225fe0bc94e975b066a5be92d43219c4b336704741a80e5e8a9b60  ex4_q11/q11_B7.png
+81aee03ebeddda43bc9025974c1967df0f1e0754160bffa3d876fbb497ee523f  ex4_q11/q11_SLIDE_C.png
 cce43b4b3b44c1761070195f7ca844b8ce2bd9b6ef36a7782d0b1409e4ccfd43  ex4_q12/q12_B5.png
 e3c0fe3f510676c693196ef3cdf3437abf15712865d5a40962dd70a08ec8aeb5  ex4_q12/q12_B7.png
 a66d963539a85cf548a78858ddf31594a43330fe528e41ae042c5557d04acbc6  ex4_q13/q13_B3-α.png
@@ -78,3 +96,9 @@ b1870783de39b94d2bcc30a0424b7bd69ffac4b963b1ac3dcd46db43e18e5544  ex4_q14/q14_SL
 e4054b2854d9cc89353bb2bdc3d1d1c68bf3a0db67e5cb62d2d9c0305cbf125e  ex4_q16/q16_B6.png
 2fe5eeb192abd9ab49ed9dde4016a3b35e40344831c8e6f1d41054e7331b6d11  ex4_q16/q16_B7.png
 ac2217e8f9cb446a2983584cce46d35af8613d4f64aa00aca03500a8d8170249  ex4_q16/q16_SLIDE_C.png
+a1553a79fd42bb65afa28da58c9728aa26ad50d6a72bbb8546650982dd86f089  ex4_q17/q17_B3-θ.png
+e66dde8983ad033e6942bb46b31fe19f7048a18870b070993b78d7bfbd0e6dc2  ex4_q17/q17_B3-φ.png
+bc4eb249792a9e8da735d6739771bcec2a5ecd8437def92cfb636b20662436ac  ex4_q17/q17_B4.png
+5889dd0087f9c36c6d5964a93f3f0ae3baf98615a1efed1160e43b5ccb60c4f6  ex4_q17/q17_B6.png
+60d353649245c207ed0a663429ff721429a204687af71451acc5876a1ce3e470  ex4_q17/q17_B7.png
+ca83fcce3d4a87f07365777312c712433d79f173c493ad711d0fdcce0ea3dc36  ex4_q17/q17_SLIDE_C.png
