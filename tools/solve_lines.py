@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """OrthoFlow Ex.4 straight-line solver (First Angle, mm).
 givens JSON -> problems/ex4/qNN/{verified.json, spec.md, ref.png}
-spec.md format v1 + routes for Q13-Q17 + faculty_sheet comparison; scene support per route (2026-12-17): follows docs/STANDARDS.md; verified.json schema unchanged.
+spec.md format v1 + routes for Q13-Q17 + faculty_sheet comparison; scene support per route; optional per-problem scale_cap; B8 traces only if asked (2026-12-20): follows docs/STANDARDS.md; verified.json schema unchanged.
 Usage: python tools/solve_lines.py --givens tools/givens/<file>.json --out problems/ex4 [--no-png]
 """
 import argparse, json, pathlib, re, sys
@@ -251,7 +251,7 @@ def frames(p, S, C, ends):
         l6 = ("B6", f"Draw thin {a}'{b}' ; Locus of {b}': horizontal through {b}' ({p_fv(zB)}).", "2H 1.5 / dash-dot", f"{b}', Locus of {b}'")
         dth = ("B3-θ", f"(derived) Compass centre {a}, r = {a}{b} = {TV}, swing {b} to the TV baseline = {b}1; project to Locus of {b}' = {b}1' {pt(c, b+chr(49)+chr(39))}; {a}'{b}1' = TL = {TL}; protractor reads θ = {th}° at {a}'.", "2H 1.5 faint", f"{b}1, {b}1', θ")
         out += [pm, l4, ar, l6, dth, fin]
-    if "quadrants" in p["asked"]:
+    if "traces" in p["asked"]:  # optional B8 (HT/VT traces): only when explicitly asked; quadrants alone are stated in RESULT
         T = S["traces"]; txt = []
         side = lambda x: f"{n(abs(x))} mm {'left' if x < 0 else 'right'} of the {a}'{a} projector" if abs(x) > EPS else f"on the {a}'{a} projector"
         if T["VT"]:
@@ -280,7 +280,7 @@ def build(p, out_dir, png=True):
     C = {rename(k, ends): [rnd(v[0]), rnd(v[1])] for k, v in S["raw"].items()}
     xs = [v[0] for v in C.values()]; ys = [v[1] for v in C.values()]
     H = max(ys) - min(ys); W = max(xs) - min(xs)
-    scale = rnd(min(0.05, 6.4 / H), 4)
+    scale = rnd(min(p.get("scale_cap", 0.05), 6.4 / H), 4)
     d = {"id": p["id"], "exercise": "Ex.4", "question": p["question"], "title": p["title"], "status": "AWAITING_FACULTY_CONFIRM",
          "projection": "first_angle", "units": "mm", "route": p["route"], "ends": ends,
          "problem_text": p["problem_text"], "given": p["given"], "asked": p["asked"],
@@ -321,8 +321,14 @@ def build(p, out_dir, png=True):
 IMPLEMENTED = ["B1", "B2", "B3-θ", "B3-φ", "B4", "B5", "B6", "B7"]  # Ex4LineScene frames per docs/STANDARDS.md section 5
 
 
-IMPLEMENTED_PATHS = {"TL_THETA_PHI": IMPLEMENTED,
-                     "TV_THETA_PHI": ["B1", "B2", "B3-TV", "B3-φ", "B4", "B5", "B6", "B7"]}  # routes implemented in Ex4LineScene (v1.1-q14)
+IMPLEMENTED_PATHS = {  # routes implemented in Ex4LineScene (through v1.5: Q6, Q7, Q8, Q10, Q12, Q13, Q14, Q16)
+    "TL_THETA_PHI": ["B1", "B2", "B3-θ", "B3-φ", "B4", "B5", "B6", "B7"],
+    "TL_TV_FV": ["B1", "B2", "B3-T1", "B3-T2", "B4", "B5", "B6", "B7"],
+    "TL_FV_BZ": ["B1", "B2", "B3-T2", "B4", "B5", "B6", "B3-θ", "B7"],
+    "TL_THETA_BETA": ["B1", "B2", "B3-θ", "B4", "B3-β", "B6", "B3-φ", "B7"],
+    "ALPHA_BETA_FV": ["B1", "B2", "B3-α", "B3-β", "B4", "B5", "B6", "B3-θ", "B3-φ", "B7"],
+    "TV_THETA_PHI": ["B1", "B2", "B3-TV", "B3-φ", "B4", "B5", "B6", "B7"],
+    "TL_FV_ALPHA": ["B1", "B2", "B3-α", "B3-T2", "B4", "B5", "B6", "B3-θ", "B7"]}
 
 
 def _wclass(w):

@@ -1,7 +1,7 @@
 # Ex.4 Q16 — AB, TL 90, FV 65 at 45 to XY, A in VP below HP, B in third quadrant
 
 STATUS: AWAITING_FACULTY_CONFIRM (faculty must confirm against the lab-manual answer) | route: TL_FV_ALPHA | First Angle, mm
-STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: PENDING: this route's frame path (B1 → B2 → B3-α → B3-T2 → B4 → B5 → B6 → B3-θ → B7) differs from the implemented Q6 path (B1 → B2 → B3-θ → B3-φ → B4 → B5 → B6 → B7); frames not implemented at all: B3-α, B3-T2 (see docs/frames_extension.md)
+STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: SUPPORTED by Ex4LineScene (route TL_FV_ALPHA)
 
 ## 1. Given & Required (Parameters)
 - Problem: The front view of a line AB, 90 mm long, measures 65 mm and is inclined at 45° to the XY line. The point A is 20 mm below the H.P. and in the V.P. The point B is in the third quadrant. Draw the projections of the line and find its inclinations with the H.P. and the V.P.

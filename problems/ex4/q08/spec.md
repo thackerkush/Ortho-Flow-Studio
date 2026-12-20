@@ -1,7 +1,7 @@
 # Ex.4 Q08 — TL 100, FV 75, A 50 above HP, B 20 above HP
 
 STATUS: AWAITING_FACULTY_CONFIRM (faculty must confirm against the lab-manual answer) | route: TL_FV_BZ | First Angle, mm
-STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: PENDING: this route's frame path (B1 → B2 → B3-T2 → B4 → B5 → B6 → B3-θ → B7) differs from the implemented Q6 path (B1 → B2 → B3-θ → B3-φ → B4 → B5 → B6 → B7); frames not implemented at all: B3-T2 (see docs/frames_extension.md)
+STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: SUPPORTED by Ex4LineScene (route TL_FV_BZ)
 
 ## 1. Given & Required (Parameters)
 - Problem: The front view of 100 mm long line AB measures 75 mm. A is 50 mm above H.P. and 25 mm in front of the V.P. B is 20 mm above H.P. Draw the projections of the line and find its inclinations with both the reference planes. Assume line AB to be in the first quadrant.

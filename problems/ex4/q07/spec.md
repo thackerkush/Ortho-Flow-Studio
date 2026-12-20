@@ -1,7 +1,7 @@
 # Ex.4 Q07 — TL 80, TV 65, FV 55, A in HP
 
 STATUS: AWAITING_FACULTY_CONFIRM (faculty must confirm against the lab-manual answer) | route: TL_TV_FV | First Angle, mm
-STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: PENDING: this route's frame path (B1 → B2 → B3-T1 → B3-T2 → B4 → B5 → B6 → B7) differs from the implemented Q6 path (B1 → B2 → B3-θ → B3-φ → B4 → B5 → B6 → B7); frames not implemented at all: B3-T1, B3-T2 (see docs/frames_extension.md)
+STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: SUPPORTED by Ex4LineScene (route TL_TV_FV)
 
 ## 1. Given & Required (Parameters)
 - Problem: The top view of an 80 mm long straight line AB, measures 65 mm, while the length of its front view is 55 mm. The end A is in the H.P. and 12 mm in front of the V.P. Draw the projections of the line and find its inclinations with the H.P. and the V.P. Assume line AB to be in the first quadrant.
@@ -25,7 +25,7 @@ A: in HP, 12 mm in front of VP (quadrant in HP, in front of VP (boundary I/IV)) 
 | b2 | 55.00 | -70.09 |
 
 Arcs: centre a' r = 55.0 (b2'→b'); centre a r = 65.0 (b1→b). Loci: b' at y = 46.64; b at y = -70.09.
-QC: sin²θ+sin²φ = 0.867187 (≤1) | recompute diff = 0.0 | given-checks pass = True
+QC: sin²θ+sin²φ = 0.867188 (≤1) | recompute diff = 0.0 | given-checks pass = True
 Faculty sheet (handwritten, reference only): MATCH | diffs {'theta': 0.66, 'phi': 1.43} (tolerance 2.0 mm / 3.0°) | This pack follows the question text, not the drawing.
 Step order: Intro → B1 → B2 → B3-T1 → B3-T2 → B4 → B5 → B6 → B7 → End A → End B → End C
 

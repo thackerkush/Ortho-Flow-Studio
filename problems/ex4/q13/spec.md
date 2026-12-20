@@ -1,7 +1,7 @@
 # Ex.4 Q13 — MN, FV 50, alpha 30, beta 40, M in first quadrant
 
 STATUS: AWAITING_FACULTY_CONFIRM (faculty must confirm against the lab-manual answer) | route: ALPHA_BETA_FV | First Angle, mm
-STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: PENDING: this route's frame path (B1 → B2 → B3-α → B3-β → B4 → B5 → B6 → B3-θ → B3-φ → B7) differs from the implemented Q6 path (B1 → B2 → B3-θ → B3-φ → B4 → B5 → B6 → B7); frames not implemented at all: B3-α, B3-β (see docs/frames_extension.md)
+STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: SUPPORTED by Ex4LineScene (route ALPHA_BETA_FV)
 
 ## 1. Given & Required (Parameters)
 - Problem: The front view and top view of a line MN is inclined at an angle of 30° and 40° respectively to reference line XY. The front view of line MN measures 50 mm. Point M is 15 mm above H.P. and 10 mm in front of V.P. Draw the projections of line MN and find its true length and true inclinations with the H.P. and the V.P. Assume line MN to be in the first quadrant.
@@ -52,4 +52,4 @@ Line classes, colours, radii and label rules are NOT repeated here: see STANDARD
 
 ## 4. Carried-over geometry rules (from v0; pending merge into STANDARDS.md)
 - Behind VP: TV plots ABOVE XY. Below HP: FV plots BELOW XY. A point on a plane (z = 0 or y = 0) sits ON XY and gets no zero dimension.
-- Scale = layout.scale_units_per_mm_max from verified.json (0.05 for this problem).
+- Scale = layout.scale_units_per_mm_max from verified.json (0.07 for this problem).

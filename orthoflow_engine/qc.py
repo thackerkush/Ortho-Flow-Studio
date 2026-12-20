@@ -356,15 +356,17 @@ def export_and_qc(
     }
     min_label_stroke_mm = float("inf")
     label_stroke_violations: list[dict[str, object]] = []
+    masked_pairs_list: list[list[str]] = []
     for lbl_name, lbl_mob in labels_tracked:
         for stroke_key, (segs, leader_owner) in stroke_segments.items():
             if leader_owner is not None and leader_owner == lbl_name:
                 continue
             dist_mm = aabb_to_segments_mm(lbl_mob, segs, scale)
+            if stroke_key in masked_pairs.get(lbl_name, set()):
+                masked_pairs_list.append([lbl_name, stroke_key])
+                continue
             if dist_mm < min_label_stroke_mm:
                 min_label_stroke_mm = dist_mm
-            if stroke_key in masked_pairs.get(lbl_name, set()):
-                continue
             req_clr = tight_clr if (lbl_name in tight_labels and stroke_key not in thick_keys) else min_clr
             if dist_mm < req_clr:
                 label_stroke_violations.append({"pair": [lbl_name, stroke_key], "clearance_mm": round(dist_mm, 3)})
@@ -494,6 +496,7 @@ def export_and_qc(
         "point_label_association_violations": point_assoc_violations,
         "segment_tag_association_violations": segment_tag_violations,
         "tight_cell_notes": list(tight_cell_notes or []),
+        "masked_pairs": masked_pairs_list,
         "arc_stagger": stagger_info or {},
         "instrument_overlaps": instrument_overlaps,
         "locus_regression_violations": locus_violations,

@@ -27,7 +27,8 @@
   "sheet": {
    "theta": 23,
    "phi": 36
-  }
+  },
+  "scale_cap": 0.07
  },
  {
   "id": "ex4_q14",

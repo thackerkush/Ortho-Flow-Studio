@@ -1,7 +1,7 @@
 # Ex.4 Q10 — TL 90, theta 45, TV at beta 50 to XY, A in VP
 
 STATUS: AWAITING_FACULTY_CONFIRM (faculty must confirm against the lab-manual answer) | route: TL_THETA_BETA | First Angle, mm
-STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: PENDING: this route's frame path (B1 → B2 → B3-θ → B4 → B3-β → B6 → B3-φ → B7) differs from the implemented Q6 path (B1 → B2 → B3-θ → B3-φ → B4 → B5 → B6 → B7); frames not implemented at all: B3-β (see docs/frames_extension.md)
+STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: SUPPORTED by Ex4LineScene (route TL_THETA_BETA)
 
 ## 1. Given & Required (Parameters)
 - Problem: A line AB, 90 mm long, is inclined at 45° to the H.P. and its top view makes an angle of 50° with the V.P. The end A is 10 mm above the H.P. and in the V.P. Draw its projections and find its true inclination with the V.P. Assume line AB to be in the first quadrant.
