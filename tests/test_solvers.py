@@ -109,22 +109,25 @@ class TestEx4Solvers(unittest.TestCase):
         self.assertIn("TL_THETA_PHI", IMPLEMENTED_ROUTES)
         self.assertIn("TL_TV_FV", IMPLEMENTED_ROUTES)
         self.assertIn("TL_FV_BZ", IMPLEMENTED_ROUTES)
+        self.assertIn("ENDPROJ_POS", IMPLEMENTED_ROUTES)
         self.assertIn("TL_THETA_BETA", IMPLEMENTED_ROUTES)
         self.assertIn("ENDPROJ_PHI", IMPLEMENTED_ROUTES)
         self.assertIn("ALPHA_BETA_FV", IMPLEMENTED_ROUTES)
         self.assertIn("TV_THETA_PHI", IMPLEMENTED_ROUTES)
+        self.assertIn("ENDPROJ_FV_THETA", IMPLEMENTED_ROUTES)
         self.assertIn("TL_FV_ALPHA", IMPLEMENTED_ROUTES)
         self.assertIn("PHI_TV_BY", IMPLEMENTED_ROUTES)
+        self.assertEqual(len(IMPLEMENTED_ROUTES), 11)
         self.assertEqual(validate_route("TL_TV_FV")["problems"], ["Q7"])
         self.assertEqual(validate_route("TL_FV_BZ")["problems"], ["Q8"])
+        self.assertEqual(validate_route("ENDPROJ_POS")["problems"], ["Q9"])
         self.assertEqual(validate_route("TL_THETA_BETA")["problems"], ["Q10"])
         self.assertEqual(validate_route("ENDPROJ_PHI")["problems"], ["Q11"])
         self.assertEqual(validate_route("ALPHA_BETA_FV")["problems"], ["Q13"])
         self.assertEqual(validate_route("TV_THETA_PHI")["problems"], ["Q14"])
+        self.assertEqual(validate_route("ENDPROJ_FV_THETA")["problems"], ["Q15"])
         self.assertEqual(validate_route("TL_FV_ALPHA")["problems"], ["Q16"])
         self.assertEqual(validate_route("PHI_TV_BY")["problems"], ["Q17"])
-        with self.assertRaises(NotImplementedError):
-            validate_route("ENDPROJ_POS")
         with self.assertRaises(ValueError) as ctx:
             validate_route("UNKNOWN_ROUTE")
         self.assertIn("TL_THETA_PHI", str(ctx.exception))
@@ -165,7 +168,7 @@ class TestEx4Solvers(unittest.TestCase):
 
         tok = load_tokens()
         arc_data = load_arc_radii()
-        for req_pid in ("ex4_q07", "ex4_q08", "ex4_q10", "ex4_q11", "ex4_q13", "ex4_q16", "ex4_q17"):
+        for req_pid in ("ex4_q07", "ex4_q08", "ex4_q09", "ex4_q10", "ex4_q11", "ex4_q13", "ex4_q15", "ex4_q16", "ex4_q17"):
             self.assertIn(req_pid, arc_data, f"Missing arc_radii.json entry for {req_pid}")
         role_map = {"theta": "θ", "phi": "φ", "alpha": "α", "beta": "β"}
         for vp in sorted(PROBLEMS_DIR.glob("q*/verified.json")):
@@ -258,6 +261,41 @@ class TestEx4Solvers(unittest.TestCase):
         self.assertIn("φ = 30° to VP", g17)
         self.assertIn("TV = 60 mm", g17)
         self.assertIn("B: 20 mm in front of VP", g17)
+
+    def test_given_and_result_q09_and_q15(self) -> None:
+        import re
+        from orthoflow_engine.geometry import format_given_summary, format_result_lines
+
+        v9 = json.loads((PROBLEMS_DIR / "q09" / "verified.json").read_text(encoding="utf-8"))
+        self.assertEqual(v9["ends"], ["p", "q"])
+        g9 = format_given_summary(v9)
+        self.assertIn("End proj = 60 mm", g9)
+        self.assertIn("P:", g9)
+        self.assertIn("Q:", g9)
+        self.assertNotIn("A:", g9)
+        self.assertNotIn("B:", g9)
+        r9 = "\n".join(format_result_lines(v9))
+        self.assertIn("P in quadrant I; Q in quadrant II", r9)
+        q9_dir = REPO_ROOT / "scenes" / "phase_1_lines_and_points" / "ex4_q09"
+        for rp in sorted(q9_dir.glob("qc_report_*.json")):
+            rep = json.loads(rp.read_text(encoding="utf-8"))
+            for name, txt in rep.get("label_texts", {}).items():
+                if name in ("Given", "STEPS", "RESULT"):
+                    self.assertNotRegex(txt, r"\b(a'|b'|a'b'|ab|a1'|b1'|a2'|b2')\b|Locus of b|\bA:|\bB:", f"{rp.name} {name}: {txt!r}")
+                elif name.startswith("Locus of "):
+                    self.assertIn("Locus of q", name, f"{rp.name} locus name: {name!r}")
+                else:
+                    self.assertNotRegex(name, re.compile(r"\b(a'|b'|a1'|b1'|a2'|b2'|a1|b1|a2|b2|a|b)\b|Locus of b|A:|B:"), f"{rp.name} label key: {name!r}")
+
+        v11 = json.loads((PROBLEMS_DIR / "q11" / "verified.json").read_text(encoding="utf-8"))
+        self.assertIn("A in quadrant IV; B in quadrant III", format_result_lines(v11))
+
+        v15 = json.loads((PROBLEMS_DIR / "q15" / "verified.json").read_text(encoding="utf-8"))
+        g15 = format_given_summary(v15)
+        self.assertIn("End proj = 70 mm", g15)
+        self.assertIn("FV = 90 mm", g15)
+        self.assertIn("θ = 30° to HP", g15)
+        self.assertEqual(v15["quadrants"]["B"], "IV")
 
 
 if __name__ == "__main__":

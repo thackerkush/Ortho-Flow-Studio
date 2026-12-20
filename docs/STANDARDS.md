@@ -36,12 +36,12 @@ Machine-readable tokens live in `.agent/skills/orthoflow/core/style_tokens.json`
 | `TL_THETA_PHI` (Q6, Q12) | `B1 → B2 → B3-θ → B3-φ → B4 → B5 → B6 → B7` | Implemented (`Ex4LineScene`) |
 | `TL_TV_FV` (Q7) | `B1 → B2 → B3-T1 → B3-T2 → B4 → B5 → B6 → B7` | Implemented (`Ex4LineScene`) |
 | `TL_FV_BZ` (Q8) | `B1 → B2 → B3-T2 → B4 → B5 → B6 → B3-θ → B7` | Implemented (`Ex4LineScene`) |
-| `ENDPROJ_POS` (Q9) | `B1 → B2 → B4 → B5 → B6 → B3-θ → B3-φ → B7 → B8` | Pending (post-B6 `B3-θ/φ`, `B8`) |
+| `ENDPROJ_POS` (Q9) | `B1 → B2 → B4 → B5 → B6 → B3-θ → B3-φ → B7` | Implemented (`Ex4LineScene`) |
 | `TL_THETA_BETA` (Q10) | `B1 → B2 → B3-θ → B4 → B3-β → B6 → B3-φ → B7` | Implemented (`Ex4LineScene`) |
 | `ENDPROJ_PHI` (Q11) | `B1 → B2 → B4 → B3-φ → B5 → B6 → B3-θ → B7` | Implemented (`Ex4LineScene`) |
 | `ALPHA_BETA_FV` (Q13) | `B1 → B2 → B3-α → B3-β → B4 → B5 → B6 → B3-θ → B3-φ → B7` | Implemented (`Ex4LineScene`) |
 | `TV_THETA_PHI` (Q14) | `B1 → B2 → B3-TV → B3-φ → B4 → B5 → B6 → B7` | Implemented (`Ex4LineScene`) |
-| `ENDPROJ_FV_THETA` (Q15) | `B1 → B2 → B3-θ → B4 → B5 → B3-φ → B7` | Pending (`B2` variant, order) |
+| `ENDPROJ_FV_THETA` (Q15) | `B1 → B2 → B3-θ → B4 → B5 → B3-φ → B7` | Implemented (`Ex4LineScene`) |
 | `TL_FV_ALPHA` (Q16) | `B1 → B2 → B3-α → B3-T2 → B4 → B5 → B6 → B3-θ → B7` | Implemented (`Ex4LineScene`) |
 | `PHI_TV_BY` (Q17) | `B1 → B2 → B3-φ → B4 → B5 → B6 → B3-θ → B7` | Implemented (`Ex4LineScene`) |
 
