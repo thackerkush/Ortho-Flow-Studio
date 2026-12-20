@@ -38,12 +38,12 @@ Machine-readable tokens live in `.agent/skills/orthoflow/core/style_tokens.json`
 | `TL_FV_BZ` (Q8) | `B1 → B2 → B3-T2 → B4 → B5 → B6 → B3-θ → B7` | Implemented (`Ex4LineScene`) |
 | `ENDPROJ_POS` (Q9) | `B1 → B2 → B4 → B5 → B6 → B3-θ → B3-φ → B7 → B8` | Pending (post-B6 `B3-θ/φ`, `B8`) |
 | `TL_THETA_BETA` (Q10) | `B1 → B2 → B3-θ → B4 → B3-β → B6 → B3-φ → B7` | Implemented (`Ex4LineScene`) |
-| `ENDPROJ_PHI` (Q11) | `B1 → B2 → B4 → B3-φ → B5 → B6 → B3-θ → B7 → B8` | Pending (order, post-B6 `B3-θ`, `B8`) |
+| `ENDPROJ_PHI` (Q11) | `B1 → B2 → B4 → B3-φ → B5 → B6 → B3-θ → B7` | Implemented (`Ex4LineScene`) |
 | `ALPHA_BETA_FV` (Q13) | `B1 → B2 → B3-α → B3-β → B4 → B5 → B6 → B3-θ → B3-φ → B7` | Implemented (`Ex4LineScene`) |
 | `TV_THETA_PHI` (Q14) | `B1 → B2 → B3-TV → B3-φ → B4 → B5 → B6 → B7` | Implemented (`Ex4LineScene`) |
 | `ENDPROJ_FV_THETA` (Q15) | `B1 → B2 → B3-θ → B4 → B5 → B3-φ → B7` | Pending (`B2` variant, order) |
 | `TL_FV_ALPHA` (Q16) | `B1 → B2 → B3-α → B3-T2 → B4 → B5 → B6 → B3-θ → B7` | Implemented (`Ex4LineScene`) |
-| `PHI_TV_BY` (Q17) | `B1 → B2 → B3-φ → B4 → B5 → B6 → B3-θ → B7` | Pending (order, TV radius, post-B6 `B3-θ`) |
+| `PHI_TV_BY` (Q17) | `B1 → B2 → B3-φ → B4 → B5 → B6 → B3-θ → B7` | Implemented (`Ex4LineScene`) |
 
 ## 7. Pack Schema (`problems/ex4/qNN/`, `schema_version` `"1.0"`)
 - **`verified.json` fields read by `ex4_line_scene.py`:**

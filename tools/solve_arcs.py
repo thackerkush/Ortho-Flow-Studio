@@ -626,11 +626,11 @@ def solve_problem_arcs(verified: dict[str, Any], tok: dict[str, Any]) -> dict[st
     cand_set = {(r_th, r_ph, r_al, r_be) for r_th, r_ph, r_al, r_be, _, _ in candidates}
     seed_list = [DEFAULT_RADII] + [
         (DEFAULT_RADII[0] + dt, DEFAULT_RADII[1] + dp, DEFAULT_RADII[2] + da, DEFAULT_RADII[3] + db)
-        for da in (0, 2, 4, 6, 8, -2, -4)
-        for db in (0, 2, 4, -2)
-        for dt in (0, -2, 2, -4, 4)
-        for dp in (0, -2, 2)
-        if abs(dt) + abs(dp) <= 4
+        for da in (0, 2, 4, 6, 8, 10, 12, 14, -2, -4)
+        for db in (0, 2, 4, 6, 8, -2, -4, -6, -8)
+        for dt in (0, -2, 2, -4, 4, 6, 8, 10, 12, 14)
+        for dp in (0, -2, 2, -4, 4, -6, 6)
+        if abs(dt) + abs(dp) <= 16
     ]
     for t4 in seed_list:
         if t4 in cand_set and t4 not in seen_t:
@@ -642,14 +642,14 @@ def solve_problem_arcs(verified: dict[str, Any], tok: dict[str, Any]) -> dict[st
         if (is_even or d_def <= 6) and t4 not in seen_t:
             seen_t.add(t4)
             prioritized.append(t4)
-        if len(prioritized) >= 160:
+        if len(prioritized) >= 600:
             break
     for r_th, r_ph, r_al, r_be, _, _ in candidates:
         t4 = (r_th, r_ph, r_al, r_be)
         if t4 not in seen_t:
             seen_t.add(t4)
             prioritized.append(t4)
-        if len(prioritized) >= 220:
+        if len(prioritized) >= 900:
             break
 
     best_res: dict[str, Any] | None = None

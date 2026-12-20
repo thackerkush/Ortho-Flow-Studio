@@ -229,6 +229,8 @@ def format_given_summary(verified: dict) -> str:
         lines.append(f"FV = {g['FV']} mm")
     if "TV" in g:
         lines.append(f"TV = {g['TV']} mm")
+    if "dx" in g:
+        lines.append(f"End proj = {g['dx']} mm")
     if "A" in g:
         a_info = g["A"]
         z = a_info.get("z", 0)

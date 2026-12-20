@@ -9,7 +9,7 @@ Modular BIS SP-46 / ADTW Study video pipeline for 102ES Engineering Graphics (Ex
 - `orthoflow_engine/`: Lazy Manim-free-at-import package (`tokens.py`, `instruments.py`, `geometry.py`, `labels.py`, `slides.py`, `qc.py`).
 - `scenes/phase_1_lines_and_points/ex4_line_scene.py`: Slim parameterized `Ex4LineScene`.
 - `scenes/assets/`: Calibrated SVGs (`adtw_*.svg`, no `<text>` tags) & `adtw_instruments.py`.
-- `goldens/` & `goldens/MANIFEST.sha256`: Approved `640x360` golden keyframes (`ex4_q06`, `ex4_q07`, `ex4_q08`, `ex4_q10`, `ex4_q12`, `ex4_q14`) and per-file tolerances (updated only by `tools/approve_golden.py`).
+- `goldens/` & `goldens/MANIFEST.sha256`: Approved `640x360` golden keyframes (`ex4_q06`, `ex4_q07`, `ex4_q08`, `ex4_q10`, `ex4_q12`, `ex4_q13`, `ex4_q14`, `ex4_q16`) and per-file tolerances (updated only by `tools/approve_golden.py`).
 - `tools/`: `solve_lines.py` (R/O), `diff_actual.py` (R/O), `solve_arcs.py`, `approve_golden.py`, `verify_constraints.py`, `doctor.py`, `render.py`, `push_review.py`, `test_all.py`.
 - `problems/ex4/qNN/`: `verified.json` (R/O geometry), `spec.md`, `ref.png`, and `_index.json`.
 - `voiceovers/<problem_id>/`: Future voiceover assets (`script.md`, audio, optional `.srt`; see `docs/ROADMAP.md`).
@@ -23,12 +23,12 @@ Modular BIS SP-46 / ADTW Study video pipeline for 102ES Engineering Graphics (Ex
 | `TL, FV, A, B.z` | `TL_FV_BZ` | Q8 | `B1→B2→B3-T2→B4→B5→B6→B3-θ→B7` | **Implemented** (`Ex4LineScene`) |
 | `dx, A, B` | `ENDPROJ_POS` | Q9 | `B1→B2→B4→B5→B6→B3-θ→B3-φ→B7→B8` | Pending (post-B6 `B3-θ/φ`, `B8`) |
 | `TL, θ, β, A` | `TL_THETA_BETA` | Q10 | `B1→B2→B3-θ→B4→B3-β→B6→B3-φ→B7` | **Implemented** (`Ex4LineScene`) |
-| `dx, φ, A, B.y` | `ENDPROJ_PHI` | Q11 | `B1→B2→B4→B3-φ→B5→B6→B3-θ→B7→B8` | Pending (order, post-B6 `B3-θ`, `B8`) |
+| `dx, φ, A, B.y` | `ENDPROJ_PHI` | Q11 | `B1→B2→B4→B3-φ→B5→B6→B3-θ→B7` | **Implemented** (`Ex4LineScene`) |
 | `α, β, FV, A` | `ALPHA_BETA_FV` | Q13 | `B1→B2→B3-α→B3-β→B4→B5→B6→B3-θ→B3-φ→B7` | **Implemented** (`Ex4LineScene`) |
 | `TV, θ, φ, A` | `TV_THETA_PHI` | Q14 | `B1→B2→B3-TV→B3-φ→B4→B5→B6→B7` | **Implemented** (`Ex4LineScene`) |
 | `dx, FV, θ, A` | `ENDPROJ_FV_THETA` | Q15 | `B1→B2→B3-θ→B4→B5→B3-φ→B7` | Pending (`B2` variant, order) |
 | `TL, FV, α, A` | `TL_FV_ALPHA` | Q16 | `B1→B2→B3-α→B3-T2→B4→B5→B6→B3-θ→B7` | **Implemented** (`Ex4LineScene`) |
-| `φ, TV, A, B.y` | `PHI_TV_BY` | Q17 | `B1→B2→B3-φ→B4→B5→B6→B3-θ→B7` | Pending (order, TV radius) |
+| `φ, TV, A, B.y` | `PHI_TV_BY` | Q17 | `B1→B2→B3-φ→B4→B5→B6→B3-θ→B7` | **Implemented** (`Ex4LineScene`) |
 
 ## How to Add a Route or Family
 1. Add givens entry to `tools/givens/*.json` and run `tools/solve_lines.py` (pack owner) to emit `verified.json`, `spec.md`, `ref.png`.
@@ -36,7 +36,8 @@ Modular BIS SP-46 / ADTW Study video pipeline for 102ES Engineering Graphics (Ex
 3. Add expected values to `tests/expected_ex4.json` and tests in `tests/test_solvers.py`, render keyframes via `tools/render.py --keyframes --stop-at B5 B7 SLIDE_A SLIDE_B SLIDE_C --contact-sheet`, verify `diff_actual.py` (`DIFF PASS`), then approve goldens with `tools/approve_golden.py`.
 
 ## Changelog
-- **wip/q13-q16:** Implemented routes `ALPHA_BETA_FV` (Q13, `ends=["m","n"]`) and `TL_FV_ALPHA` (Q16, quadrant III), added reusable `B3-α` and route-aware `B3-β`, generalized `format_given_summary`/`format_result_lines` for `ends`, and solved `ex4_q13`/`ex4_q16` arc radii.
+- **wip/q17-q11:** Implemented routes `PHI_TV_BY` (Q17) and `ENDPROJ_PHI` (Q11, pack v2.3 no `B8`), added `dx` (`End proj`) to `format_given_summary`, and solved `ex4_q17` arc radii.
+- **v1.7 (`v1.5-q13-q16`):** Implemented `ALPHA_BETA_FV` (Q13) and `TL_FV_ALPHA` (Q16), added line-of-sight association rules, auto-fit, Tier 3 masked-label support (`masked_pairs` excluded from `min_clearance_mm`), and approved Q13/Q16 goldens.
 - **v1.6 (`v1.4-q08-q10`):** Implemented routes `TL_FV_BZ` (Q8) and `TL_THETA_BETA` (Q10), added reusable derived-angle `B3-θ`/`B3-φ` blocks and `B3-β`, approved Q8/Q10 goldens.
 - **v1.5 (`v1.3-q07`):** Implemented route `TL_TV_FV` (Ex.4 Q7, reusable `B3-T1`/`B3-T2` blocks), approved Q7 goldens, made golden integration tests opt-in via `ORTHOFLOW_INTEGRATION=1`, and added `tools/test_all.py` (`--fast`/`--full`).
 - **v1.4 (`v1.2-arcs`):** Enforced sector containment (`label_side`), `=value` label text rule for given angles only, always-drawn `α`/`β`, precomputed per-problem radii (`tools/solve_arcs.py` → `core/arc_radii.json`), and expanded goldens to Q6, Q12, Q14 (`goldens/MANIFEST.sha256`).

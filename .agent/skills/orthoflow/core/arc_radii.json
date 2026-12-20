@@ -104,6 +104,30 @@
     "warnings": [],
     "solve_seconds": 9.895
   },
+  "ex4_q11": {
+    "problem_id": "ex4_q11",
+    "theta": 34,
+    "phi": 26,
+    "alpha": 44,
+    "beta": 50,
+    "score": {
+      "violations": 0,
+      "full_given": 1,
+      "total_given": 1,
+      "min_clearance_mm": 2.029,
+      "default_dist_mm": 30,
+      "min_arc_gap_mm": 4.877
+    },
+    "stages": {
+      "\u03c6": "a",
+      "\u03b8": "a",
+      "\u03b1": "a",
+      "\u03b2": "a"
+    },
+    "fallbacks": [],
+    "warnings": [],
+    "solve_seconds": 8.884
+  },
   "ex4_q12": {
     "problem_id": "ex4_q12",
     "theta": 18,
@@ -215,5 +239,29 @@
     "fallbacks": [],
     "warnings": [],
     "solve_seconds": 6.607
+  },
+  "ex4_q17": {
+    "problem_id": "ex4_q17",
+    "theta": 20,
+    "phi": 24,
+    "alpha": 36,
+    "beta": 42,
+    "score": {
+      "violations": 0,
+      "full_given": 1,
+      "total_given": 1,
+      "min_clearance_mm": 2.426,
+      "default_dist_mm": 2,
+      "min_arc_gap_mm": 7.305
+    },
+    "stages": {
+      "\u03c6": "a",
+      "\u03b8": "a",
+      "\u03b1": "a",
+      "\u03b2": "a"
+    },
+    "fallbacks": [],
+    "warnings": [],
+    "solve_seconds": 6.539
   }
 }
