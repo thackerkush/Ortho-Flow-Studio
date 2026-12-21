@@ -20,8 +20,9 @@ from pathlib import Path, PurePosixPath
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = REPO_ROOT / "remote.local.json"
 SSH_BASE_OPTS = ("-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new")
-UPLOAD_EXCLUDES = {".git", "media", "renders", "__pycache__", "goldens", "remote.local.json", ".venv", "venv"}
-REQUIRED_KEYS = ("host", "port", "user", "key_path", "remote_dir")
+UPLOAD_EXCLUDES = {".git", "media", "renders", "adtw_references", "__pycache__", "goldens", "remote.local.json", ".venv", "venv"}
+UPLOAD_EXCLUDE_REL = {".agent/skills/watch", ".agent/skills/rea-video"}
+REQUIRED_KEYS = ("host", "port", "user", "remote_dir")
 VALID_TRANSPORTS = ("ssh-stream", "scp")
 PART_SIZE_BYTES = 50 * 1024 * 1024  # 50 MiB chunk threshold for resumable ssh-stream transfers
 IBSSH_RE = re.compile(r"ibssh_[A-Za-z0-9]+")
@@ -210,7 +211,7 @@ def load_config(config_path: Path = DEFAULT_CONFIG) -> RemoteConfig:
         host=str(raw["host"]).strip(),
         port=port,
         user=user,
-        key_path=str(raw["key_path"]).strip(),
+        key_path=str(raw.get("key_path") or "").strip(),
         remote_dir=remote_dir,
         transport=transport,
         keyframe_workers=max(1, int(raw.get("keyframe_workers", 3))),
@@ -222,11 +223,12 @@ def load_config(config_path: Path = DEFAULT_CONFIG) -> RemoteConfig:
 
 def build_ssh_cmd(cfg: RemoteConfig, remote_command: str, non_tty: bool = True) -> list[str]:
     tty_flag = ["-T"] if non_tty else []
+    key_args = ["-i", cfg.key_path] if cfg.key_path else []
     return [
         "ssh",
         *tty_flag,
         *SSH_BASE_OPTS,
-        "-i", cfg.key_path,
+        *key_args,
         "-p", str(cfg.port),
         f"{cfg.user}@{cfg.host}",
         remote_command,
@@ -234,11 +236,12 @@ def build_ssh_cmd(cfg: RemoteConfig, remote_command: str, non_tty: bool = True) 
 
 
 def build_scp_to_cmd(cfg: RemoteConfig, local_path: Path, remote_path: str) -> list[str]:
+    key_args = ["-i", cfg.key_path] if cfg.key_path else []
     return [
         "scp",
         "-O",
         *SSH_BASE_OPTS,
-        "-i", cfg.key_path,
+        *key_args,
         "-P", str(cfg.port),
         str(local_path),
         f"{cfg.user}@{cfg.host}:{remote_path}",
@@ -246,11 +249,12 @@ def build_scp_to_cmd(cfg: RemoteConfig, local_path: Path, remote_path: str) -> l
 
 
 def build_scp_from_cmd(cfg: RemoteConfig, remote_path: str, local_path: Path) -> list[str]:
+    key_args = ["-i", cfg.key_path] if cfg.key_path else []
     return [
         "scp",
         "-O",
         *SSH_BASE_OPTS,
-        "-i", cfg.key_path,
+        *key_args,
         "-P", str(cfg.port),
         f"{cfg.user}@{cfg.host}:{remote_path}",
         str(local_path),
@@ -300,18 +304,24 @@ def is_safe_rel_path(member_name: str) -> bool:
 
 
 def pack_upload_tar(repo_root: Path, out_tar: Path) -> tuple[Path, str]:
-    """Create a working-tree tar.gz excluding caches, .git, goldens/, and remote.local.json."""
+    """Create a working-tree tar.gz excluding caches, .git, external clones, goldens/, and remote.local.json."""
+    import os
+
     out_tar.parent.mkdir(parents=True, exist_ok=True)
     with tarfile.open(out_tar, "w:gz") as tf:
-        for item in sorted(repo_root.rglob("*")):
-            if not item.is_file():
-                continue
-            rel = item.relative_to(repo_root)
-            if any(part in UPLOAD_EXCLUDES for part in rel.parts):
-                continue
-            if item.suffix == ".pyc":
-                continue
-            tf.add(item, arcname=rel.as_posix())
+        for root, dirs, files in os.walk(repo_root):
+            rel_root = Path(root).relative_to(repo_root).as_posix()
+            dirs[:] = sorted(
+                d for d in dirs
+                if d not in UPLOAD_EXCLUDES
+                and (f"{rel_root}/{d}" if rel_root != "." else d) not in UPLOAD_EXCLUDE_REL
+            )
+            for fname in sorted(files):
+                if fname == "remote.local.json" or fname.endswith(".pyc"):
+                    continue
+                item = Path(root) / fname
+                rel_posix = item.relative_to(repo_root).as_posix()
+                tf.add(item, arcname=rel_posix)
     return out_tar, sha256_file(out_tar)
 
 
