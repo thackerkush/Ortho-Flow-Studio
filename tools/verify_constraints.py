@@ -296,6 +296,7 @@ def check_pack(pack_path: Path, errors: list[str]) -> None:
 
 SECRET_KEY_RE = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")
 SECRET_PW_RE = re.compile(r"(?i)\b(?:password|passwd|ssh_pass)\s*[:=]\s*['\"][^'\"]+['\"]")
+SECRET_IBSSH_RE = re.compile(r"ibssh_(?!REPLACE|YOUR|\*)[a-z0-9]+")
 SECRET_SKIP_DIRS = {".git", "media", "renders", "goldens", "__pycache__", ".venv", "venv"}
 SECRET_EXTS = {".py", ".sh", ".json", ".md", ".txt", ".yml", ".yaml", ".toml", ".cfg", ".ini"}
 
@@ -325,6 +326,8 @@ def check_secrets_and_remote_ignore(errors: list[str]) -> None:
                 errors.append(f"{rel}: contains a private key block")
             if SECRET_PW_RE.search(txt):
                 errors.append(f"{rel}: contains a hardcoded password literal")
+            if SECRET_IBSSH_RE.search(txt):
+                errors.append(f"{rel}: contains an unredacted ibssh_ token")
 
 
 def main() -> int:

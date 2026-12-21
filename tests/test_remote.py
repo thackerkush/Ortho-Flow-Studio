@@ -14,8 +14,8 @@ from tools import remote as rem
 class FakeTransport(rem.Transport):
     """Records SSH/SCP commands and returns canned responses."""
 
-    def __init__(self, responses: list[rem.CmdResult] | None = None) -> None:
-        super().__init__(dry_run=False)
+    def __init__(self, responses: list[rem.CmdResult] | None = None, secret_user: str | None = None) -> None:
+        super().__init__(dry_run=False, secret_user=secret_user)
         self._responses = list(responses or [])
 
     def run(self, cmd: list[str], check: bool = True) -> rem.CmdResult:
@@ -23,21 +23,26 @@ class FakeTransport(rem.Transport):
         if self._responses:
             res = self._responses.pop(0)
             if check and res.returncode != 0:
-                raise RuntimeError(f"Fake failure: {cmd}")
+                raise RuntimeError(f"Fake failure: {self._fmt(cmd)}")
             return res
         return rem.CmdResult(0, "", "")
 
 
+MOCK_USER = "ibssh_" + "secret123abc"
+
+
 def _write_cfg(path: Path, **overrides: object) -> Path:
     data = {
-        "host": "vps.invalid",
+        "host": "ssh.instabox.sh",
         "port": 2222,
-        "user": "orthoflow",
+        "user": MOCK_USER,
         "key_path": "/tmp/fake_key",
-        "remote_dir": "~/orthoflow",
+        "remote_dir": "/data/orthoflow",
+        "transport": "ssh-stream",
         "keyframe_workers": 3,
         "video_workers": 2,
         "min_free_ram_gb": 1.5,
+        "min_free_disk_gb": 3.0,
     }
     data.update(overrides)
     path.write_text(json.dumps(data), encoding="utf-8")
@@ -50,33 +55,57 @@ class TestRemoteOffload(unittest.TestCase):
             rc = rem.main(["--config", str(Path(td) / "missing.json"), "doctor"])
             self.assertEqual(rc, 1)
 
-    def test_config_validation_rejects_root_and_bad_port(self) -> None:
+    def test_config_validation_rejects_root_bad_port_and_bad_transport(self) -> None:
         with tempfile.TemporaryDirectory() as td:
-            p = _write_cfg(Path(td) / "cfg.json", user="root")
-            with self.assertRaises(ValueError):
-                rem.load_config(p)
-            p2 = _write_cfg(Path(td) / "cfg2.json", port=70000)
-            with self.assertRaises(ValueError):
-                rem.load_config(p2)
-            p3 = _write_cfg(Path(td) / "cfg3.json", remote_dir="../escape")
-            with self.assertRaises(ValueError):
-                rem.load_config(p3)
+            for kw in ({"user": "root"}, {"port": 70000}, {"remote_dir": "../escape"}, {"transport": "ftp"}):
+                p = _write_cfg(Path(td) / f"cfg_{next(iter(kw))}.json", **kw)
+                with self.assertRaises(ValueError):
+                    rem.load_config(p)
 
-    def test_ssh_and_scp_command_construction(self) -> None:
+    def test_ssh_stream_and_scp_o_command_construction(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             cfg = rem.load_config(_write_cfg(Path(td) / "cfg.json"))
             ssh_cmd = rem.build_ssh_cmd(cfg, "echo hi")
-            self.assertEqual(ssh_cmd[0], "ssh")
+            self.assertEqual(ssh_cmd[:2], ["ssh", "-T"])
             self.assertIn("BatchMode=yes", ssh_cmd)
             self.assertIn("StrictHostKeyChecking=accept-new", ssh_cmd)
             self.assertIn("-p", ssh_cmd)
             self.assertIn("2222", ssh_cmd)
-            self.assertIn("orthoflow@vps.invalid", ssh_cmd)
 
-            scp_cmd = rem.build_scp_to_cmd(cfg, Path("a.tar.gz"), "~/orthoflow/a.tar.gz")
-            self.assertEqual(scp_cmd[0], "scp")
+            scp_cmd = rem.build_scp_to_cmd(cfg, Path("a.tar.gz"), "/data/orthoflow/a.tar.gz")
+            self.assertEqual(scp_cmd[:2], ["scp", "-O"])
             self.assertIn("-P", scp_cmd)
             self.assertIn("2222", scp_cmd)
+
+    def test_redact_secrets_masks_token(self) -> None:
+        raw = f"ssh -T -p 2222 {MOCK_USER}@ssh.instabox.sh"
+        red = rem.redact_secrets(raw, MOCK_USER)
+        self.assertNotIn("secret123abc", red)
+        self.assertIn("ibssh_***@ssh.instabox.sh", red)
+
+    def test_ping_detects_missing_or_stale_marker(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            cfg = rem.load_config(_write_cfg(Path(td) / "cfg.json"))
+            tr_stale = FakeTransport([rem.CmdResult(0, "HOST=box1\nMARKER=stalehash\n")])
+            self.assertFalse(rem.ping_remote(cfg, tr_stale, expected_hash="goodhash"))
+            tr_ok = FakeTransport([rem.CmdResult(0, "HOST=box1\nMARKER=goodhash\n")])
+            self.assertTrue(rem.ping_remote(cfg, tr_ok, expected_hash="goodhash"))
+
+    def test_resource_guard_refuses_low_ram_or_disk(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            cfg = rem.load_config(_write_cfg(Path(td) / "cfg.json"))
+            tr_low_ram = FakeTransport([rem.CmdResult(0, "MEM_MB=512 DISK_KB=10485760\n")])
+            self.assertFalse(rem.check_remote_resources(cfg, tr_low_ram))
+            tr_low_disk = FakeTransport([rem.CmdResult(0, "MEM_MB=6000 DISK_KB=1048576\n")])
+            self.assertFalse(rem.check_remote_resources(cfg, tr_low_disk))
+            tr_ok = FakeTransport([rem.CmdResult(0, "MEM_MB=7300 DISK_KB=16777216\n")])
+            self.assertTrue(rem.check_remote_resources(cfg, tr_ok))
+
+    def test_missing_job_status_handled_gracefully(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            cfg = rem.load_config(_write_cfg(Path(td) / "cfg.json"))
+            tr = FakeTransport([rem.CmdResult(2, "JOB_NOT_FOUND\n")])
+            self.assertEqual(rem.cmd_status(cfg, tr, "missing-job"), 1)
 
     def test_path_safety_rejects_traversal_absolute_and_goldens(self) -> None:
         for bad in (
@@ -122,14 +151,13 @@ class TestRemoteOffload(unittest.TestCase):
             self.assertTrue((dest / "scenes" / "q07_B7.png").exists())
             self.assertFalse((dest / "scenes" / "tracked.json").exists())
 
-            # Unsafe traversal archive rejected
             bad_tar = root / "bad.tar.gz"
             with tarfile.open(bad_tar, "w:gz") as tf:
                 tf.add(f_ok, arcname="../escape.png")
             with self.assertRaises(ValueError):
                 rem.verify_and_extract_results(bad_tar, rem.sha256_file(bad_tar), dest)
 
-    def test_detach_script_and_status_with_fake_transport(self) -> None:
+    def test_detach_script_uses_nohup_setsid_and_nice(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             cfg = rem.load_config(_write_cfg(Path(td) / "cfg.json"))
             tr = FakeTransport([rem.CmdResult(0, "JOB_ID=20261221-test\n"), rem.CmdResult(0, '{"state":"done"}\n')])
@@ -140,9 +168,11 @@ class TestRemoteOffload(unittest.TestCase):
             self.assertIn("xargs -I{} -P 2", vid_inner)
 
             rem.cmd_submit_job(cfg, tr, "20261221-test", inner)
-            self.assertIn("nice -n 10", tr.calls[0][-1])
-            self.assertIn("status.json", tr.calls[0][-1])
-            self.assertIn("results.tar.gz", tr.calls[0][-1])
+            script = tr.calls[0][-1]
+            self.assertIn("nohup setsid", script)
+            self.assertIn("nice -n 10", script)
+            self.assertIn("status.json", script)
+            self.assertIn("results.tar.gz", script)
             self.assertEqual(rem.cmd_status(cfg, tr, "20261221-test"), 0)
 
     def test_pack_upload_tar_excludes_caches_and_goldens(self) -> None:

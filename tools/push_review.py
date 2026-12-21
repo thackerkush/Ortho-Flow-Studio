@@ -301,6 +301,15 @@ def collect_review_bundle(
     (stage_dir / "REVIEW.md").write_text(review_md, encoding="utf-8")
 
     all_files = sorted(p for p in stage_dir.rglob("*") if p.is_file())
+    # Refuse to publish secrets (private keys or InstaBox ibssh_ tokens) inside review bundles
+    import re as _re
+    _key_re = _re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")
+    _ib_re = _re.compile(r"ibssh_(?!REPLACE|YOUR|\*)[a-z0-9]+")
+    for fp in all_files:
+        if fp.suffix.lower() in {".md", ".json", ".txt", ".patch", ".py", ".sh"}:
+            body = fp.read_text(encoding="utf-8", errors="ignore")
+            if _key_re.search(body) or _ib_re.search(body):
+                raise RuntimeError(f"Refusing to publish review bundle: secret detected in {fp.relative_to(stage_dir)}")
     total_bytes = sum(p.stat().st_size for p in all_files)
     if total_bytes > MAX_TOTAL_BYTES:
         raise RuntimeError(f"Review bundle exceeds 25 MB limit ({total_bytes / (1024 ** 2):.2f} MB)")
