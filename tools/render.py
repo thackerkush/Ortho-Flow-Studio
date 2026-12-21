@@ -50,6 +50,12 @@ def get_peak_ram_mb(proc_handle: int | None = None) -> float:
         h = proc_handle or ctypes.windll.kernel32.GetCurrentProcess()  # type: ignore[attr-defined]
         if ctypes.windll.psapi.GetProcessMemoryInfo(h, ctypes.byref(pmc), pmc.cb):  # type: ignore[attr-defined]
             return pmc.PeakWorkingSetSize / (1024 ** 2)
+    else:
+        try:
+            import resource
+            return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
+        except Exception:
+            pass
     return 0.0
 
 
@@ -150,6 +156,15 @@ def run_proc_with_peak_ram(cmd: list[str], env: dict[str, str], check: bool = Tr
             if ctypes.windll.kernel32.QueryInformationJobObject(job_handle, 9, ctypes.byref(info), ctypes.sizeof(info), ctypes.byref(out_len)):  # type: ignore[attr-defined]
                 peak_mb = max(peak_mb, info.PeakJobMemoryUsed / (1024 ** 2))
         ctypes.windll.kernel32.CloseHandle(job_handle)  # type: ignore[attr-defined]
+    elif os.name != "nt":
+        try:
+            import resource
+            child_kb = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+            if child_kb > 0:
+                peak_mb = max(peak_mb, child_kb / 1024.0)
+                includes_children = True
+        except Exception:
+            pass
     if check and ret != 0:
         raise RuntimeError(f"Command failed (exit {ret}): {' '.join(cmd)}")
     return ret, peak_mb, includes_children
@@ -188,7 +203,8 @@ def main() -> int:
     parser.add_argument("--allow-60fps", action="store_true", help="Explicitly allow 60 fps in -resolution")
     parser.add_argument("--keyframes", action="store_true", help="Render static PNG keyframes instead of video")
     parser.add_argument("--stop-at", nargs="+", default=["B5", "B7"], help="STOP_AT frame list for --keyframes")
-    parser.add_argument("--parallel", "--workers", dest="workers", type=int, default=2, help="Max 2 keyframe workers (videos always 1)")
+    parser.add_argument("--parallel", "--workers", dest="workers", type=int, default=2, help="Keyframe workers (videos always 1)")
+    parser.add_argument("--min-free-ram-gb", type=float, default=2.0, help="Fallback to 1 worker when free RAM is below this GiB threshold")
     parser.add_argument("--contact-sheet", action="store_true", help="Generate labeled keyframe grid PNG")
     parser.add_argument("--dry-run", action="store_true", help="Print commands without executing")
     parser.add_argument(
@@ -216,7 +232,8 @@ def main() -> int:
         fps, prof_tag = int(profiles["draft"]["fps"]), "360p15"
 
     free_gb = get_free_ram_gb()
-    workers = 1 if (not args.keyframes or free_gb < 2.0) else max(1, min(args.workers, 2))
+    max_kf_workers = 4 if sys.platform.startswith("linux") else 2
+    workers = 1 if (not args.keyframes or free_gb < args.min_free_ram_gb) else max(1, min(args.workers, max_kf_workers))
     out_dir = Path(args.out).resolve() if args.out else (REPO_ROOT / "scenes" / "phase_1_lines_and_points" / verified["id"])
     out_dir.mkdir(parents=True, exist_ok=True)
     scene_py = REPO_ROOT / "scenes" / "phase_1_lines_and_points" / "ex4_line_scene.py"

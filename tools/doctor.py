@@ -34,6 +34,13 @@ def get_free_ram_gb() -> float:
         stat.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
         if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat)):  # type: ignore[attr-defined]
             return stat.ullAvailPhys / (1024 ** 3)
+    meminfo = Path("/proc/meminfo")
+    if meminfo.exists():
+        for line in meminfo.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.startswith("MemAvailable:"):
+                parts = line.split()
+                if len(parts) >= 2 and parts[1].isdigit():
+                    return int(parts[1]) / (1024 ** 2)
     return 4.0
 
 
@@ -61,13 +68,26 @@ def main() -> int:
 
     try:
         from PIL import ImageFont  # noqa: F401
-        font_candidates = [
-            Path("C:/Windows/Fonts/arial.ttf"),
-            Path("/usr/share/fonts/truetype/msttcorefonts/Arial.ttf"),
-            Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
-        ]
-        found_font = next((str(p) for p in font_candidates if p.exists()), None)
-        checks.append(f"font: {found_font or 'PIL default OK'}")
+        if sys.platform.startswith("linux"):
+            fc = shutil.which("fc-match")
+            if not fc:
+                failures.append("fc-match not found on PATH (install fontconfig + fonts-liberation)")
+                checks.append("font: MISSING fc-match")
+            else:
+                fc_res = subprocess.run([fc, "Arial"], capture_output=True, text=True)
+                matched = (fc_res.stdout or "").strip()
+                ok_font = fc_res.returncode == 0 and any(k in matched.lower() for k in ("liberation sans", "arial"))
+                checks.append(f"font (fc-match Arial): {matched or 'EMPTY'} ({'OK' if ok_font else 'FAIL'})")
+                if not ok_font:
+                    failures.append(f"fc-match Arial must resolve to Liberation Sans or Arial; got {matched!r}")
+        else:
+            font_candidates = [
+                Path("C:/Windows/Fonts/arial.ttf"),
+                Path("/usr/share/fonts/truetype/msttcorefonts/Arial.ttf"),
+                Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+            ]
+            found_font = next((str(p) for p in font_candidates if p.exists()), None)
+            checks.append(f"font: {found_font or 'PIL default OK'}")
     except Exception as exc:
         failures.append(f"PIL font check failed: {exc}")
 

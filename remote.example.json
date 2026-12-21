@@ -1,0 +1,10 @@
+{
+  "host": "your-vps.example.com",
+  "port": 22,
+  "user": "orthoflow",
+  "key_path": "C:/Users/YOUR_USER/.ssh/id_ed25519",
+  "remote_dir": "~/orthoflow",
+  "keyframe_workers": 3,
+  "video_workers": 2,
+  "min_free_ram_gb": 1.5
+}

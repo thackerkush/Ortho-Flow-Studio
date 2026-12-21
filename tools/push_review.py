@@ -400,6 +400,7 @@ def main() -> int:
     parser.add_argument("--stops", nargs="+", default=["B7"], help="STOP_AT frames to collect/render")
     parser.add_argument("--profile", choices=("draft", "final", "both"), default="draft", help="Keyframe profile(s)")
     parser.add_argument("--no-render", action="store_true", help="Do not invoke render.py for missing/stale PNGs")
+    parser.add_argument("--remote-results", action="store_true", help="Use already pulled VPS results (implies --no-render)")
     parser.add_argument("--include", nargs="+", default=[], help="Extra files/folders to include (e.g. media/diff_masks)")
     parser.add_argument("--with-diff", action="store_true", help="Include text-only working_tree.patch (<= 500 KB)")
     parser.add_argument("--notes", default="", help="Review notes placed in REVIEW.md")
@@ -411,6 +412,8 @@ def main() -> int:
     args = parser.parse_args()
 
     repo_root = Path(args.repo).resolve()
+    if getattr(args, "remote_results", False):
+        args.no_render = True
     if args.branch in FORBIDDEN_BRANCHES or args.branch == run_git(["rev-parse", "--abbrev-ref", "HEAD"], cwd=repo_root, check=False).stdout.strip() and args.branch in FORBIDDEN_BRANCHES:
         print(f"ERROR: refusing to target protected branch {args.branch!r}", file=sys.stderr)
         return 1

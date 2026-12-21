@@ -18,6 +18,7 @@
 | `actual.json` | `scenes/.../ex4_qNN/` | `Ex4LineScene` | `diff_actual.py` | At `STOP_AT` exit | Written automatically in `_export_and_qc` |
 | `qc_report_<frame>.json` | `scenes/.../ex4_qNN/` | `Ex4LineScene` | QC / Reviewer | At `STOP_AT` exit | Inspect `violations == []` |
 | `diff_actual.py` | `tools/diff_actual.py` | Tool author (**R/O**) | QC / Reviewer | After `actual.json` | `python tools/diff_actual.py problems/ex4/qNN/verified.json .../actual.json` |
+| `remote.py`, `remote_setup.sh` | `tools/` | Pipeline author | CLI (VPS offload) | Heavy CPU jobs | `python tools/remote.py render --pack q07 --stops B7 --profile draft` |
 
 ## (a) Data Flow: Question to Final MP4
 1. Enter problem parameters in `tools/givens/<batch>.json`.

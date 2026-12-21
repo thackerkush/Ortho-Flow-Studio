@@ -33,6 +33,7 @@ def main() -> int:
             "unittest",
             "tests.test_solvers",
             "tests.test_golden_drift",
+            "tests.test_remote",
             "-v",
         ]
 

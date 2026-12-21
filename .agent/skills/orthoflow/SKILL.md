@@ -55,4 +55,4 @@ This file is the **only** skill file loaded by default. Load additional files st
 python tools/test_all.py          # fast suite (default, no Manim, < 10 s)
 python tools/test_all.py --full   # full suite incl. live Manim golden drift (ORTHOFLOW_INTEGRATION=1)
 ```
-Review: `python tools/push_review.py --name <slug> --pack <ids>`
+Review: `python tools/push_review.py --name <slug> --pack <ids>` | Remote VPS: `python tools/remote.py render --pack <ids>` (see `docs/README_REMOTE.md`).
