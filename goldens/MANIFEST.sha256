@@ -37,6 +37,12 @@
 # tol: ex4_q14/q14_B5.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q14/q14_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q14/q14_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q15/q15_B2.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q15/q15_B3-θ.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q15/q15_B3-φ.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q15/q15_B4.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q15/q15_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex4_q15/q15_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q16/q16_B3-T2.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q16/q16_B3-α.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q16/q16_B3-θ.png max_mean_abs=0.10 max_pct_diff_px=0.15
@@ -90,6 +96,12 @@ a9a018bb91ddb906cada656607e9015bf8bc0eb16ff1024f2836d6eca0bb8396  ex4_q13/q13_B7
 9ba3622a7df1a80cde03faa956be0b9bce43ebb0bc1117d3ff30e91b30a9e4cf  ex4_q14/q14_B5.png
 e39eeb294c32fd2fa32ac52edc13053e3ab99c591ebcac5fd6c2d72bdc39c3c5  ex4_q14/q14_B7.png
 b1870783de39b94d2bcc30a0424b7bd69ffac4b963b1ac3dcd46db43e18e5544  ex4_q14/q14_SLIDE_C.png
+47d14e7c9cf021472b25dcd1a7bffb5afd7de0e74d1000445cfd52690eaae61e  ex4_q15/q15_B2.png
+e66513d1b3658691b9852d21c9362cc0b2c6293b21d2faf81da8e0e0aca89a46  ex4_q15/q15_B3-θ.png
+538ba9cd157876bcea454ddbc4a4bbc609fce7ba8bd0a271eb98de9695cc09d0  ex4_q15/q15_B3-φ.png
+6ed1702e1cfc9e939bd7ca6df510c5e7b54a79c2ff6339a355adf99eead681c2  ex4_q15/q15_B4.png
+04f21cce87e373302718b21ce226ce9475e913d875ab909d39322c3378f16c25  ex4_q15/q15_B7.png
+f9538a39d56a2ea006d2518d4b1b1533e755b1e6c78643f030ccb06394d34a25  ex4_q15/q15_SLIDE_C.png
 5a3cecb5503534aab4865c5bf31fdf38ce0b3535cccbc4c7bbbaea6de85964f8  ex4_q16/q16_B3-T2.png
 08e5b170ede5a2335c9e25d46ab0939d8c781a3012995cc66ed013791d622bb3  ex4_q16/q16_B3-α.png
 21d8da8d458007494badb582a4957c11b940ef2245a02fa379a1ff3d8c610159  ex4_q16/q16_B3-θ.png

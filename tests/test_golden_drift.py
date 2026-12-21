@@ -29,6 +29,7 @@ GOLDEN_SPECS: dict[str, tuple[str, tuple[str, ...]]] = {
     "q12": ("ex4_q12", ("B5", "B7")),
     "q13": ("ex4_q13", ("B3-α", "B3-β", "B6", "B3-φ", "B7", "SLIDE_C")),
     "q14": ("ex4_q14", ("B3-TV", "B5", "B7", "SLIDE_C")),
+    "q15": ("ex4_q15", ("B2", "B3-θ", "B4", "B3-φ", "B7", "SLIDE_C")),
     "q16": ("ex4_q16", ("B3-α", "B3-T2", "B6", "B3-θ", "B7", "SLIDE_C")),
     "q17": ("ex4_q17", ("B3-φ", "B4", "B6", "B3-θ", "B7", "SLIDE_C")),
 }

@@ -246,6 +246,7 @@
     "label_clearance_min_mm": 2.0,
     "point_label_tight_clearance_mm": 1.4,
     "point_label_min_scale": 0.85,
+    "point_label_figure_min_scale": 0.80,
     "roller_edge_gap": 0.045,
     "x0_compact": -1.55,
     "x0_wide": -1.85,

@@ -159,7 +159,7 @@
       "width": 100.0,
       "height": 80.0
     },
-    "scale_units_per_mm_max": 0.05,
+    "scale_units_per_mm_max": 0.07,
     "result_box": "bottom-right",
     "givens_box": "top-left"
   },

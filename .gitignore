@@ -1,3 +1,6 @@
+# Local remote offload config (never commit)
+remote.local.json
+
 # Heavy media & cache
 adtw_references/
 media/

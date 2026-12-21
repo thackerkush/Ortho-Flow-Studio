@@ -242,11 +242,19 @@ def write_beat_timestamps(out_dir: Path, problem_id: str, beats: list[dict[str, 
 
 
 ALLOWED_MASK_PREFIXES = ("proj_", "ref_", "compass_arc_", "tl_cut_arc_")
+ALLOWED_TIER4_RAY_PREFIXES = ("fv_faint", "tv_faint", "tl_")
 
 
 def is_maskable_faint_stroke(stroke_key: str) -> bool:
-    """Pure check: only faint 2H construction projectors, baselines, and compass arcs may be masked."""
+    """Pure check: only faint 2H construction projectors, baselines, and compass arcs may be masked (Tier 3)."""
     return stroke_key.startswith(ALLOWED_MASK_PREFIXES)
+
+
+def is_tier4_maskable_ray(stroke_key: str) -> bool:
+    """Pure check: Tier 4 may additionally mask faint construction rays (`fv_faint`, `tv_faint`, `tl_*`), never HB/loci/XY."""
+    if stroke_key in ("fv_hb", "tv_hb", "xy_line", "locus_bp", "locus_b"):
+        return False
+    return is_maskable_faint_stroke(stroke_key) or stroke_key.startswith(ALLOWED_TIER4_RAY_PREFIXES)
 
 
 def clipped_length_in_aabb(
@@ -276,16 +284,18 @@ def clipped_length_in_aabb(
 
 
 def validate_tight_cell_masks(tight_cell_notes: list[dict[str, object]]) -> list[dict[str, object]]:
-    """Verify every Tier 3 masked label has a mask and only masks allowed faint construction strokes."""
+    """Verify every Tier 3/4 masked label has a mask and only masks allowed faint construction strokes/rays."""
     violations: list[dict[str, object]] = []
     for note in tight_cell_notes:
-        if note.get("tier") != 3:
+        tier = note.get("tier")
+        if tier not in (3, 4):
             continue
         lbl = str(note.get("label", ""))
         if not note.get("has_mask"):
-            violations.append({"label": lbl, "reason": "tier3_missing_mask"})
+            violations.append({"label": lbl, "reason": f"tier{tier}_missing_mask"})
+        checker = is_maskable_faint_stroke if tier == 3 else is_tier4_maskable_ray
         for sk in note.get("masked_strokes") or []:
-            if not is_maskable_faint_stroke(str(sk)):
+            if not checker(str(sk)):
                 violations.append({"label": lbl, "reason": "masked_forbidden_stroke", "stroke": str(sk)})
     return violations
 
@@ -320,9 +330,11 @@ def export_and_qc(
     tight_labels = {str(n.get("label")) for n in (tight_cell_notes or [])}
     masked_pairs: dict[str, set[str]] = {}
     for _n in tight_cell_notes or []:
-        if _n.get("tier") == 3 and _n.get("has_mask"):
+        _t = _n.get("tier")
+        if _t in (3, 4) and _n.get("has_mask"):
+            _chk = is_maskable_faint_stroke if _t == 3 else is_tier4_maskable_ray
             masked_pairs.setdefault(str(_n.get("label")), set()).update(
-                str(sk) for sk in (_n.get("masked_strokes") or []) if is_maskable_faint_stroke(str(sk))
+                str(sk) for sk in (_n.get("masked_strokes") or []) if _chk(str(sk))
             )
     thick_keys = {"fv_hb", "tv_hb", "xy_line", "locus_bp", "locus_b"}
 

@@ -19,9 +19,9 @@
     "q1'": "q1'",
     "q2": "q2"
   },
-  "min_clearance_mm": 1.635,
+  "min_clearance_mm": 2.136,
   "min_label_label_mm": 3.348,
-  "min_label_stroke_mm": 1.635,
+  "min_label_stroke_mm": 2.136,
   "violations": [],
   "warnings": [],
   "label_label_violations": [],
@@ -39,20 +39,27 @@
     {
       "problem_id": "ex4_q09",
       "label": "q'",
-      "tier": 3,
-      "scale": 0.85,
-      "clearance_mm": 2.0,
+      "tier": 4,
+      "figure_point_label_scale": 0.8,
+      "scale": 0.8,
       "has_mask": true,
       "masked_strokes": [
-        "proj_b_end"
+        "proj_b_end",
+        "tl_tv",
+        "compass_arc_1"
       ],
-      "masked_length_mm": 3.908
+      "masked_length_mm": 8.839,
+      "reason": "figure_scale_and_tier4_ray_mask"
     }
   ],
   "masked_pairs": [
     [
       "q'",
       "proj_b_end"
+    ],
+    [
+      "q'",
+      "compass_arc_1"
     ]
   ],
   "arc_stagger": {

@@ -518,18 +518,21 @@ class Ex4LineScene(Scene):
                     dot_bp = make_point_dot(pt["bp"], str(col["points"]["b_solved"]))
                     dot_b = make_point_dot(pt["b"], str(col["points"]["b_solved"]))
                     exported_dots[k_bp], exported_dots[k_b] = dot_bp, dot_b
-                    lbl_bp_txt = make_text(k_bp, font_size=int(fs["point_label"])).scale(float(lay.get("point_label_min_scale", 0.85))).move_to(pt["bp"] + np.array([0.04, 0.21, 0.0]))
+                    lbl_bp_txt = make_text(k_bp, font_size=int(fs["point_label"])).scale(float(lay.get("point_label_figure_min_scale", 0.80))).move_to(pt["bp"] + np.array([0.075, 0.24, 0.0]))
                     from manim import Rectangle
                     from orthoflow_engine.geometry import extract_segments_from_mobject as _ext_bp
                     from orthoflow_engine.qc import clipped_length_in_aabb as _clip_bp
                     _pad_u = float(lay.get("point_label_mask_pad_mm", 1.0)) * scale
+                    _fig_sc = float(lay.get("point_label_figure_min_scale", 0.80))
                     _mask_rect = Rectangle(width=lbl_bp_txt.width + 2.0 * _pad_u, height=lbl_bp_txt.height + 2.0 * _pad_u, fill_color=str(col["sheet_bg"]), fill_opacity=1.0, stroke_width=0).move_to(lbl_bp_txt.get_center()).set_z_index(int(lbl_bp_txt.z_index) - 1)
-                    _pb_segs = _ext_bp(m["proj_b_end"])
-                    _ml = sum(_clip_bp(x1, y1, x2, y2, lbl_bp_txt.get_left()[0], lbl_bp_txt.get_bottom()[1], lbl_bp_txt.get_right()[0], lbl_bp_txt.get_top()[1]) / scale for x1, y1, x2, y2 in _pb_segs)
-                    tight_cell_notes.append({"problem_id": verified["id"], "label": k_bp, "tier": 3, "scale": float(lay.get("point_label_min_scale", 0.85)), "clearance_mm": 2.0, "has_mask": True, "masked_strokes": ["proj_b_end"], "masked_length_mm": round(_ml, 3)})
+                    _ax0, _ay0 = lbl_bp_txt.get_left()[0] - _pad_u, lbl_bp_txt.get_bottom()[1] - _pad_u
+                    _ax1, _ay1 = lbl_bp_txt.get_right()[0] + _pad_u, lbl_bp_txt.get_top()[1] + _pad_u
+                    _ml = sum(_clip_bp(x1, y1, x2, y2, _ax0, _ay0, _ax1, _ay1) / scale for _m in (m["proj_b_end"], m["tl_tv"], m["compass_arcs"][1]) for x1, y1, x2, y2 in _ext_bp(_m))
+                    tight_cell_notes.append({"problem_id": verified["id"], "label": k_bp, "tier": 4, "figure_point_label_scale": _fig_sc, "scale": _fig_sc, "has_mask": True, "masked_strokes": ["proj_b_end", "tl_tv", "compass_arc_1"], "masked_length_mm": round(_ml, 3), "reason": "figure_scale_and_tier4_ray_mask"})
+                    print(f"[SCALE] {verified['id']}: cap={verified['layout']['scale_units_per_mm_max']} final={scale} figure_pt_label_scale={_fig_sc}")
                     self.add(_mask_rect)
                     lbl_bp = reg_label(k_bp, lbl_bp_txt)
-                    lbl_b = reg_label(k_b, make_text(k_b, font_size=int(fs["point_label"])).move_to(pt["b"] + np.array([0.26, 0.26, 0.0])))
+                    lbl_b = reg_label(k_b, make_text(k_b, font_size=int(fs["point_label"])).scale(_fig_sc).move_to(pt["b"] + np.array([0.26, 0.26, 0.0])))
                     strokes_tracked["proj_b_end"] = (m["proj_b_end"], None)
                     two_h_items.append(f"proj_{k_bp}-{k_b} (1.5)")
                     geometry_for_overlap.extend([m["proj_b_end"], dot_bp, dot_b])
@@ -1292,7 +1295,7 @@ class Ex4LineScene(Scene):
                     new_ang_lbls.append(lbl_beta)
                 fv_ps, tl_fv_ps = (-1.0, 1.0) if ang["alpha"] < ang["theta"] else (1.0, -1.0)
                 tv_ps, tl_tv_ps = (1.0, -1.0) if ang["beta"] > ang["phi"] else (-1.0, 1.0)
-                use_assoc = verified["id"] in ("ex4_q09", "ex4_q11", "ex4_q13", "ex4_q15", "ex4_q16", "ex4_q17")
+                use_assoc = verified["id"] in ("ex4_q09", "ex4_q11", "ex4_q13", "ex4_q14", "ex4_q15", "ex4_q16", "ex4_q17")
                 seg_lbls = []
                 for sk, stxt, scol, p1_m, p2_m, s_fs, ps, o_keys, partner_m in (
                     ("FV", "FV", str(col["hb"]), c["ap"], c["bp"], 14, fv_ps, ("fv_hb", "fv_faint"), c["b1p"]),

@@ -50,4 +50,4 @@ Line classes, colours, radii and label rules are NOT repeated here: see STANDARD
 
 ## 4. Carried-over geometry rules (from v0; pending merge into STANDARDS.md)
 - Behind VP: TV plots ABOVE XY. Below HP: FV plots BELOW XY. A point on a plane (z = 0 or y = 0) sits ON XY and gets no zero dimension.
-- Scale = layout.scale_units_per_mm_max from verified.json (0.05 for this problem).
+- Scale = layout.scale_units_per_mm_max from verified.json (0.07 for this problem).
