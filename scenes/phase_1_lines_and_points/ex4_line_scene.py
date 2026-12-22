@@ -1268,7 +1268,7 @@ class Ex4LineScene(Scene):
                     self.wait(beat_hold("B6"))
                     record_beat("B6", 6.2, beat_hold("B6"))
             elif frame_id == "B7":
-                step_mgr.show_step(step_num, f"Align roller scale to darken final FV {k_ap}{k_bp} and TV {k_a}{k_b} (HB 4.0). Mark α, β and view labels FV, TV, TL.")
+                step_mgr.show_step(step_num, f"Align roller scale to darken final FV {k_ap}{k_bp} and TV {k_a}{k_b} to HB. Mark α, β and view labels FV, TV, TL.")
                 fv_hb, tv_hb = Line(pt["ap"], pt["bp"], stroke_width=float(sw["hb"]), color=str(col["hb"])), Line(pt["a"], pt["b"], stroke_width=float(sw["hb"]), color=str(col["hb"]))
                 hb_dots = VGroup(make_point_dot(pt["ap"], str(col["points"]["a_final"]), radius=0.062, stroke_width=2.4), make_point_dot(pt["bp"], str(col["points"]["b_solved"]), radius=0.062, stroke_width=2.8), make_point_dot(pt["a"], str(col["points"]["a_final"]), radius=0.062, stroke_width=2.4), make_point_dot(pt["b"], str(col["points"]["b_solved"]), radius=0.062, stroke_width=2.8)).set_z_index(int(z_ord["dots"]))
                 strokes_tracked.pop("fv_faint", None)

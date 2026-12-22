@@ -275,7 +275,7 @@ class TestEx4Solvers(unittest.TestCase):
         self.assertNotIn("A:", g9)
         self.assertNotIn("B:", g9)
         r9 = "\n".join(format_result_lines(v9))
-        self.assertIn("P in quadrant I; Q in quadrant II", r9)
+        self.assertNotIn("quadrant", r9)
         q9_dir = REPO_ROOT / "scenes" / "phase_1_lines_and_points" / "ex4_q09"
         for rp in sorted(q9_dir.glob("qc_report_*.json")):
             rep = json.loads(rp.read_text(encoding="utf-8"))
@@ -296,6 +296,45 @@ class TestEx4Solvers(unittest.TestCase):
         self.assertIn("FV = 90 mm", g15)
         self.assertIn("θ = 30° to HP", g15)
         self.assertEqual(v15["quadrants"]["B"], "IV")
+
+    def test_segment_tag_partner_margin_rule(self) -> None:
+        from types import SimpleNamespace
+        from orthoflow_engine.qc import check_segment_tag_association
+
+        # Scale = 1.0 unit/mm for clean exact arithmetic
+        # Own segment tl_tv at y=0, other segment tv_hb at y=6
+        stroke_segments = {
+            "tl_tv": ([(0.0, 0.0, 50.0, 0.0)], None),
+            "tv_hb": ([(0.0, 6.0, 50.0, 6.0)], None),
+        }
+        # Tag at y=1.5 -> own=1.5, other=4.5, margin=3.0 >= 2.0 (PASS)
+        mob_ok = SimpleNamespace(get_center=lambda: (25.0, 1.5, 0.0))
+        self.assertEqual(
+            check_segment_tag_association({}, [("TL_tv", mob_ok)], stroke_segments, lambda p: (p[0], p[1]), 1.0),
+            [],
+        )
+        # Tag at y=2.5 -> own=2.5, other=3.5, margin=1.0 < 2.0 (FAIL)
+        mob_bad = SimpleNamespace(get_center=lambda: (25.0, 2.5, 0.0))
+        viol = check_segment_tag_association({}, [("TL_tv", mob_bad)], stroke_segments, lambda p: (p[0], p[1]), 1.0)
+        self.assertEqual(len(viol), 1)
+        self.assertEqual(viol[0]["reason"], "too_close_to_other_tagged_segment")
+        self.assertAlmostEqual(float(viol[0]["margin_mm"]), 1.0, places=3)
+
+    def test_slide_a_layout_formula(self) -> None:
+        # Step 2 formula: rows=ceil(n/2), pitch=min(1.5, 6.88/rows), card_h=pitch-0.16, centre_y(i)=2.92-card_h/2-i*pitch
+        for n, exp_pitch, exp_h, exp_y0 in (
+            (8, 1.5, 1.34, 2.25),
+            (10, 6.88 / 5, 6.88 / 5 - 0.16, 2.92 - (6.88 / 5 - 0.16) / 2),
+        ):
+            rows = (n + 1) // 2
+            pitch = min(1.5, 6.88 / rows)
+            card_h = pitch - 0.16
+            y0 = 2.92 - card_h / 2
+            y_last = y0 - (rows - 1) * pitch - card_h / 2
+            self.assertAlmostEqual(pitch, exp_pitch, places=6)
+            self.assertAlmostEqual(card_h, exp_h, places=6)
+            self.assertAlmostEqual(y0, exp_y0, places=6)
+            self.assertGreaterEqual(y_last, -4.0)
 
 
 if __name__ == "__main__":

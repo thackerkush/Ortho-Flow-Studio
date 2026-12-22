@@ -331,7 +331,8 @@ IMPLEMENTED_PATHS = {  # routes implemented in Ex4LineScene (through v1.6: Q6, Q
     "TL_FV_ALPHA": ["B1", "B2", "B3-α", "B3-T2", "B4", "B5", "B6", "B3-θ", "B7"],
     "ENDPROJ_PHI": ["B1", "B2", "B4", "B3-φ", "B5", "B6", "B3-θ", "B7"],
     "ENDPROJ_FV_THETA": ["B1", "B2", "B3-θ", "B4", "B5", "B3-φ", "B7"],
-    "PHI_TV_BY": ["B1", "B2", "B3-φ", "B4", "B5", "B6", "B3-θ", "B7"]}
+    "PHI_TV_BY": ["B1", "B2", "B3-φ", "B4", "B5", "B6", "B3-θ", "B7"],
+    "ENDPROJ_POS": ["B1", "B2", "B4", "B5", "B6", "B3-θ", "B3-φ", "B7"]}
 
 
 def _wclass(w):

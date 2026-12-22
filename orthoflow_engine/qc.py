@@ -113,6 +113,7 @@ def check_segment_tag_association(
     pt_to_mm: Callable[[np.ndarray], tuple[float, float]],
     scale: float,
     max_dist_mm: float = 10.0,
+    min_partner_margin_mm: float = 2.0,
 ) -> list[dict[str, object]]:
     """LINE OF SIGHT: exists a point on own segment within max_dist_mm of tag centre with no crossing other stroke."""
     _ = (verified, pt_to_mm)
@@ -190,6 +191,29 @@ def check_segment_tag_association(
                         "own_segment": active_own,
                         "stroke": best_blocker or "unknown",
                         "dist_mm": round(dist_mm, 3),
+                    }
+                )
+        # Each FV/TV/TL/TL_tv tag must be >= min_partner_margin_mm nearer its own segment than any other of those segments
+        own_min_mm = min(_seg_pt_dist(lx_u, ly_u, *s) for s in own_segs) / scale
+        for other_lbl, other_keys in tag_defs.items():
+            if other_lbl == lbl_name:
+                continue
+            active_other = next((k for k in other_keys if k in stroke_segments), None)
+            if active_other is None or not stroke_segments[active_other][0]:
+                continue
+            other_min_mm = min(_seg_pt_dist(lx_u, ly_u, *s) for s in stroke_segments[active_other][0]) / scale
+            margin_mm = other_min_mm - own_min_mm
+            if margin_mm < min_partner_margin_mm:
+                violations.append(
+                    {
+                        "label": lbl_name,
+                        "reason": "too_close_to_other_tagged_segment",
+                        "own_segment": active_own,
+                        "own_dist_mm": round(own_min_mm, 3),
+                        "other_segment": active_other,
+                        "other_dist_mm": round(other_min_mm, 3),
+                        "margin_mm": round(margin_mm, 3),
+                        "min_margin_mm": min_partner_margin_mm,
                     }
                 )
     return violations

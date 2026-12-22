@@ -1,12 +1,12 @@
 # Ex.4 Q09 — PQ, end projectors 60 apart, P in Q1, Q in Q2
 
 STATUS: AWAITING_FACULTY_CONFIRM (faculty must confirm against the lab-manual answer) | route: ENDPROJ_POS | First Angle, mm
-STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: PENDING: this route's frame path (B1 → B2 → B4 → B5 → B6 → B3-θ → B3-φ → B7) differs from the implemented Q6 path (B1 → B2 → B3-θ → B3-φ → B4 → B5 → B6 → B7); same frame IDs but different order/content (see docs/frames_extension.md)
+STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: SUPPORTED by Ex4LineScene (route ENDPROJ_POS)
 
 ## 1. Given & Required (Parameters)
 - Problem: The distance between the end projectors of a straight line PQ is 60 mm. Point P is 5 mm above H.P. and 30 mm in front of the V.P. Point Q is 40 mm above the H.P. and 50 mm behind the V.P. Draw the projections. Find true length of the line PQ and its inclinations with the H.P. and the V.P.
 - Given: {"dx": 60, "A": {"z": 5, "y": 30}, "B": {"z": 40, "y": -50}}
-- Required: TL, theta, phi, quadrants
+- Required: TL, theta, phi
 - Assumption: quadrants as stated in the problem
 
 ## 2. Verified Coordinates & Step Order
@@ -43,7 +43,7 @@ Line classes, colours, radii and label rules are NOT repeated here: see STANDARD
 | 5 | B6 | Vertical projector from q1 up to Locus of q' = q1' (100.00, 40.00); vertical projector from q2' to Locus of q = q2 (69.46, 50.00). | 2H | q1', q2 |
 | 6 | B3-θ | (derived) Join p'q1' = TL = 105.95; protractor reads θ = 19.29° at p'. | 2H faint | θ, TL |
 | 7 | B3-φ | (derived) Join pq2 = TL = 105.95; protractor reads φ = 49.03° at p. | 2H faint | φ, TL |
-| 8 | B7 | Re-stroke ONLY final p'q' and pq to HB; RESULT card (appears only after all steps; bottom-right): TL = 105.95 mm; θ = 19.29° (to HP); φ = 49.03° (to VP); P in quadrant I; Q in quadrant II; angle arcs are staggered and colour-matched (θ/φ inner, α/β outer), no leaders or arrows; tag FV, TV, TL. | HB | α, β, FV/TV/TL tags, RESULT |
+| 8 | B7 | Re-stroke ONLY final p'q' and pq to HB; RESULT card (appears only after all steps; bottom-right): TL = 105.95 mm; θ = 19.29° (to HP); φ = 49.03° (to VP); angle arcs are staggered and colour-matched (θ/φ inner, α/β outer), no leaders or arrows; tag FV, TV, TL. | HB | α, β, FV/TV/TL tags, RESULT |
 | 9 | End A | Full white backdrop; unabbreviated step summary in 2 columns. | - | Step summary |
 | 10 | End B | Split GIVEN / RESULT slide. | - | GIVEN, RESULT |
 | 11 | End C | Remove STEP card, fade backdrop out to reveal the clean final figure. | - | - |

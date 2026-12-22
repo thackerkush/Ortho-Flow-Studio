@@ -26,8 +26,7 @@
   "asked": [
     "TL",
     "theta",
-    "phi",
-    "quadrants"
+    "phi"
   ],
   "derived": {
     "TL": 105.95,
@@ -147,8 +146,7 @@
   "result_lines": [
     "TL = 105.95 mm",
     "θ = 19.29° (to HP)",
-    "φ = 49.03° (to VP)",
-    "P in quadrant I; Q in quadrant II"
+    "φ = 49.03° (to VP)"
   ],
   "layout": {
     "extent_mm": {
