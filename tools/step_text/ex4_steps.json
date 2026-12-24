@@ -1,0 +1,124 @@
+{
+ "q06": {
+  "B1": "Draw reference line XY (2H) and label X, Y.",
+  "B2": "On one projector, plot a' 20 mm above XY and a 10 mm below XY.",
+  "B3-θ": "At a' set θ = 30° and mark TL = 80 mm to b1'.",
+  "B3-φ": "At a set φ = 45° and mark TL = 80 mm to b2.",
+  "B4": "Draw Locus of b' through b1' and Locus of b through b2.",
+  "B5": "Project b1' to b1 (TV baseline) and b2 to b2' (FV baseline). Compass: centre a', r = a'b2' cuts Locus of b' at b'; centre a, r = ab1 cuts Locus of b at b.",
+  "B6": "Join a'b' and ab (2H) and check that b', b lie on one projector.",
+  "B7": "Darken final FV a'b' and TV ab to HB. Mark α, β and label FV, TV, TL."
+ },
+ "q07": {
+  "B1": "Draw reference line XY (2H) and label X, Y.",
+  "B2": "On one projector, plot a' on XY and a 12 mm below XY.",
+  "B3-T1": "Mark ab1 = TV = 65 mm and raise a perpendicular at b1. Centre a', r = TL = 80 mm cuts it at b1'. Measure θ.",
+  "B3-T2": "Mark a'b2' = FV = 55 mm and drop a perpendicular at b2'. Centre a, r = TL = 80 mm cuts it at b2. Measure φ.",
+  "B4": "Draw Locus of b' through b1' and Locus of b through b2.",
+  "B5": "Project b1' to b1 (TV baseline) and b2 to b2' (FV baseline). Compass: centre a', r = a'b2' cuts Locus of b' at b'; centre a, r = ab1 cuts Locus of b at b.",
+  "B6": "Join a'b' and ab (2H) and check that b', b lie on one projector.",
+  "B7": "Darken final FV a'b' and TV ab to HB. Mark α, β and label FV, TV, TL."
+ },
+ "q08": {
+  "B1": "Draw reference line XY (2H) and label X, Y.",
+  "B2": "On one projector, plot a' 50 mm above XY and a 25 mm below XY.",
+  "B3-T2": "Mark a'b2' = FV = 75 mm and drop a perpendicular at b2'. Centre a, r = TL = 100 mm cuts it at b2. Measure φ.",
+  "B4": "Draw Locus of b' 20 mm above XY (given) and Locus of b through b2.",
+  "B5": "Centre a', r = FV = 75 mm cuts Locus of b' at b'. Project b' down to Locus of b at b.",
+  "B6": "Join a'b' and ab (2H).",
+  "B3-θ": "Centre a, r = ab: swing b to b1. Project to Locus of b' at b1'. Join a'b1' = TL and measure θ.",
+  "B7": "Darken final FV a'b' and TV ab to HB. Mark α, β and label FV, TV, TL."
+ },
+ "q09": {
+  "B1": "Draw reference line XY (2H) and label X, Y.",
+  "B2": "Plot p' 5 mm above and p 30 mm below XY. On a projector 60 mm to the right, plot q' 40 mm and q 50 mm above XY. Join p'q' and pq.",
+  "B4": "Draw Locus of q' through q' and Locus of q through q.",
+  "B5": "Centre p, r = pq: swing q to q1 on the baseline through p. Centre p', r = p'q': swing q' to q2' on the baseline through p'.",
+  "B6": "Project q1 to Locus of q' at q1', and q2' to Locus of q at q2.",
+  "B3-θ": "Join p'q1' = TL and measure θ with the protractor at p'.",
+  "B3-φ": "Join pq2 = TL and measure φ with the protractor at p.",
+  "B7": "Darken final FV p'q' and TV pq to HB. Mark α, β and label FV, TV, TL."
+ },
+ "q10": {
+  "B1": "Draw reference line XY (2H) and label X, Y.",
+  "B2": "On one projector, plot a' 10 mm above XY and a on XY.",
+  "B3-θ": "At a' set θ = 45° and mark TL = 90 mm to b1'.",
+  "B4": "Draw Locus of b' through b1'. Project b1' to b1 on the TV baseline; ab1 is the TV length.",
+  "B3-β": "At a set β = 50° to XY. Centre a, r = ab1 cuts this ray at b.",
+  "B6": "Project b up to Locus of b' at b'. Join a'b' and ab (2H).",
+  "B3-φ": "Centre a', r = a'b': swing b' to b2'. Project to Locus of b at b2. Join ab2 = TL and measure φ.",
+  "B7": "Darken final FV a'b' and TV ab to HB. Mark α, β and label FV, TV, TL."
+ },
+ "q11": {
+  "B1": "Draw reference line XY (2H) and label X, Y.",
+  "B2": "Plot a' 10 mm and a 20 mm below XY. On a projector 60 mm to the right, plot b 60 mm above XY. Join ab.",
+  "B4": "Draw Locus of b through b.",
+  "B3-φ": "At a set φ = 45°; the ray cuts Locus of b at b2. ab2 is the true length.",
+  "B5": "Project b2 to b2' on the FV baseline. Centre a', r = a'b2' = 80 mm cuts the projector through b at b'.",
+  "B6": "Join a'b' (2H) and draw Locus of b' through b'.",
+  "B3-θ": "Centre a, r = ab: swing b to b1. Project to Locus of b' at b1'. Join a'b1' = TL and measure θ.",
+  "B7": "Darken final FV a'b' and TV ab to HB. Mark α, β and label FV, TV, TL."
+ },
+ "q12": {
+  "B1": "Draw reference line XY (2H) and label X, Y.",
+  "B2": "A lies in both HP and VP: mark a' and a on XY.",
+  "B3-θ": "At a' set θ = 30° and mark TL = 70 mm to b1'.",
+  "B3-φ": "At a set φ = 45° and mark TL = 70 mm to b2.",
+  "B4": "Draw Locus of b' through b1' and Locus of b through b2.",
+  "B5": "Project b1' to b1 (TV baseline) and b2 to b2' (FV baseline). Compass: centre a', r = a'b2' cuts Locus of b' at b'; centre a, r = ab1 cuts Locus of b at b.",
+  "B6": "Join a'b' and ab (2H) and check that b', b lie on one projector.",
+  "B7": "Darken final FV a'b' and TV ab to HB. Mark α, β and label FV, TV, TL."
+ },
+ "q13": {
+  "B1": "Draw reference line XY (2H) and label X, Y.",
+  "B2": "On one projector, plot m' 15 mm above XY and m 10 mm below XY.",
+  "B3-α": "At m' set α = 30° and mark FV = 50 mm to n'.",
+  "B3-β": "Drop a projector from n'. At m set β = 40°; the ray cuts the projector at n.",
+  "B4": "Draw Locus of n' through n' and Locus of n through n.",
+  "B5": "Centre m, r = mn: swing n to n1. Centre m', r = m'n': swing n' to n2'.",
+  "B6": "Project n1 to Locus of n' at n1', and n2' to Locus of n at n2. Join m'n1' and mn2 (both = TL).",
+  "B3-θ": "Measure θ between m'n1' and the baseline at m'.",
+  "B3-φ": "Measure φ between mn2 and the baseline at m.",
+  "B7": "Darken final FV m'n' and TV mn to HB. Mark α, β and label FV, TV, TL."
+ },
+ "q14": {
+  "B1": "Draw reference line XY (2H) and label X, Y.",
+  "B2": "On one projector, plot a' 10 mm above XY and a 30 mm below XY.",
+  "B3-TV": "Mark ab1 = TV = 80 mm and draw the projector at b1. At a' set θ = 45° downward to cut it at b1'. a'b1' is TL.",
+  "B3-φ": "At a set φ = 30° and mark ab2 = TL (= a'b1').",
+  "B4": "Draw Locus of b' through b1' and Locus of b through b2.",
+  "B5": "Project b1' to b1 (TV baseline) and b2 to b2' (FV baseline). Compass: centre a', r = a'b2' cuts Locus of b' at b'; centre a, r = ab1 cuts Locus of b at b.",
+  "B6": "Join a'b' and ab (2H) and check that b', b lie on one projector.",
+  "B7": "Darken final FV a'b' and TV ab to HB. Mark α, β and label FV, TV, TL."
+ },
+ "q15": {
+  "B1": "Draw reference line XY (2H) and label X, Y.",
+  "B2": "Plot a' 40 mm above and a 5 mm below XY. Draw a projector 70 mm to the right. Centre a', r = FV = 90 mm cuts it below XY at b'.",
+  "B3-θ": "Draw Locus of b' through b'. At a' set θ = 30°; the ray cuts the locus at b1'. a'b1' is TL.",
+  "B4": "Project b1' to b1. Centre a, r = ab1 cuts the end projector at b. Draw Locus of b.",
+  "B5": "Join a'b' and ab (2H); b', b lie on the 70 mm end projector.",
+  "B3-φ": "Centre a', r = a'b': swing b' to b2'. Project to Locus of b at b2. Join ab2 = TL and measure φ.",
+  "B7": "Darken final FV a'b' and TV ab to HB. Mark α, β and label FV, TV, TL."
+ },
+ "q16": {
+  "B1": "Draw reference line XY (2H) and label X, Y.",
+  "B2": "On one projector, plot a' 20 mm below XY and a on XY.",
+  "B3-α": "At a' set α = 45° and mark FV = 65 mm to b'.",
+  "B3-T2": "Mark a'b2' = FV = 65 mm and raise a perpendicular at b2'. Centre a, r = TL = 90 mm cuts it at b2. Measure φ.",
+  "B4": "Draw Locus of b' through b' and Locus of b through b2.",
+  "B5": "Project b' up to Locus of b at b.",
+  "B6": "Join a'b' and ab (2H).",
+  "B3-θ": "Centre a, r = ab: swing b to b1. Project to Locus of b' at b1'. Join a'b1' = TL and measure θ.",
+  "B7": "Darken final FV a'b' and TV ab to HB. Mark α, β and label FV, TV, TL."
+ },
+ "q17": {
+  "B1": "Draw reference line XY (2H) and label X, Y.",
+  "B2": "On one projector, plot a' 10 mm above XY and a 60 mm below XY.",
+  "B3-φ": "At a set φ = 30° toward XY, up to the line 20 mm below XY, to get b2. ab2 is the true length.",
+  "B4": "Draw Locus of b through b2. Centre a, r = TV = 60 mm cuts it at b.",
+  "B5": "Project b2 to b2' on the FV baseline. Centre a', r = a'b2' cuts the projector through b at b'.",
+  "B6": "Join a'b' (2H) and draw Locus of b' through b'.",
+  "B3-θ": "Centre a, r = ab: swing b to b1. Project to Locus of b' at b1'. Join a'b1' = TL and measure θ.",
+  "B7": "Darken final FV a'b' and TV ab to HB. Mark α, β and label FV, TV, TL."
+ }
+}

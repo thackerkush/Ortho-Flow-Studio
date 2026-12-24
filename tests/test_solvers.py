@@ -336,6 +336,22 @@ class TestEx4Solvers(unittest.TestCase):
             self.assertAlmostEqual(y0, exp_y0, places=6)
             self.assertGreaterEqual(y_last, -4.0)
 
+    def test_ex4_steps_json_covers_all_frames(self) -> None:
+        steps_path = REPO_ROOT / "tools" / "step_text" / "ex4_steps.json"
+        self.assertTrue(steps_path.is_file(), f"Missing {steps_path}")
+        steps_all = json.loads(steps_path.read_text(encoding="utf-8"))
+        for q_num in range(6, 18):
+            q_key = f"q{q_num:02d}"
+            verified = json.loads((PROBLEMS_DIR / q_key / "verified.json").read_text(encoding="utf-8"))
+            self.assertIn(q_key, steps_all, f"{q_key} missing from ex4_steps.json")
+            for fid in verified["frame_path"]:
+                if fid == "B8":
+                    continue
+                self.assertIn(fid, steps_all[q_key], f"{q_key}[{fid}] missing from ex4_steps.json")
+                txt = steps_all[q_key][fid]
+                self.assertIsInstance(txt, str, f"{q_key}[{fid}] must be str")
+                self.assertTrue(txt.strip(), f"{q_key}[{fid}] must be non-empty")
+
 
 if __name__ == "__main__":
     unittest.main()

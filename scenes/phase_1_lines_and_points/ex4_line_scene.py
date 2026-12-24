@@ -71,6 +71,13 @@ class Ex4LineScene(Scene):
         col, sw, fs, lay, z_ord = tok["colors"], tok["strokes"], tok["font"]["sizes"], tok["layout"], tok["layout"]["scene_z_order"]
         verified = json.loads(self.problem_path.read_text(encoding="utf-8"))
         validate_route(verified["route"])
+        steps_all = json.loads((REPO_ROOT / "tools" / "step_text" / "ex4_steps.json").read_text(encoding="utf-8"))
+        q_key = verified["id"].removeprefix("ex4_")
+        q_steps = steps_all[q_key]
+
+        def step_text(fid: str) -> str:
+            return q_steps[fid]
+
         scale, _, _, mm_pt, pt_to_mm = compute_sheet_transform(verified)
 
         frame_path: list[str] = list(verified["frame_path"])
@@ -123,12 +130,7 @@ class Ex4LineScene(Scene):
         geometry_for_overlap.extend([given_intro, step_mgr.box])
 
         def run_b3(step_num: int, sym: str, ang_val: float, ang_deg: float, c_ref: tuple[float, float], pt_ref: np.ndarray, k_ref: str, pt_tl: np.ndarray, c_tl: tuple[float, float], k_tl: str, has_r: bool, ref_mob: Line, ref_key: str, tl_mob: Line, tl_key: str, arc_mob: Arc, arc_key: str, dim_key: str, dim_off: float, flip_s: bool, lbl_off: np.ndarray, show_dim: bool = True) -> None:
-            step_desc = (
-                f"Center protractor at {k_ref} to mark {sym} = {ang_val:g}°. Align roller scale along ray to {k_tl}."
-                if not show_dim
-                else f"Center protractor at {k_ref} to mark {sym} = {ang_val:g}°. Align roller scale (0 at {k_ref}) for TL = {float(derived['TL']):g} mm to {k_tl}."
-            )
-            step_mgr.show_step(step_num, step_desc)
+            step_mgr.show_step(step_num, step_text(f"B3-{sym}"))
             dot_tl = make_point_dot(pt_tl, str(col["points"]["tl_endpoints"]), radius=0.056)
             exported_dots[k_tl] = dot_tl
             lbl_tl = reg_label(k_tl, make_text(k_tl, font_size=int(fs["point_label"])).move_to(pt_tl + lbl_off))
@@ -216,11 +218,7 @@ class Ex4LineScene(Scene):
             show_tl_dim: bool = True,
         ) -> None:
             tl_val = float(derived["TL"])
-            tl_desc = f"TL = {tl_val:g} mm" if show_tl_dim else "TL"
-            step_mgr.show_step(
-                step_num,
-                f"Mark {foot_k} on {view_name} baseline ({base_k}{foot_k} = {view_dim_val:g} mm); draw perpendicular. Compass from {tl_ref_k} (r = {tl_desc}) cuts at {tl_end_k}; protractor marks {sym}.",
-            )
+            step_mgr.show_step(step_num, step_text(beat_id))
             dot_foot = make_point_dot(foot_pt, str(col["points"]["aux_feet"]), radius=0.056)
             dot_tl_end = make_point_dot(tl_end_pt, str(col["points"]["tl_endpoints"]), radius=0.056)
             exported_dots[foot_k], exported_dots[tl_end_k] = dot_foot, dot_tl_end
@@ -320,7 +318,6 @@ class Ex4LineScene(Scene):
                 arc_idx = 1
                 foot_off = np.array([0.28, -0.26 if ang["phi"] <= 0 else 0.26, 0.0])
                 end_off = np.array([0.28, 0.26 if ang_deg >= 0 else -0.26, 0.0])
-                step_desc = f"Compass centre {piv_k}, r = {piv_k}{src_k} (TV): swing {src_k} to TV baseline = {foot_k}; project to {locus_name} = {end_k}; {tl_ref_k}{end_k} = TL; protractor marks {sym}."
                 has_tl_ref, tl_ref_mob, tl_ref_key, tl_flip = has_ref["ap"], m["ref_ap"], "ref_ap", True
             else:
                 # Swing b' (FV) -> b2' on FV baseline, project to Locus of b -> b2, draw ab2 = TL, mark φ symbol-only
@@ -334,10 +331,9 @@ class Ex4LineScene(Scene):
                 arc_idx = 0
                 foot_off = np.array([0.28, 0.26 if ang["theta"] >= 0 else -0.26, 0.0])
                 end_off = np.array([0.28, -0.26 if ang_deg <= 0 else 0.26, 0.0])
-                step_desc = f"Compass centre {piv_k}, r = {piv_k}{src_k} (FV): swing {src_k} to FV baseline = {foot_k}; project to {locus_name} = {end_k}; {tl_ref_k}{end_k} = TL; protractor marks {sym}."
                 has_tl_ref, tl_ref_mob, tl_ref_key, tl_flip = has_ref["a"], m["ref_a"], "ref_a", False
 
-            step_mgr.show_step(step_num, step_desc)
+            step_mgr.show_step(step_num, step_text(beat_id))
             # Ensure target locus exists (e.g., Q10 Locus of b is drawn once b is placed)
             if not is_theta and "locus_b" not in strokes_tracked:
                 lbl_lb = reg_label(loc["b_name"], make_text(loc["b_name"], font_size=int(fs["locus_label"]), color=str(col["locus"])).next_to(mm_pt(spans["locus_max_x"] + 2.0, loc["b_y"]), RIGHT, buff=0.10))
@@ -433,7 +429,7 @@ class Ex4LineScene(Scene):
         for idx, frame_id in enumerate(frame_path):
             step_num = idx + 1
             if frame_id == "B1":
-                step_mgr.show_step(step_num, "Align roller scale horizontally near sheet center. Draw reference line XY (2H) and label X, Y.")
+                step_mgr.show_step(step_num, step_text("B1"))
                 x_lbl, y_lbl = reg_label("X", make_text("X", font_size=int(fs["xy_label"])).next_to(m["xy_left"], LEFT, buff=0.14)), reg_label("Y", make_text("Y", font_size=int(fs["xy_label"])).next_to(m["xy_right"], RIGHT, buff=0.14))
                 strokes_tracked["xy_line"] = (m["xy_line"], None)
                 two_h_items.append("XY (2.0, #1E293B)")
@@ -445,7 +441,7 @@ class Ex4LineScene(Scene):
                 record_beat("B1", 2.75, beat_hold("B1"))
             elif frame_id == "B2":
                 on_xy = abs(c["ap"][1] - c["a"][1]) < 0.1
-                step_mgr.show_step(step_num, f"Set roller scale vertically on End-A projector. Plot {k_ap} and {k_a} directly on XY (z=0, y=0)." if on_xy else f"Align roller scale vertically (0 at XY). Plot {k_ap} ({abs(c['ap'][1]):g} mm {'above' if c['ap'][1] > 0 else 'below'} XY) and {k_a} ({abs(c['a'][1]):g} mm {'below' if c['a'][1] < 0 else 'above'} XY).")
+                step_mgr.show_step(step_num, step_text("B2"))
                 dot_ap, dot_a = make_point_dot(pt["ap"], str(col["points"]["a_ref"])), make_point_dot(pt["a"], str(col["points"]["a_ref"]))
                 exported_dots[k_ap], exported_dots[k_a] = dot_ap, dot_a
                 strokes_tracked["proj_a"] = (m["proj_a"], None)
@@ -601,7 +597,7 @@ class Ex4LineScene(Scene):
                 record_beat("B2", 5.5, beat_hold("B2"))
             elif frame_id == "B3-TV":
                 tv_val, th_val, th_deg = float(derived["TV"]), float(derived["theta"]), ang["theta"]
-                step_mgr.show_step(step_num, f"Mark {k_b1} on TV baseline ({k_a}{k_b1} = {tv_val:g} mm); raise projector. Protractor at {k_ap} marks θ = {th_val:g}°; ray cuts projector at {k_b1p}.")
+                step_mgr.show_step(step_num, step_text("B3-TV"))
                 dot_b1 = make_point_dot(pt["b1"], str(col["points"]["aux_feet"]), radius=0.056)
                 dot_b1p = make_point_dot(pt["b1p"], str(col["points"]["aux_feet"]), radius=0.056)
                 exported_dots[k_b1], exported_dots[k_b1p] = dot_b1, dot_b1p
@@ -685,7 +681,7 @@ class Ex4LineScene(Scene):
                 al_deg = ang["alpha"]
                 al_val = float(derived["alpha"])
                 fv_val = float(derived["FV"])
-                step_mgr.show_step(step_num, f"Set protractor at {k_ap} for α = {al_val:g}° to FV baseline. Align roller scale (0 at {k_ap}) to mark FV = {fv_val:g} mm to {k_bp}.")
+                step_mgr.show_step(step_num, step_text("B3-α"))
                 if has_ref["ap"] and "ref_ap" not in strokes_tracked:
                     strokes_tracked["ref_ap"] = (m["ref_ap"], None)
                     two_h_items.append("ref_ap (1.5)")
@@ -736,10 +732,7 @@ class Ex4LineScene(Scene):
                 beta_deg = ang["beta"]
                 beta_val = float(derived["beta"])
                 from_fv_proj = verified["route"] == "ALPHA_BETA_FV"
-                if from_fv_proj:
-                    step_mgr.show_step(step_num, f"Drop vertical projector from {k_bp}; set protractor at {k_a} for β = {beta_val:g}° to TV baseline; ray meets projector at {k_b}.")
-                else:
-                    step_mgr.show_step(step_num, f"Set protractor at {k_a} for β = {beta_val:g}° to XY toward front. Compass centre {k_a}, r = {k_a}{k_b1} cuts ray at {k_b}.")
+                step_mgr.show_step(step_num, step_text("B3-β"))
                 if has_ref["a"] and "ref_a" not in strokes_tracked:
                     strokes_tracked["ref_a"] = (m["ref_a"], None)
                     two_h_items.append("ref_a (1.5)")
@@ -802,7 +795,7 @@ class Ex4LineScene(Scene):
                     run_b3_derived(step_num, "θ")
                 elif verified["route"] == "ENDPROJ_FV_THETA":
                     th_val, th_deg = float(derived["theta"]), ang["theta"]
-                    step_mgr.show_step(step_num, f"Draw {loc['bp_name']} through {k_bp}. Protractor at {k_ap} sets θ = {th_val:g}° downward; scale meets {loc['bp_name']} at {k_b1p}.")
+                    step_mgr.show_step(step_num, step_text("B3-θ"))
                     if temp_dim_mobs:
                         self.play(FadeOut(*[obj for _, g, _, l in temp_dim_mobs for obj in (g, l)]), run_time=0.55)
                         for lbl_k, _, strk_k, _ in temp_dim_mobs:
@@ -868,7 +861,7 @@ class Ex4LineScene(Scene):
                 theta_later = "B3-θ" in frame_path[idx + 1:]
                 if verified["route"] == "ENDPROJ_FV_THETA":
                     tv_val = float(derived["TV"])
-                    step_mgr.show_step(step_num, f"Project {k_b1p}→{k_b1} on TV baseline. Compass centre {k_a}, r = TV = {tv_val:g} mm cuts end projector at {k_b}. Draw {loc['b_name']}.")
+                    step_mgr.show_step(step_num, step_text("B4"))
                     if has_ref["a"] and "ref_a" not in strokes_tracked:
                         strokes_tracked["ref_a"] = (m["ref_a"], None)
                         two_h_items.append("ref_a (1.5)")
@@ -918,11 +911,7 @@ class Ex4LineScene(Scene):
                             return
                     continue
                 if verified["route"] in ("PHI_TV_BY", "ENDPROJ_PHI"):
-                    if verified["route"] == "PHI_TV_BY":
-                        tv_val = float(derived["TV"])
-                        step_mgr.show_step(step_num, f"Draw thin dash-dot {loc['b_name']} through {k_b2}. Compass centre {k_a}, r = TV = {tv_val:g} mm cuts it at {k_b}.")
-                    else:
-                        step_mgr.show_step(step_num, f"Draw thin dash-dot {loc['b_name']} through {k_b} ({abs(loc['b_y']):g} mm {'above' if loc['b_y'] > 0 else 'below'} XY).")
+                    step_mgr.show_step(step_num, step_text("B4"))
                     if temp_dim_mobs:
                         self.play(FadeOut(*[obj for _, g, _, l in temp_dim_mobs for obj in (g, l)]), run_time=0.55)
                         for lbl_k, _, strk_k, _ in temp_dim_mobs:
@@ -967,12 +956,7 @@ class Ex4LineScene(Scene):
                         if env_stop:
                             return
                     continue
-                if phi_later:
-                    step_mgr.show_step(step_num, f"Draw thin dash-dot {loc['bp_name']} through {k_b1p}; project {k_b1p}→{k_b1} onto TV baseline.")
-                elif theta_later:
-                    step_mgr.show_step(step_num, f"Draw thin dash-dot {loc['bp_name']} (given height) and {loc['b_name']} through {k_b2}.")
-                else:
-                    step_mgr.show_step(step_num, f"Slide roller scale horizontally through {k_b1p} and {k_b2}. Draw thin dash-dot {loc['bp_name']} and {loc['b_name']}.")
+                step_mgr.show_step(step_num, step_text("B4"))
                 if temp_dim_mobs:
                     self.play(FadeOut(*[obj for _, g, _, l in temp_dim_mobs for obj in (g, l)]), run_time=0.55)
                     for lbl_k, _, strk_k, _ in temp_dim_mobs:
@@ -1016,7 +1000,7 @@ class Ex4LineScene(Scene):
                 has_b1 = k_b1 in exported_dots and "proj_b1" in strokes_tracked
                 has_b2p = k_b2p in exported_dots and "proj_b2" in strokes_tracked
                 if both_ends_known and verified["route"] == "ENDPROJ_FV_THETA":
-                    step_mgr.show_step(step_num, f"Draw thin {k_a}{k_b} and check end projector alignment ({verified['given']['dx']} mm).")
+                    step_mgr.show_step(step_num, step_text("B5"))
                     if "tv_faint" not in strokes_tracked:
                         strokes_tracked["tv_faint"] = (m["tv_faint"], None)
                         two_h_items.append(f"tv_faint_{k_a}{k_b} (1.5)")
@@ -1027,7 +1011,7 @@ class Ex4LineScene(Scene):
                     self.wait(beat_hold("B5"))
                     record_beat("B5", 4.0, beat_hold("B5"))
                 elif both_ends_known:
-                    step_mgr.show_step(step_num, f"Swing compass from {k_a} (r = {k_a}{k_b}) to {k_b1} on TV baseline and from {k_ap} (r = {k_ap}{k_bp}) to {k_b2p} on FV baseline.")
+                    step_mgr.show_step(step_num, step_text("B5"))
                     if has_ref["a"] and "ref_a" not in strokes_tracked:
                         strokes_tracked["ref_a"] = (m["ref_a"], None)
                         two_h_items.append("ref_a (1.5)")
@@ -1086,7 +1070,7 @@ class Ex4LineScene(Scene):
                     record_beat("B5", 7.8, beat_hold("B5"))
                 elif only_bp_known and has_b2p and theta_later:
                     # Q16 route: project b' vertically to Locus of b at b
-                    step_mgr.show_step(step_num, f"Draw vertical projector from {k_bp} to cut {loc['b_name']} at {k_b}.")
+                    step_mgr.show_step(step_num, step_text("B5"))
                     dot_b = make_point_dot(pt["b"], str(col["points"]["b_solved"]))
                     exported_dots[k_b] = dot_b
                     lbl_b = reg_label(k_b, make_text(k_b, font_size=int(fs["point_label"])).move_to(pt["b"] + np.array([-0.26, 0.26 if ang["phi"] > 0 else -0.26, 0.0])))
@@ -1102,7 +1086,7 @@ class Ex4LineScene(Scene):
                 elif verified["route"] in ("PHI_TV_BY", "ENDPROJ_PHI"):
                     # Q17 / Q11: project b2 -> b2' on FV baseline, swing compass a' (r = FV) to cut projector through b at b'
                     fv_val = float(derived["FV"])
-                    step_mgr.show_step(step_num, f"Project {k_b2}→{k_b2p} on FV baseline. Compass centre {k_ap}, r = FV = {fv_val:g} mm cuts projector through {k_b} at {k_bp}.")
+                    step_mgr.show_step(step_num, step_text("B5"))
                     if has_ref["ap"] and "ref_ap" not in strokes_tracked:
                         strokes_tracked["ref_ap"] = (m["ref_ap"], None)
                         two_h_items.append("ref_ap (1.5)")
@@ -1150,16 +1134,7 @@ class Ex4LineScene(Scene):
                         missing_projs.append(f"{k_b1p}→{k_b1}")
                     if not has_b2p and not phi_later:
                         missing_projs.append(f"{k_b2}→{k_b2p}")
-                    step_desc = (
-                        f"Swing bow compass from {k_ap} and {k_a} to cut loci."
-                        if not missing_projs and not (theta_later or phi_later)
-                        else (
-                            f"Swing bow compass from {k_ap} (r = FV) to cut {loc['bp_name']} at {k_bp}."
-                            if theta_later and not phi_later
-                            else f"Project {' & '.join(missing_projs)} with roller scale. Swing bow compass from {k_ap} and {k_a} to cut loci."
-                        )
-                    )
-                    step_mgr.show_step(step_num, step_desc)
+                    step_mgr.show_step(step_num, step_text("B5"))
                     proj_steps = []
                     if not has_b1 and not theta_later:
                         dot_b1 = make_point_dot(pt["b1"], str(col["points"]["aux_feet"]), radius=0.056)
@@ -1203,7 +1178,7 @@ class Ex4LineScene(Scene):
             elif frame_id == "B6":
                 if verified["route"] in ("ALPHA_BETA_FV", "ENDPROJ_POS"):
                     join_tl_here = verified["route"] == "ALPHA_BETA_FV"
-                    step_mgr.show_step(step_num, f"Project {k_b1}→{k_b1p} and {k_b2p}→{k_b2} to loci; join {k_ap}{k_b1p} and {k_a}{k_b2} (both = TL)." if join_tl_here else f"Project {k_b1}→{k_b1p} to {loc['bp_name']} and {k_b2p}→{k_b2} to {loc['b_name']}.")
+                    step_mgr.show_step(step_num, step_text("B6"))
                     for foot_pt, end_pt, end_k, end_off, proj_mob, proj_k, tl_ref_pt, tl_mob, tl_k, flip_t in (
                         (pt["b1"], pt["b1p"], k_b1p, np.array([0.28, 0.26 if ang["theta"] >= 0 else -0.26, 0.0]), m["proj_b1"], "proj_b1", pt["ap"], m["tl_fv"], "tl_fv", True),
                         (pt["b2p"], pt["b2"], k_b2, np.array([0.28, -0.26 if ang["phi"] <= 0 else 0.26, 0.0]), m["proj_b2"], "proj_b2", pt["a"], m["tl_tv"], "tl_tv", False),
@@ -1227,7 +1202,7 @@ class Ex4LineScene(Scene):
                     self.wait(beat_hold("B6"))
                     record_beat("B6", 7.2, beat_hold("B6"))
                 else:
-                    step_mgr.show_step(step_num, f"Locate intersections {k_bp}, {k_b} on loci; check vertical alignment with roller scale and draw faint 2H views.")
+                    step_mgr.show_step(step_num, step_text("B6"))
                     to_play_pts = []
                     if k_bp not in exported_dots:
                         dot_bp = make_point_dot(pt["bp"], str(col["points"]["b_solved"]))
@@ -1268,7 +1243,7 @@ class Ex4LineScene(Scene):
                     self.wait(beat_hold("B6"))
                     record_beat("B6", 6.2, beat_hold("B6"))
             elif frame_id == "B7":
-                step_mgr.show_step(step_num, f"Align roller scale to darken final FV {k_ap}{k_bp} and TV {k_a}{k_b} to HB. Mark α, β and view labels FV, TV, TL.")
+                step_mgr.show_step(step_num, step_text("B7"))
                 fv_hb, tv_hb = Line(pt["ap"], pt["bp"], stroke_width=float(sw["hb"]), color=str(col["hb"])), Line(pt["a"], pt["b"], stroke_width=float(sw["hb"]), color=str(col["hb"]))
                 hb_dots = VGroup(make_point_dot(pt["ap"], str(col["points"]["a_final"]), radius=0.062, stroke_width=2.4), make_point_dot(pt["bp"], str(col["points"]["b_solved"]), radius=0.062, stroke_width=2.8), make_point_dot(pt["a"], str(col["points"]["a_final"]), radius=0.062, stroke_width=2.4), make_point_dot(pt["b"], str(col["points"]["b_solved"]), radius=0.062, stroke_width=2.8)).set_z_index(int(z_ord["dots"]))
                 strokes_tracked.pop("fv_faint", None)

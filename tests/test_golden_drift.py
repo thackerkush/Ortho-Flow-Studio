@@ -132,6 +132,7 @@ class TestGoldensIntegration(unittest.TestCase):
                 ]
                 res = subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True, text=True)
                 self.assertEqual(res.returncode, 0, msg=res.stderr or res.stdout)
+                drifts = []
                 for s in stops:
                     rel = f"{prob_id}/{q_tag}_{s}.png"
                     max_ma, max_pct = tols[rel]
@@ -142,7 +143,9 @@ class TestGoldensIntegration(unittest.TestCase):
                         max_pct,
                         diff_mask_out=DIFF_MASK_DIR / f"{q_tag}_{s}_diff.png",
                     )
-                    self.assertTrue(ok, msg=f"Golden drift failed for {rel}: {metrics}")
+                    if not ok:
+                        drifts.append(f"{rel}: {metrics}")
+                self.assertEqual(drifts, [], msg="Golden drift failed: " + "; ".join(drifts))
 
 
 if __name__ == "__main__":
