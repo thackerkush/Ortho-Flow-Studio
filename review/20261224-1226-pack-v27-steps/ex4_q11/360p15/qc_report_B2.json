@@ -1,0 +1,71 @@
+{
+  "problem_id": "ex4_q11",
+  "stop_at": "B2",
+  "label_count": 10,
+  "label_texts": {
+    "Given": "GIVEN(Ex.4Q11)\u03c6=45\u00b0toVPEndproj=60mmA:10mmbelowHP,20mminfrontofVPB:60mmbehindVP",
+    "X": "X",
+    "Y": "Y",
+    "a'": "a'",
+    "a": "a",
+    "dim_a'": "10",
+    "dim_a": "20",
+    "b": "b",
+    "dx_dim": "60"
+  },
+  "min_clearance_mm": 2.275,
+  "min_label_label_mm": 6.807,
+  "min_label_stroke_mm": 2.275,
+  "violations": [],
+  "warnings": [],
+  "label_label_violations": [],
+  "label_stroke_violations": [],
+  "semantic_violations": [],
+  "angle_leader_violations": [],
+  "arc_arc_gap_violations": [],
+  "label_side_violations": [],
+  "label_text_violations": [],
+  "angle_placement_violations": [],
+  "label_arc_distance_violations": [],
+  "point_label_association_violations": [],
+  "segment_tag_association_violations": [],
+  "tight_cell_notes": [],
+  "masked_pairs": [],
+  "arc_stagger": {
+    "source": "arc_radii.json",
+    "radii_mm": {
+      "\u03b8": 34.0,
+      "\u03c6": 26.0,
+      "\u03b1": 44.0,
+      "\u03b2": 50.0
+    },
+    "min_arc_gap_mm": 4.877,
+    "score": {
+      "violations": 0,
+      "full_given": 1,
+      "total_given": 1,
+      "min_clearance_mm": 2.029,
+      "default_dist_mm": 30,
+      "min_arc_gap_mm": 4.877
+    },
+    "warnings": []
+  },
+  "instrument_overlaps": [],
+  "locus_regression_violations": [],
+  "angle_label_fallbacks": [],
+  "line_class_check": {
+    "hb_4_0": [],
+    "two_h_1_5_continuous": [
+      "XY (2.0, #1E293B)",
+      "proj_a (1.5)",
+      "dim_10 (1.5)",
+      "dim_20 (1.5)",
+      "proj_b'-b (1.5)",
+      "dim_dx (1.5)",
+      "tv_faint_ab (1.5)"
+    ],
+    "dash_dot_1_5_loci": [],
+    "dashed_3_0_hidden": []
+  },
+  "result_box_corner": "none"
+}
