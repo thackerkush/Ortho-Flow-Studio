@@ -111,8 +111,8 @@ class TestGoldensUnit(unittest.TestCase):
 
 
 @unittest.skipUnless(
-    _manim_available() and os.environ.get("ORTHOFLOW_INTEGRATION") == "1",
-    "Opt-in integration test: set ORTHOFLOW_INTEGRATION=1 (and install Manim CE) to run",
+    sys.platform.startswith("linux") and _manim_available() and os.environ.get("ORTHOFLOW_INTEGRATION") == "1",
+    "Golden drift integration tests run only on Linux VPS (set ORTHOFLOW_INTEGRATION=1); skipped on Windows",
 )
 class TestGoldensIntegration(unittest.TestCase):
     """Integration test: render Q6, Q12, Q14 keyframes into temp dirs and compare against goldens/."""
