@@ -546,7 +546,7 @@ def cmd_doctor(cfg: RemoteConfig, transport: Transport) -> int:
 
 def build_render_inner_cmd(cfg: RemoteConfig, packs: list[str], stops: list[str], profile: str, video: bool, jobs: int | None) -> str:
     profiles = ["draft", "final"] if profile == "both" else [profile]
-    kf_workers = cfg.keyframe_workers
+    kf_workers = max(1, min(jobs or cfg.keyframe_workers, cfg.keyframe_workers))
     vid_workers = max(1, min(jobs or cfg.video_workers, cfg.video_workers))
     cmds: list[str] = []
     for p in packs:
@@ -561,12 +561,13 @@ def build_render_inner_cmd(cfg: RemoteConfig, packs: list[str], stops: list[str]
                 stop_str = " ".join(shlex.quote(s) for s in stops)
                 cmds.append(
                     f'"$VENV_PY" tools/render.py --pack {shlex.quote(p)} {flag} --keyframes '
-                    f'--stop-at {stop_str} --contact-sheet --parallel {kf_workers} '
+                    f'--stop-at {stop_str} --contact-sheet --parallel 1 '
                     f'--min-free-ram-gb {cfg.min_free_ram_gb}'
                 )
-    if video and vid_workers > 1 and len(cmds) > 1:
+    n_parallel = vid_workers if video else kf_workers
+    if n_parallel > 1 and len(cmds) > 1:
         joined = "\n".join(cmds)
-        return f"printf '%s\\n' {shlex.quote(joined)} | xargs -I{{}} -P {vid_workers} bash -lc '{{}}'"
+        return f"printf '%s\\n' {shlex.quote(joined)} | xargs -I{{}} -P {n_parallel} bash -lc '{{}}'"
     return " && ".join(cmds)
 
 

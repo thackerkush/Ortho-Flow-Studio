@@ -245,7 +245,7 @@ def main() -> int:
 
     if args.keyframes:
         def render_one_kf(stop_id: str) -> tuple[str, Path, float, bool]:
-            m_dir = REPO_ROOT / "media" / f"_kf_{stop_id}"
+            m_dir = REPO_ROOT / "media" / f"_kf_{verified['id']}_{prof_tag}_{stop_id}"
             env = {**os.environ, "PROBLEM_PATH": str(pack_path), "STOP_AT": stop_id, "OUT_DIR": str(out_dir)}
             cmd = [sys.executable, "-m", "manim", "-r", f"{w},{h}", "--fps", str(fps), "-s", "--media_dir", str(m_dir), str(scene_py), "Ex4LineScene"]
             pk, inc = run_manim(cmd, env, args.dry_run)
