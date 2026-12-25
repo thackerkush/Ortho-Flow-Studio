@@ -1,0 +1,2688 @@
+diff --git a/.agent/skills/orthoflow/SKILL.md b/.agent/skills/orthoflow/SKILL.md
+index fd26465..465fb37 100644
+--- a/.agent/skills/orthoflow/SKILL.md
++++ b/.agent/skills/orthoflow/SKILL.md
+@@ -40,7 +40,7 @@ This file is the **only** skill file loaded by default. Load additional files st
+    ```
+ 
+ ## Core Non-Negotiables (Summary)
+-- **Renderer & Typography:** Cairo only (`#FFFFFF` background), upright `Arial` `Text` only (`MathTex`/LaTeX/italics forbidden).
++- **Renderer & Typography:** Cairo only (`#FFFFFF` background), upright bundled `Liberation Sans` (`assets/fonts/`, registered via `manimpango` at startup, no fallback; `MathTex`/LaTeX/italics forbidden). Goldens come **only** from Linux VPS renders (pulled & approved after review); Windows renders are drafts.
+ - **Render profiles:** Draft `360p15` (`640x360`, 15 fps); Final `1080p30` (`1920x1080`, 30 fps). Legacy flags (`-ql`, `-qm`, `-qh`, `480p`, `720p`, `1080p60`, `240p10`) are forbidden.
+ - **Animation Limits:** `<= 2` simultaneous animations, `run_time <= 1.5 s`, sequential video renders (`one_parallel_render_max=1`).
+ - **Drafting:** First Angle projection; `HB` (`a'b'`, `ab`) **only at `B7`**; staggered angle arcs (`θ`/`φ` inner, `α`/`β` outer) with **no leader pointers**; full angle label (`θ=30°`) default with `>= 2.0 mm` clearance fallback to symbol (`θ`) logged in QC.
+diff --git a/.agent/skills/orthoflow/core/style_tokens.json b/.agent/skills/orthoflow/core/style_tokens.json
+index 229e557..220a910 100644
+--- a/.agent/skills/orthoflow/core/style_tokens.json
++++ b/.agent/skills/orthoflow/core/style_tokens.json
+@@ -1,7 +1,7 @@
+ {
+   "version": "1.1",
+   "font": {
+-    "family": "Arial",
++    "family": "Liberation Sans",
+     "latex_allowed": false,
+     "italics_allowed": false,
+     "sizes": {
+diff --git a/assets/fonts/LICENSE b/assets/fonts/LICENSE
+new file mode 100644
+index 0000000..aba73e8
+--- /dev/null
++++ b/assets/fonts/LICENSE
+@@ -0,0 +1,102 @@
++Digitized data copyright (c) 2010 Google Corporation
++	with Reserved Font Arimo, Tinos and Cousine.
++Copyright (c) 2012 Red Hat, Inc.
++	with Reserved Font Name Liberation.
++
++This Font Software is licensed under the SIL Open Font License,
++Version 1.1.
++
++This license is copied below, and is also available with a FAQ at:
++http://scripts.sil.org/OFL
++
++SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
++
++PREAMBLE The goals of the Open Font License (OFL) are to stimulate
++worldwide development of collaborative font projects, to support the font
++creation efforts of academic and linguistic communities, and to provide
++a free and open framework in which fonts may be shared and improved in
++partnership with others.
++
++The OFL allows the licensed fonts to be used, studied, modified and
++redistributed freely as long as they are not sold by themselves.
++The fonts, including any derivative works, can be bundled, embedded,
++redistributed and/or sold with any software provided that any reserved
++names are not used by derivative works.  The fonts and derivatives,
++however, cannot be released under any other type of license.  The
++requirement for fonts to remain under this license does not apply to
++any document created using the fonts or their derivatives.
++
++ 
++
++DEFINITIONS
++"Font Software" refers to the set of files released by the Copyright
++Holder(s) under this license and clearly marked as such.
++This may include source files, build scripts and documentation.
++
++"Reserved Font Name" refers to any names specified as such after the
++copyright statement(s).
++
++"Original Version" refers to the collection of Font Software components
++as distributed by the Copyright Holder(s).
++
++"Modified Version" refers to any derivative made by adding to, deleting,
++or substituting ? in part or in whole ?
++any of the components of the Original Version, by changing formats or
++by porting the Font Software to a new environment.
++
++"Author" refers to any designer, engineer, programmer, technical writer
++or other person who contributed to the Font Software.
++
++
++PERMISSION & CONDITIONS
++
++Permission is hereby granted, free of charge, to any person obtaining a
++copy of the Font Software, to use, study, copy, merge, embed, modify,
++redistribute, and sell modified and unmodified copies of the Font
++Software, subject to the following conditions:
++
++1) Neither the Font Software nor any of its individual components,in
++   Original or Modified Versions, may be sold by itself.
++
++2) Original or Modified Versions of the Font Software may be bundled,
++   redistributed and/or sold with any software, provided that each copy
++   contains the above copyright notice and this license. These can be
++   included either as stand-alone text files, human-readable headers or
++   in the appropriate machine-readable metadata fields within text or
++   binary files as long as those fields can be easily viewed by the user.
++
++3) No Modified Version of the Font Software may use the Reserved Font
++   Name(s) unless explicit written permission is granted by the
++   corresponding Copyright Holder. This restriction only applies to the
++   primary font name as presented to the users.
++
++4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
++   Software shall not be used to promote, endorse or advertise any
++   Modified Version, except to acknowledge the contribution(s) of the
++   Copyright Holder(s) and the Author(s) or with their explicit written
++   permission.
++
++5) The Font Software, modified or unmodified, in part or in whole, must
++   be distributed entirely under this license, and must not be distributed
++   under any other license. The requirement for fonts to remain under
++   this license does not apply to any document created using the Font
++   Software.
++
++
++ 
++TERMINATION
++This license becomes null and void if any of the above conditions are not met.
++
++ 
++
++DISCLAIMER
++THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
++EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
++MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
++OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT.  IN NO EVENT SHALL THE
++COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
++INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
++DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
++FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER
++DEALINGS IN THE FONT SOFTWARE.
++
+diff --git a/assets/fonts/LiberationSans-Bold.ttf b/assets/fonts/LiberationSans-Bold.ttf
+new file mode 100644
+index 0000000..dc5d57f
+Binary files /dev/null and b/assets/fonts/LiberationSans-Bold.ttf differ
+diff --git a/assets/fonts/LiberationSans-Regular.ttf b/assets/fonts/LiberationSans-Regular.ttf
+new file mode 100644
+index 0000000..e633985
+Binary files /dev/null and b/assets/fonts/LiberationSans-Regular.ttf differ
+diff --git a/docs/STANDARDS.md b/docs/STANDARDS.md
+index 141e01d..2ab3f3e 100644
+--- a/docs/STANDARDS.md
++++ b/docs/STANDARDS.md
+@@ -28,7 +28,7 @@ Machine-readable tokens live in `.agent/skills/orthoflow/core/style_tokens.json`
+ - **Result card (`B7` only):** Appears **only after all steps complete**, corner `DOWN+RIGHT` (`DOWN+LEFT` on overlap; `card_presets.result`). `format_result_lines` outputs `verified["result_lines"]` as data, normalizing paired `"b: ..."` space-point lines to uppercase `"B: <z> mm above HP,"` + `"   <y> mm in front of VP"` (`result_format`).
+ - **Implemented `Ex4LineScene` steps:** `B1` (`XY`) -> `B2` (end-A projector, `a'`, `a`, dims `dim_offset_a_mm`) -> `B3-θ` (`ref_ap`, protractor + TL `b1'`) / `B3-TV` (`ref_a`, `b1` at TV with dim, `proj_b1`, protractor `θ` at `a'` to `b1'`, no pre-B7 TL dim) / `B3-T1` (`b1` at TV, perp, compass TL to `b1'`, protractor `θ` symbol) / `B3-T2` (`b2'` at FV, perp, compass TL to `b2`, protractor `φ` symbol) -> `B3-φ` (`ref_a`, protractor + ray to `b2`) -> `B4` (fade step dims, draw loci) -> `B5` (project missing baseline feet, park roller, compass arcs) -> `B6` (`b'`, `b`, end projector, faint views) -> `B7` (HB `FV`/`TV`, `α`/`β`, `FV`/`TV`/`TL` tags, `RESULT`).
+ - **3-Slide Ending (`STOP_AT` unset):** Full `#FFFFFF` backdrop (`layout.backdrop_width x height`, `scene_z_order.backdrop`) -> **Slide A** (2-column unabbreviated `full_step_records`, `card_presets.summary_card`) -> **Slide B** (split `GIVEN | RESULT`, `card_presets.slide_b`) -> **Slide C** (remove `steps_box` & content behind backdrop, fade backdrop out to reveal clean final figure).
+-- **Render profiles (`profiles`):** Keyframe/draft `360p15` (`640x360`, 15 fps; static PNGs via `-r 640,360 --fps 15 -s`, legacy `-ql` forbidden); Final `1080p30` (`1920x1080`, 30 fps); Cairo + CPU `libx264`; sequential renders (`profiles.one_parallel_render_max=1`). Linux VPS renders (`docs/README_REMOTE.md`) are **never** used to approve or compare against goldens (font file differs: Liberation Sans vs `arial.ttf`; metrics match).
++- **Render profiles (`profiles`):** Keyframe/draft `360p15` (`640x360`, 15 fps; static PNGs via `-r 640,360 --fps 15 -s`, legacy `-ql` forbidden); Final `1080p30` (`1920x1080`, 30 fps); Cairo + CPU `libx264`; sequential renders (`profiles.one_parallel_render_max=1`). **Canonical goldens:** Goldens come **only** from Linux VPS renders (locked micromamba conda-forge env + bundled `Liberation Sans`), pulled and approved after review. Windows renders are **drafts**.
+ 
+ ## 6. Route Coverage (`Ex4LineScene` vs `docs/frames_extension.md`)
+ | Route | Frame Path | Scene Status |
+diff --git a/orthoflow_engine/geometry.py b/orthoflow_engine/geometry.py
+index d350b2e..bdf3665 100644
+--- a/orthoflow_engine/geometry.py
++++ b/orthoflow_engine/geometry.py
+@@ -5,11 +5,38 @@ from __future__ import annotations
+ import math
+ from typing import Callable
+ 
++from pathlib import Path
++
+ import numpy as np
+ from manim import Arc, Create, DL, Dot, Line, Scene, Text, Triangle, UR, VGroup
+ 
+ from .tokens import ANGLE_KEY_TO_SYMBOL, load_arc_radii, load_tokens
+ 
++_FONTS_REGISTERED = False
++_REPO_ROOT = Path(__file__).resolve().parents[1]
++_BUNDLED_FONT_DIR = _REPO_ROOT / "assets" / "fonts"
++_BUNDLED_FONT_FILES = ("LiberationSans-Regular.ttf", "LiberationSans-Bold.ttf")
++
++
++def register_bundled_fonts() -> None:
++    """Register bundled Liberation Sans fonts with manimpango; fail hard if unavailable."""
++    global _FONTS_REGISTERED
++    if _FONTS_REGISTERED:
++        return
++    import manimpango
++
++    tok = load_tokens()
++    family = str(tok["font"]["family"])
++    for fname in _BUNDLED_FONT_FILES:
++        fpath = _BUNDLED_FONT_DIR / fname
++        if not fpath.is_file():
++            raise RuntimeError(f"Bundled font missing: {fpath}")
++        if not manimpango.register_font(str(fpath)):
++            raise RuntimeError(f"manimpango.register_font failed for {fpath}")
++    if family not in manimpango.list_fonts():
++        raise RuntimeError(f"Font {family!r} is not registered in manimpango after loading {_BUNDLED_FONT_DIR}; no system-font fallback allowed.")
++    _FONTS_REGISTERED = True
++
+ 
+ def compute_sheet_transform(
+     verified: dict,
+@@ -48,6 +75,7 @@ def compute_sheet_transform(
+ 
+ def make_text(content: str, font_size: int = 16, color: str | None = None, **kwargs) -> Text:
+     """Create upright single-stroke sans-serif Text (no italics, no LaTeX)."""
++    register_bundled_fonts()
+     tok = load_tokens()
+     mob = Text(
+         content,
+@@ -167,7 +195,7 @@ def make_aligned_dim(
+ 
+     lbl = make_text(label_text, font_size=fs, color=str(tok["colors"]["text"]))
+     lbl.rotate(angle)
+-    lbl.move_to(da + (db - da) * t_label + normal * (sign * 6.4 * scale))
++    lbl.move_to(da + (db - da) * t_label + normal * (sign * 7.0 * scale))
+     return VGroup(ext1, ext2, dim_line, tip1, tip2), lbl
+ 
+ 
+diff --git a/scenes/assets/adtw_instruments.py b/scenes/assets/adtw_instruments.py
+index cac46d3..ab7688b 100644
+--- a/scenes/assets/adtw_instruments.py
++++ b/scenes/assets/adtw_instruments.py
+@@ -8,6 +8,8 @@ All geometry bodies are loaded from calibrated SVGs in ``scenes/assets/`` via
+ from __future__ import annotations
+ 
+ import math
++import shutil
++import tempfile
+ from pathlib import Path
+ 
+ import numpy as np
+@@ -24,7 +26,12 @@ from manim import (
+ )
+ 
+ ASSETS_DIR = Path(__file__).resolve().parent
+-FONT_SANS = "Arial"
++
++
++def _font_family() -> str:
++    from orthoflow_engine.tokens import load_tokens
++
++    return str(load_tokens()["font"]["family"])
+ 
+ # ADTW Palette
+ PROTRACTOR_FILL = "#E2E8F0"
+@@ -39,9 +46,18 @@ INK_MID = "#334155"
+ INK_LIGHT = "#475569"
+ 
+ 
++def _load_svg(name: str) -> SVGMobject:
++    """Load an SVG asset from a per-process temp copy so parallel renders never race on `<name>_.svg`."""
++    src = ASSETS_DIR / name
++    with tempfile.TemporaryDirectory(prefix="orthoflow_svg_") as td:
++        tmp_svg = Path(td) / name
++        shutil.copy2(src, tmp_svg)
++        return SVGMobject(str(tmp_svg))
++
++
+ def _make_label(text: str, font_size: float, color: str = INK_DARK) -> Text:
+-    """Create an upright Arial Text label (Cairo-safe, no italics/LaTeX)."""
+-    return Text(text, font=FONT_SANS, font_size=font_size, color=color)
++    """Create an upright bundled-font Text label (Cairo-safe, no italics/LaTeX)."""
++    return Text(text, font=_font_family(), font_size=font_size, color=color)
+ 
+ 
+ def build_roller_scale(
+@@ -60,7 +76,7 @@ def build_roller_scale(
+     grad_len = float(length_mm) * float(scale_units_per_mm)
+     total_w = total_mm * float(scale_units_per_mm)
+ 
+-    blade_svg = SVGMobject(str(ASSETS_DIR / "adtw_roller_scale.svg"))
++    blade_svg = _load_svg("adtw_roller_scale.svg")
+     blade_svg.stretch_to_fit_width(total_w)
+     blade_svg.stretch_to_fit_height(float(width))
+ 
+@@ -179,7 +195,7 @@ def place_roller_along(
+ 
+ def build_protractor(radius: float = 1.60, downward: bool = False) -> VGroup:
+     """Build an ADTW translucent D-protractor from ``adtw_protractor.svg``."""
+-    prot_svg = SVGMobject(str(ASSETS_DIR / "adtw_protractor.svg"))
++    prot_svg = _load_svg("adtw_protractor.svg")
+     prot_svg.scale((2.0 * float(radius)) / float(prot_svg.width))
+ 
+     # Align center of 0°-180° baseline (prot_svg[1]) exactly to (0, 0, 0)
+@@ -248,13 +264,13 @@ def build_compass_at(pivot: np.ndarray, tip: np.ndarray) -> VGroup:
+     # In SVG, hinge center is at y=0, tip is at y=100, knuckle top is at y=-5.2 (total height 105.2)
+     svg_height_ratio = 105.2 / 100.0
+ 
+-    needle_svg = SVGMobject(str(ASSETS_DIR / "adtw_compass_needle_arm.svg"))
++    needle_svg = _load_svg("adtw_compass_needle_arm.svg")
+     needle_svg.scale_to_fit_height(arm_len * svg_height_ratio)
+     needle_tip_pt = np.array([needle_svg.get_center()[0], needle_svg.get_bottom()[1], 0.0])
+     needle_svg.shift(piv_local - needle_tip_pt)
+     needle_svg.rotate(-tilt, about_point=piv_local)
+ 
+-    pencil_svg = SVGMobject(str(ASSETS_DIR / "adtw_compass_pencil_arm.svg"))
++    pencil_svg = _load_svg("adtw_compass_pencil_arm.svg")
+     pencil_svg.scale_to_fit_height(arm_len * svg_height_ratio)
+     pencil_tip_pt = np.array([pencil_svg.get_center()[0], pencil_svg.get_bottom()[1], 0.0])
+     pencil_svg.shift(tip_local - pencil_tip_pt)
+@@ -301,7 +317,7 @@ def build_compass_at(pivot: np.ndarray, tip: np.ndarray) -> VGroup:
+ 
+ def build_french_curve(length: float = 2.4) -> VGroup:
+     """Build an ADTW translucent frosted French curve from ``adtw_french_curve.svg``."""
+-    fc_svg = SVGMobject(str(ASSETS_DIR / "adtw_french_curve.svg"))
++    fc_svg = _load_svg("adtw_french_curve.svg")
+     fc_svg.scale_to_fit_width(float(length))
+     fc_svg.move_to(np.array([0.0, 0.0, 0.0]))
+     return VGroup(fc_svg)
+diff --git a/scenes/phase_1_lines_and_points/ex4_line_scene.py b/scenes/phase_1_lines_and_points/ex4_line_scene.py
+index 2efe9dc..0bc04d4 100644
+--- a/scenes/phase_1_lines_and_points/ex4_line_scene.py
++++ b/scenes/phase_1_lines_and_points/ex4_line_scene.py
+@@ -45,6 +45,9 @@ from orthoflow_engine import (  # noqa: E402
+     write_beat_timestamps,
+ )
+ 
++from orthoflow_engine.geometry import register_bundled_fonts  # noqa: E402
++
++register_bundled_fonts()
+ config.renderer = "cairo"
+ config.background_color = load_tokens()["colors"]["sheet_bg"]
+ 
+@@ -473,7 +476,7 @@ class Ex4LineScene(Scene):
+                         if abs(v_mm) > 0.1:
+                             off_a = float(lay["dim_offset_a_mm"])
+                             if same_side_a and abs(v_mm) > min(abs(c["ap"][1]), abs(c["a"][1])) + 0.1:
+-                                off_a -= 10.5
++                                off_a -= 11.0
+                             t_dim = 0.5
+                             if abs(v_mm) < 8.0:
+                                 t_dim = 1.6 if v_mm > 0 else -0.6
+diff --git a/scenes/phase_1_lines_and_points/ex4_q06/qc_report_B5.json b/scenes/phase_1_lines_and_points/ex4_q06/qc_report_B5.json
+index 391b828..547a07a 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q06/qc_report_B5.json
++++ b/scenes/phase_1_lines_and_points/ex4_q06/qc_report_B5.json
+@@ -2,9 +2,26 @@
+   "problem_id": "ex4_q06",
+   "stop_at": "B5",
+   "label_count": 16,
+-  "min_clearance_mm": 2.064,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.064,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q6)TL=80mm\u03b8=30\u00b0toHP\u03c6=45\u00b0toVPA:20mmaboveHP,10mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "20",
++    "dim_a": "10",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8=30\u00b0",
++    "b2": "b2",
++    "\u03c6": "\u03c6=45\u00b0",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b1": "b1",
++    "b2'": "b2'"
++  },
++  "min_clearance_mm": 2.072,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.072,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +33,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q06/qc_report_B7.json b/scenes/phase_1_lines_and_points/ex4_q06/qc_report_B7.json
+index b457b86..4d2256a 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q06/qc_report_B7.json
++++ b/scenes/phase_1_lines_and_points/ex4_q06/qc_report_B7.json
+@@ -2,9 +2,35 @@
+   "problem_id": "ex4_q06",
+   "stop_at": "B7",
+   "label_count": 25,
+-  "min_clearance_mm": 2.062,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.062,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q6)TL=80mm\u03b8=30\u00b0toHP\u03c6=45\u00b0toVPA:20mmaboveHP,10mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "20",
++    "dim_a": "10",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8=30\u00b0",
++    "b2": "b2",
++    "\u03c6": "\u03c6=45\u00b0",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b1": "b1",
++    "b2'": "b2'",
++    "b'": "b'",
++    "b": "b",
++    "\u03b1": "\u03b1",
++    "\u03b2": "\u03b2",
++    "FV": "FV",
++    "TV": "TV",
++    "TL": "TL",
++    "TL_tv": "TL",
++    "RESULT": "RESULTFV(a'b')=56.57mmTV(ab)=69.28mm\u03b1=45.00\u00b0\u03b2=54.74\u00b0B:60mmaboveHP,66.57mminfrontofVP"
++  },
++  "min_clearance_mm": 2.053,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.053,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +42,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q06/qc_report_SLIDE_C.json b/scenes/phase_1_lines_and_points/ex4_q06/qc_report_SLIDE_C.json
+index 7a0c1c4..5811706 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q06/qc_report_SLIDE_C.json
++++ b/scenes/phase_1_lines_and_points/ex4_q06/qc_report_SLIDE_C.json
+@@ -2,9 +2,35 @@
+   "problem_id": "ex4_q06",
+   "stop_at": "SLIDE_C",
+   "label_count": 25,
+-  "min_clearance_mm": 2.062,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.062,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q6)TL=80mm\u03b8=30\u00b0toHP\u03c6=45\u00b0toVPA:20mmaboveHP,10mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "20",
++    "dim_a": "10",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8=30\u00b0",
++    "b2": "b2",
++    "\u03c6": "\u03c6=45\u00b0",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b1": "b1",
++    "b2'": "b2'",
++    "b'": "b'",
++    "b": "b",
++    "\u03b1": "\u03b1",
++    "\u03b2": "\u03b2",
++    "FV": "FV",
++    "TV": "TV",
++    "TL": "TL",
++    "TL_tv": "TL",
++    "RESULT": "RESULTFV(a'b')=56.57mmTV(ab)=69.28mm\u03b1=45.00\u00b0\u03b2=54.74\u00b0B:60mmaboveHP,66.57mminfrontofVP"
++  },
++  "min_clearance_mm": 2.053,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.053,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +42,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B3-T1.json b/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B3-T1.json
+index 0f7948f..e2bb984 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B3-T1.json
++++ b/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B3-T1.json
+@@ -2,9 +2,22 @@
+   "problem_id": "ex4_q07",
+   "stop_at": "B3-T1",
+   "label_count": 12,
+-  "min_clearance_mm": 2.682,
+-  "min_label_label_mm": 3.278,
+-  "min_label_stroke_mm": 2.682,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q7)TL=80mmFV=55mmTV=65mmA:inHP,12mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a": "12",
++    "b1": "b1",
++    "b1'": "b1'",
++    "TV_dim": "65",
++    "\u03b8": "\u03b8",
++    "TL_fv_dim": "80"
++  },
++  "min_clearance_mm": 2.753,
++  "min_label_label_mm": 2.891,
++  "min_label_stroke_mm": 2.753,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +29,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B3-T2.json b/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B3-T2.json
+index ae02435..463c282 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B3-T2.json
++++ b/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B3-T2.json
+@@ -2,9 +2,26 @@
+   "problem_id": "ex4_q07",
+   "stop_at": "B3-T2",
+   "label_count": 16,
+-  "min_clearance_mm": 2.316,
+-  "min_label_label_mm": 3.278,
+-  "min_label_stroke_mm": 2.316,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q7)TL=80mmFV=55mmTV=65mmA:inHP,12mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a": "12",
++    "b1": "b1",
++    "b1'": "b1'",
++    "TV_dim": "65",
++    "\u03b8": "\u03b8",
++    "TL_fv_dim": "80",
++    "b2'": "b2'",
++    "b2": "b2",
++    "FV_dim": "55",
++    "\u03c6": "\u03c6"
++  },
++  "min_clearance_mm": 2.239,
++  "min_label_label_mm": 2.891,
++  "min_label_stroke_mm": 2.239,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +33,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B5.json b/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B5.json
+index ca2a6f7..625e4ca 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B5.json
++++ b/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B5.json
+@@ -2,9 +2,25 @@
+   "problem_id": "ex4_q07",
+   "stop_at": "B5",
+   "label_count": 15,
+-  "min_clearance_mm": 2.153,
+-  "min_label_label_mm": 3.278,
+-  "min_label_stroke_mm": 2.153,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q7)TL=80mmFV=55mmTV=65mmA:inHP,12mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a": "12",
++    "b1": "b1",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8",
++    "b2'": "b2'",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb"
++  },
++  "min_clearance_mm": 2.159,
++  "min_label_label_mm": 2.891,
++  "min_label_stroke_mm": 2.159,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +32,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B7.json b/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B7.json
+index 0d47b6a..e815d65 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B7.json
++++ b/scenes/phase_1_lines_and_points/ex4_q07/qc_report_B7.json
+@@ -2,9 +2,34 @@
+   "problem_id": "ex4_q07",
+   "stop_at": "B7",
+   "label_count": 24,
+-  "min_clearance_mm": 2.153,
+-  "min_label_label_mm": 2.647,
+-  "min_label_stroke_mm": 2.153,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q7)TL=80mmFV=55mmTV=65mmA:inHP,12mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a": "12",
++    "b1": "b1",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8",
++    "b2'": "b2'",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b'": "b'",
++    "b": "b",
++    "\u03b1": "\u03b1",
++    "\u03b2": "\u03b2",
++    "FV": "FV",
++    "TV": "TV",
++    "TL": "TL",
++    "TL_tv": "TL",
++    "RESULT": "RESULT\u03b8=35.66\u00b0(toHP)\u03c6=46.57\u00b0(toVP)"
++  },
++  "min_clearance_mm": 2.159,
++  "min_label_label_mm": 2.627,
++  "min_label_stroke_mm": 2.159,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +41,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q07/qc_report_SLIDE_C.json b/scenes/phase_1_lines_and_points/ex4_q07/qc_report_SLIDE_C.json
+index 591fd06..9ac0baa 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q07/qc_report_SLIDE_C.json
++++ b/scenes/phase_1_lines_and_points/ex4_q07/qc_report_SLIDE_C.json
+@@ -2,9 +2,34 @@
+   "problem_id": "ex4_q07",
+   "stop_at": "SLIDE_C",
+   "label_count": 24,
+-  "min_clearance_mm": 2.153,
+-  "min_label_label_mm": 2.647,
+-  "min_label_stroke_mm": 2.153,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q7)TL=80mmFV=55mmTV=65mmA:inHP,12mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a": "12",
++    "b1": "b1",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8",
++    "b2'": "b2'",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b'": "b'",
++    "b": "b",
++    "\u03b1": "\u03b1",
++    "\u03b2": "\u03b2",
++    "FV": "FV",
++    "TV": "TV",
++    "TL": "TL",
++    "TL_tv": "TL",
++    "RESULT": "RESULT\u03b8=35.66\u00b0(toHP)\u03c6=46.57\u00b0(toVP)"
++  },
++  "min_clearance_mm": 2.159,
++  "min_label_label_mm": 2.627,
++  "min_label_stroke_mm": 2.159,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +41,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B3-T2.json b/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B3-T2.json
+index 518acc0..21c9eba 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B3-T2.json
++++ b/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B3-T2.json
+@@ -2,9 +2,23 @@
+   "problem_id": "ex4_q08",
+   "stop_at": "B3-T2",
+   "label_count": 13,
+-  "min_clearance_mm": 2.047,
+-  "min_label_label_mm": 8.506,
+-  "min_label_stroke_mm": 2.047,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q8)TL=100mmFV=75mmA:50mmaboveHP,25mminfrontofVPB:20mmaboveHP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "50",
++    "dim_a": "25",
++    "b2'": "b2'",
++    "b2": "b2",
++    "FV_dim": "75",
++    "\u03c6": "\u03c6",
++    "TL_tv_dim": "100"
++  },
++  "min_clearance_mm": 2.359,
++  "min_label_label_mm": 8.484,
++  "min_label_stroke_mm": 2.359,
+   "violations": [],
+   "warnings": [
+     {
+@@ -28,6 +42,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B3-theta.json b/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B3-theta.json
+index 376b0bc..e1168b8 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B3-theta.json
++++ b/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B3-theta.json
+@@ -2,9 +2,28 @@
+   "problem_id": "ex4_q08",
+   "stop_at": "B3-\u03b8",
+   "label_count": 18,
+-  "min_clearance_mm": 2.053,
+-  "min_label_label_mm": 3.407,
+-  "min_label_stroke_mm": 2.053,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q8)TL=100mmFV=75mmA:50mmaboveHP,25mminfrontofVPB:20mmaboveHP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "50",
++    "dim_a": "25",
++    "b2'": "b2'",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b'": "b'",
++    "b": "b",
++    "b1": "b1",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8"
++  },
++  "min_clearance_mm": 2.004,
++  "min_label_label_mm": 3.414,
++  "min_label_stroke_mm": 2.004,
+   "violations": [],
+   "warnings": [
+     {
+@@ -28,6 +47,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B6.json b/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B6.json
+index 6d470b1..acc2d8c 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B6.json
++++ b/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B6.json
+@@ -2,9 +2,25 @@
+   "problem_id": "ex4_q08",
+   "stop_at": "B6",
+   "label_count": 15,
+-  "min_clearance_mm": 2.669,
+-  "min_label_label_mm": 8.506,
+-  "min_label_stroke_mm": 2.669,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q8)TL=100mmFV=75mmA:50mmaboveHP,25mminfrontofVPB:20mmaboveHP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "50",
++    "dim_a": "25",
++    "b2'": "b2'",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b'": "b'",
++    "b": "b"
++  },
++  "min_clearance_mm": 2.652,
++  "min_label_label_mm": 8.484,
++  "min_label_stroke_mm": 2.652,
+   "violations": [],
+   "warnings": [
+     {
+@@ -28,6 +44,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B7.json b/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B7.json
+index cf5ea03..70f5c75 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B7.json
++++ b/scenes/phase_1_lines_and_points/ex4_q08/qc_report_B7.json
+@@ -2,9 +2,35 @@
+   "problem_id": "ex4_q08",
+   "stop_at": "B7",
+   "label_count": 25,
+-  "min_clearance_mm": 2.053,
+-  "min_label_label_mm": 3.407,
+-  "min_label_stroke_mm": 2.053,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q8)TL=100mmFV=75mmA:50mmaboveHP,25mminfrontofVPB:20mmaboveHP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "50",
++    "dim_a": "25",
++    "b2'": "b2'",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b'": "b'",
++    "b": "b",
++    "b1": "b1",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8",
++    "\u03b1": "\u03b1",
++    "\u03b2": "\u03b2",
++    "FV": "FV",
++    "TV": "TV",
++    "TL": "TL",
++    "TL_tv": "TL",
++    "RESULT": "RESULT\u03b8=17.46\u00b0(toHP)\u03c6=41.41\u00b0(toVP)"
++  },
++  "min_clearance_mm": 2.004,
++  "min_label_label_mm": 3.414,
++  "min_label_stroke_mm": 2.004,
+   "violations": [],
+   "warnings": [
+     {
+@@ -28,6 +54,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q08/qc_report_SLIDE_C.json b/scenes/phase_1_lines_and_points/ex4_q08/qc_report_SLIDE_C.json
+index 7260a98..2e1d758 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q08/qc_report_SLIDE_C.json
++++ b/scenes/phase_1_lines_and_points/ex4_q08/qc_report_SLIDE_C.json
+@@ -2,9 +2,35 @@
+   "problem_id": "ex4_q08",
+   "stop_at": "SLIDE_C",
+   "label_count": 25,
+-  "min_clearance_mm": 2.053,
+-  "min_label_label_mm": 3.407,
+-  "min_label_stroke_mm": 2.053,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q8)TL=100mmFV=75mmA:50mmaboveHP,25mminfrontofVPB:20mmaboveHP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "50",
++    "dim_a": "25",
++    "b2'": "b2'",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b'": "b'",
++    "b": "b",
++    "b1": "b1",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8",
++    "\u03b1": "\u03b1",
++    "\u03b2": "\u03b2",
++    "FV": "FV",
++    "TV": "TV",
++    "TL": "TL",
++    "TL_tv": "TL",
++    "RESULT": "RESULT\u03b8=17.46\u00b0(toHP)\u03c6=41.41\u00b0(toVP)"
++  },
++  "min_clearance_mm": 2.004,
++  "min_label_label_mm": 3.414,
++  "min_label_stroke_mm": 2.004,
+   "violations": [],
+   "warnings": [
+     {
+@@ -28,6 +54,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B2.json b/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B2.json
+index a089bb4..c8a4fae 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B2.json
++++ b/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B2.json
+@@ -14,9 +14,9 @@
+     "q": "q",
+     "dx_dim": "60"
+   },
+-  "min_clearance_mm": 2.136,
+-  "min_label_label_mm": 5.736,
+-  "min_label_stroke_mm": 2.136,
++  "min_clearance_mm": 2.175,
++  "min_label_label_mm": 5.594,
++  "min_label_stroke_mm": 2.175,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -43,7 +43,7 @@
+         "tl_tv",
+         "compass_arc_1"
+       ],
+-      "masked_length_mm": 8.839,
++      "masked_length_mm": 8.589,
+       "reason": "figure_scale_and_tier4_ray_mask"
+     }
+   ],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B3-phi.json b/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B3-phi.json
+index 0495186..9feef01 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B3-phi.json
++++ b/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B3-phi.json
+@@ -21,9 +21,9 @@
+     "\u03b8": "\u03b8",
+     "\u03c6": "\u03c6"
+   },
+-  "min_clearance_mm": 2.136,
+-  "min_label_label_mm": 3.348,
+-  "min_label_stroke_mm": 2.136,
++  "min_clearance_mm": 2.175,
++  "min_label_label_mm": 3.377,
++  "min_label_stroke_mm": 2.175,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -50,7 +50,7 @@
+         "tl_tv",
+         "compass_arc_1"
+       ],
+-      "masked_length_mm": 8.839,
++      "masked_length_mm": 8.589,
+       "reason": "figure_scale_and_tier4_ray_mask"
+     }
+   ],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B3-theta.json b/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B3-theta.json
+index ac5d0b2..0969180 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B3-theta.json
++++ b/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B3-theta.json
+@@ -20,9 +20,9 @@
+     "q2": "q2",
+     "\u03b8": "\u03b8"
+   },
+-  "min_clearance_mm": 2.136,
+-  "min_label_label_mm": 3.348,
+-  "min_label_stroke_mm": 2.136,
++  "min_clearance_mm": 2.175,
++  "min_label_label_mm": 3.377,
++  "min_label_stroke_mm": 2.175,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -49,7 +49,7 @@
+         "tl_tv",
+         "compass_arc_1"
+       ],
+-      "masked_length_mm": 8.839,
++      "masked_length_mm": 8.589,
+       "reason": "figure_scale_and_tier4_ray_mask"
+     }
+   ],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B4.json b/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B4.json
+index 9a357c7..459f72f 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B4.json
++++ b/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B4.json
+@@ -15,9 +15,9 @@
+     "Locus of q'": "Locusofq'",
+     "Locus of q": "Locusofq"
+   },
+-  "min_clearance_mm": 2.136,
+-  "min_label_label_mm": 5.736,
+-  "min_label_stroke_mm": 2.136,
++  "min_clearance_mm": 2.175,
++  "min_label_label_mm": 5.594,
++  "min_label_stroke_mm": 2.175,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -44,7 +44,7 @@
+         "tl_tv",
+         "compass_arc_1"
+       ],
+-      "masked_length_mm": 8.839,
++      "masked_length_mm": 8.589,
+       "reason": "figure_scale_and_tier4_ray_mask"
+     }
+   ],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B6.json b/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B6.json
+index 2f36ec3..5ba883a 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B6.json
++++ b/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B6.json
+@@ -19,9 +19,9 @@
+     "q1'": "q1'",
+     "q2": "q2"
+   },
+-  "min_clearance_mm": 2.136,
+-  "min_label_label_mm": 3.348,
+-  "min_label_stroke_mm": 2.136,
++  "min_clearance_mm": 2.175,
++  "min_label_label_mm": 3.377,
++  "min_label_stroke_mm": 2.175,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -48,7 +48,7 @@
+         "tl_tv",
+         "compass_arc_1"
+       ],
+-      "masked_length_mm": 8.839,
++      "masked_length_mm": 8.589,
+       "reason": "figure_scale_and_tier4_ray_mask"
+     }
+   ],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B7.json b/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B7.json
+index c983d60..ea33ae6 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B7.json
++++ b/scenes/phase_1_lines_and_points/ex4_q09/qc_report_B7.json
+@@ -26,11 +26,11 @@
+     "TV": "TV",
+     "TL": "TL",
+     "TL_tv": "TL",
+-    "RESULT": "RESULTTL=105.95mm\u03b8=19.29\u00b0(toHP)\u03c6=49.03\u00b0(toVP)PinquadrantI;QinquadrantII"
++    "RESULT": "RESULTTL=105.95mm\u03b8=19.29\u00b0(toHP)\u03c6=49.03\u00b0(toVP)"
+   },
+-  "min_clearance_mm": 2.108,
+-  "min_label_label_mm": 3.348,
+-  "min_label_stroke_mm": 2.108,
++  "min_clearance_mm": 2.153,
++  "min_label_label_mm": 3.377,
++  "min_label_stroke_mm": 2.153,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -57,7 +57,7 @@
+         "tl_tv",
+         "compass_arc_1"
+       ],
+-      "masked_length_mm": 8.839,
++      "masked_length_mm": 8.589,
+       "reason": "figure_scale_and_tier4_ray_mask"
+     }
+   ],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q09/qc_report_SLIDE_C.json b/scenes/phase_1_lines_and_points/ex4_q09/qc_report_SLIDE_C.json
+index 4fa602c..c38742f 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q09/qc_report_SLIDE_C.json
++++ b/scenes/phase_1_lines_and_points/ex4_q09/qc_report_SLIDE_C.json
+@@ -26,11 +26,11 @@
+     "TV": "TV",
+     "TL": "TL",
+     "TL_tv": "TL",
+-    "RESULT": "RESULTTL=105.95mm\u03b8=19.29\u00b0(toHP)\u03c6=49.03\u00b0(toVP)PinquadrantI;QinquadrantII"
++    "RESULT": "RESULTTL=105.95mm\u03b8=19.29\u00b0(toHP)\u03c6=49.03\u00b0(toVP)"
+   },
+-  "min_clearance_mm": 2.108,
+-  "min_label_label_mm": 3.348,
+-  "min_label_stroke_mm": 2.108,
++  "min_clearance_mm": 2.153,
++  "min_label_label_mm": 3.377,
++  "min_label_stroke_mm": 2.153,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -57,7 +57,7 @@
+         "tl_tv",
+         "compass_arc_1"
+       ],
+-      "masked_length_mm": 8.839,
++      "masked_length_mm": 8.589,
+       "reason": "figure_scale_and_tier4_ray_mask"
+     }
+   ],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B3-beta.json b/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B3-beta.json
+index 6a0469d..7c15f0d 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B3-beta.json
++++ b/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B3-beta.json
+@@ -2,9 +2,23 @@
+   "problem_id": "ex4_q10",
+   "stop_at": "B3-\u03b2",
+   "label_count": 13,
+-  "min_clearance_mm": 2.392,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.392,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q10)TL=90mm\u03b8=45\u00b0toHP\u03b2=50\u00b0(TV)A:10mmaboveHP,inVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "10",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8=45\u00b0",
++    "Locus of b'": "Locusofb'",
++    "b1": "b1",
++    "\u03b2": "\u03b2=50\u00b0",
++    "b": "b"
++  },
++  "min_clearance_mm": 2.183,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.397,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +30,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B3-phi.json b/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B3-phi.json
+index 696643d..4c7925d 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B3-phi.json
++++ b/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B3-phi.json
+@@ -2,9 +2,28 @@
+   "problem_id": "ex4_q10",
+   "stop_at": "B3-\u03c6",
+   "label_count": 18,
+-  "min_clearance_mm": 2.192,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.192,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q10)TL=90mm\u03b8=45\u00b0toHP\u03b2=50\u00b0(TV)A:10mmaboveHP,inVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "10",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8=45\u00b0",
++    "Locus of b'": "Locusofb'",
++    "b1": "b1",
++    "\u03b2": "\u03b2=50\u00b0",
++    "b": "b",
++    "b'": "b'",
++    "Locus of b": "Locusofb",
++    "b2'": "b2'",
++    "b2": "b2",
++    "\u03c6": "\u03c6"
++  },
++  "min_clearance_mm": 2.176,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.176,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +35,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B3-theta.json b/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B3-theta.json
+index 68a7f81..60396bf 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B3-theta.json
++++ b/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B3-theta.json
+@@ -2,9 +2,20 @@
+   "problem_id": "ex4_q10",
+   "stop_at": "B3-\u03b8",
+   "label_count": 10,
+-  "min_clearance_mm": 2.392,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.392,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q10)TL=90mm\u03b8=45\u00b0toHP\u03b2=50\u00b0(TV)A:10mmaboveHP,inVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "10",
++    "b1'": "b1'",
++    "TL_fv_dim": "90",
++    "\u03b8": "\u03b8=45\u00b0"
++  },
++  "min_clearance_mm": 2.183,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.397,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +27,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B7.json b/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B7.json
+index e4e9510..eb130f8 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B7.json
++++ b/scenes/phase_1_lines_and_points/ex4_q10/qc_report_B7.json
+@@ -2,9 +2,34 @@
+   "problem_id": "ex4_q10",
+   "stop_at": "B7",
+   "label_count": 24,
+-  "min_clearance_mm": 2.192,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.192,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q10)TL=90mm\u03b8=45\u00b0toHP\u03b2=50\u00b0(TV)A:10mmaboveHP,inVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "10",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8=45\u00b0",
++    "Locus of b'": "Locusofb'",
++    "b1": "b1",
++    "\u03b2": "\u03b2=50\u00b0",
++    "b": "b",
++    "b'": "b'",
++    "Locus of b": "Locusofb",
++    "b2'": "b2'",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "\u03b1": "\u03b1",
++    "FV": "FV",
++    "TV": "TV",
++    "TL": "TL",
++    "TL_tv": "TL",
++    "RESULT": "RESULT\u03c6=32.80\u00b0(toVP)"
++  },
++  "min_clearance_mm": 2.176,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.176,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +41,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q10/qc_report_SLIDE_C.json b/scenes/phase_1_lines_and_points/ex4_q10/qc_report_SLIDE_C.json
+index 2a5f18f..f808d43 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q10/qc_report_SLIDE_C.json
++++ b/scenes/phase_1_lines_and_points/ex4_q10/qc_report_SLIDE_C.json
+@@ -2,9 +2,34 @@
+   "problem_id": "ex4_q10",
+   "stop_at": "SLIDE_C",
+   "label_count": 24,
+-  "min_clearance_mm": 2.192,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.192,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q10)TL=90mm\u03b8=45\u00b0toHP\u03b2=50\u00b0(TV)A:10mmaboveHP,inVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "10",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8=45\u00b0",
++    "Locus of b'": "Locusofb'",
++    "b1": "b1",
++    "\u03b2": "\u03b2=50\u00b0",
++    "b": "b",
++    "b'": "b'",
++    "Locus of b": "Locusofb",
++    "b2'": "b2'",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "\u03b1": "\u03b1",
++    "FV": "FV",
++    "TV": "TV",
++    "TL": "TL",
++    "TL_tv": "TL",
++    "RESULT": "RESULT\u03c6=32.80\u00b0(toVP)"
++  },
++  "min_clearance_mm": 2.176,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.176,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +41,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B2.json b/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B2.json
+index 5548dc9..bf38d22 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B2.json
++++ b/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B2.json
+@@ -13,9 +13,9 @@
+     "b": "b",
+     "dx_dim": "60"
+   },
+-  "min_clearance_mm": 2.275,
+-  "min_label_label_mm": 6.807,
+-  "min_label_stroke_mm": 2.275,
++  "min_clearance_mm": 2.178,
++  "min_label_label_mm": 6.872,
++  "min_label_stroke_mm": 2.178,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B3-phi.json b/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B3-phi.json
+index b137dd6..381e40f 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B3-phi.json
++++ b/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B3-phi.json
+@@ -15,9 +15,9 @@
+     "b2": "b2",
+     "\u03c6": "\u03c6=45\u00b0"
+   },
+-  "min_clearance_mm": 2.067,
+-  "min_label_label_mm": 6.807,
+-  "min_label_stroke_mm": 2.067,
++  "min_clearance_mm": 2.078,
++  "min_label_label_mm": 6.872,
++  "min_label_stroke_mm": 2.078,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B3-theta.json b/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B3-theta.json
+index 744a30d..8a8979d 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B3-theta.json
++++ b/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B3-theta.json
+@@ -21,9 +21,9 @@
+     "b1'": "b1'",
+     "\u03b8": "\u03b8"
+   },
+-  "min_clearance_mm": 2.067,
+-  "min_label_label_mm": 3.854,
+-  "min_label_stroke_mm": 2.067,
++  "min_clearance_mm": 2.078,
++  "min_label_label_mm": 3.86,
++  "min_label_stroke_mm": 2.078,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B6.json b/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B6.json
+index dd3a9e1..d965d14 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B6.json
++++ b/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B6.json
+@@ -18,9 +18,9 @@
+     "b'": "b'",
+     "Locus of b'": "Locusofb'"
+   },
+-  "min_clearance_mm": 2.067,
+-  "min_label_label_mm": 6.807,
+-  "min_label_stroke_mm": 2.067,
++  "min_clearance_mm": 2.078,
++  "min_label_label_mm": 6.872,
++  "min_label_stroke_mm": 2.078,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B7.json b/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B7.json
+index f8aba3e..34c8313 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B7.json
++++ b/scenes/phase_1_lines_and_points/ex4_q11/qc_report_B7.json
+@@ -28,9 +28,9 @@
+     "TL_tv": "TL",
+     "RESULT": "RESULTTL=113.14mm\u03b8=27.89\u00b0(toHP)AinquadrantIV;BinquadrantIII"
+   },
+-  "min_clearance_mm": 2.067,
+-  "min_label_label_mm": 3.854,
+-  "min_label_stroke_mm": 2.067,
++  "min_clearance_mm": 2.078,
++  "min_label_label_mm": 3.86,
++  "min_label_stroke_mm": 2.078,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q11/qc_report_SLIDE_C.json b/scenes/phase_1_lines_and_points/ex4_q11/qc_report_SLIDE_C.json
+index ef411bc..633dcf3 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q11/qc_report_SLIDE_C.json
++++ b/scenes/phase_1_lines_and_points/ex4_q11/qc_report_SLIDE_C.json
+@@ -28,9 +28,9 @@
+     "TL_tv": "TL",
+     "RESULT": "RESULTTL=113.14mm\u03b8=27.89\u00b0(toHP)AinquadrantIV;BinquadrantIII"
+   },
+-  "min_clearance_mm": 2.067,
+-  "min_label_label_mm": 3.854,
+-  "min_label_stroke_mm": 2.067,
++  "min_clearance_mm": 2.078,
++  "min_label_label_mm": 3.86,
++  "min_label_stroke_mm": 2.078,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q12/qc_report_B5.json b/scenes/phase_1_lines_and_points/ex4_q12/qc_report_B5.json
+index 12c8656..79805d1 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q12/qc_report_B5.json
++++ b/scenes/phase_1_lines_and_points/ex4_q12/qc_report_B5.json
+@@ -2,9 +2,24 @@
+   "problem_id": "ex4_q12",
+   "stop_at": "B5",
+   "label_count": 14,
+-  "min_clearance_mm": 2.06,
+-  "min_label_label_mm": 7.226,
+-  "min_label_stroke_mm": 2.06,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q12)TL=70mm\u03b8=30\u00b0toHP\u03c6=45\u00b0toVPA:inHPandinVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8=30\u00b0",
++    "b2": "b2",
++    "\u03c6": "\u03c6=45\u00b0",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b1": "b1",
++    "b2'": "b2'"
++  },
++  "min_clearance_mm": 2.067,
++  "min_label_label_mm": 7.291,
++  "min_label_stroke_mm": 2.067,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +31,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q12/qc_report_B7.json b/scenes/phase_1_lines_and_points/ex4_q12/qc_report_B7.json
+index bec045f..c9deec9 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q12/qc_report_B7.json
++++ b/scenes/phase_1_lines_and_points/ex4_q12/qc_report_B7.json
+@@ -2,9 +2,33 @@
+   "problem_id": "ex4_q12",
+   "stop_at": "B7",
+   "label_count": 23,
+-  "min_clearance_mm": 2.06,
+-  "min_label_label_mm": 6.341,
+-  "min_label_stroke_mm": 2.06,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q12)TL=70mm\u03b8=30\u00b0toHP\u03c6=45\u00b0toVPA:inHPandinVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8=30\u00b0",
++    "b2": "b2",
++    "\u03c6": "\u03c6=45\u00b0",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b1": "b1",
++    "b2'": "b2'",
++    "b'": "b'",
++    "b": "b",
++    "\u03b1": "\u03b1",
++    "\u03b2": "\u03b2",
++    "FV": "FV",
++    "TV": "TV",
++    "TL": "TL",
++    "TL_tv": "TL",
++    "RESULT": "RESULTFV(a'b')=49.5mmTV(ab)=60.62mm\u03b1=45.00\u00b0\u03b2=54.74\u00b0"
++  },
++  "min_clearance_mm": 2.067,
++  "min_label_label_mm": 6.382,
++  "min_label_stroke_mm": 2.067,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +40,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-alpha.json b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-alpha.json
+index f54971f..26d3c74 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-alpha.json
++++ b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-alpha.json
+@@ -14,9 +14,9 @@
+     "n'": "n'",
+     "FV_dim": "50"
+   },
+-  "min_clearance_mm": 2.364,
+-  "min_label_label_mm": 2.679,
+-  "min_label_stroke_mm": 2.364,
++  "min_clearance_mm": 2.195,
++  "min_label_label_mm": 2.195,
++  "min_label_stroke_mm": 2.372,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -31,6 +31,7 @@
+   "point_label_association_violations": [],
+   "segment_tag_association_violations": [],
+   "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-beta.json b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-beta.json
+index 9a53e2d..947796f 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-beta.json
++++ b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-beta.json
+@@ -16,9 +16,9 @@
+     "\u03b2": "\u03b2=40\u00b0",
+     "n": "n"
+   },
+-  "min_clearance_mm": 2.311,
+-  "min_label_label_mm": 2.679,
+-  "min_label_stroke_mm": 2.311,
++  "min_clearance_mm": 2.195,
++  "min_label_label_mm": 2.195,
++  "min_label_stroke_mm": 2.292,
+   "violations": [],
+   "warnings": [
+     {
+@@ -45,6 +45,7 @@
+   "point_label_association_violations": [],
+   "segment_tag_association_violations": [],
+   "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-phi.json b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-phi.json
+index 56935e1..9e4807b 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-phi.json
++++ b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B3-phi.json
+@@ -23,9 +23,9 @@
+     "\u03b8": "\u03b8",
+     "\u03c6": "\u03c6"
+   },
+-  "min_clearance_mm": 0.0,
+-  "min_label_label_mm": 2.043,
+-  "min_label_stroke_mm": 0.0,
++  "min_clearance_mm": 2.105,
++  "min_label_label_mm": 2.105,
++  "min_label_stroke_mm": 2.128,
+   "violations": [],
+   "warnings": [
+     {
+@@ -61,11 +61,21 @@
+         "compass_arc_0",
+         "proj_b_end"
+       ],
+-      "masked_length_mm": 5.551,
++      "masked_length_mm": 5.443,
+       "has_mask": true,
+       "reason": "masked_label"
+     }
+   ],
++  "masked_pairs": [
++    [
++      "n2'",
++      "proj_b_end"
++    ],
++    [
++      "n2'",
++      "compass_arc_0"
++    ]
++  ],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B6.json b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B6.json
+index 295eabd..e0e5f44 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B6.json
++++ b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B6.json
+@@ -21,9 +21,9 @@
+     "n1'": "n1'",
+     "n2": "n2"
+   },
+-  "min_clearance_mm": 0.0,
+-  "min_label_label_mm": 2.679,
+-  "min_label_stroke_mm": 0.0,
++  "min_clearance_mm": 2.128,
++  "min_label_label_mm": 2.195,
++  "min_label_stroke_mm": 2.128,
+   "violations": [],
+   "warnings": [
+     {
+@@ -59,11 +59,21 @@
+         "compass_arc_0",
+         "proj_b_end"
+       ],
+-      "masked_length_mm": 5.551,
++      "masked_length_mm": 5.443,
+       "has_mask": true,
+       "reason": "masked_label"
+     }
+   ],
++  "masked_pairs": [
++    [
++      "n2'",
++      "proj_b_end"
++    ],
++    [
++      "n2'",
++      "compass_arc_0"
++    ]
++  ],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B7.json b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B7.json
+index f9229c0..53dfcbf 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B7.json
++++ b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_B7.json
+@@ -28,9 +28,9 @@
+     "TL_tv": "TL",
+     "RESULT": "RESULTTL=61.81mm\u03b8=23.86\u00b0(toHP)\u03c6=36.01\u00b0(toVP)"
+   },
+-  "min_clearance_mm": 0.0,
+-  "min_label_label_mm": 2.043,
+-  "min_label_stroke_mm": 0.0,
++  "min_clearance_mm": 2.05,
++  "min_label_label_mm": 2.105,
++  "min_label_stroke_mm": 2.05,
+   "violations": [],
+   "warnings": [
+     {
+@@ -66,11 +66,21 @@
+         "compass_arc_0",
+         "proj_b_end"
+       ],
+-      "masked_length_mm": 5.551,
++      "masked_length_mm": 5.443,
+       "has_mask": true,
+       "reason": "masked_label"
+     }
+   ],
++  "masked_pairs": [
++    [
++      "n2'",
++      "proj_b_end"
++    ],
++    [
++      "n2'",
++      "compass_arc_0"
++    ]
++  ],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_SLIDE_C.json b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_SLIDE_C.json
+index dde866b..37a5c36 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q13/qc_report_SLIDE_C.json
++++ b/scenes/phase_1_lines_and_points/ex4_q13/qc_report_SLIDE_C.json
+@@ -28,9 +28,9 @@
+     "TL_tv": "TL",
+     "RESULT": "RESULTTL=61.81mm\u03b8=23.86\u00b0(toHP)\u03c6=36.01\u00b0(toVP)"
+   },
+-  "min_clearance_mm": 0.0,
+-  "min_label_label_mm": 2.043,
+-  "min_label_stroke_mm": 0.0,
++  "min_clearance_mm": 2.05,
++  "min_label_label_mm": 2.105,
++  "min_label_stroke_mm": 2.05,
+   "violations": [],
+   "warnings": [
+     {
+@@ -66,11 +66,21 @@
+         "compass_arc_0",
+         "proj_b_end"
+       ],
+-      "masked_length_mm": 5.551,
++      "masked_length_mm": 5.443,
+       "has_mask": true,
+       "reason": "masked_label"
+     }
+   ],
++  "masked_pairs": [
++    [
++      "n2'",
++      "proj_b_end"
++    ],
++    [
++      "n2'",
++      "compass_arc_0"
++    ]
++  ],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q14/qc_report_B3-TV.json b/scenes/phase_1_lines_and_points/ex4_q14/qc_report_B3-TV.json
+index a583401..6cbb489 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q14/qc_report_B3-TV.json
++++ b/scenes/phase_1_lines_and_points/ex4_q14/qc_report_B3-TV.json
+@@ -2,9 +2,22 @@
+   "problem_id": "ex4_q14",
+   "stop_at": "B3-TV",
+   "label_count": 12,
+-  "min_clearance_mm": 2.354,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.354,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q14)\u03b8=45\u00b0toHP\u03c6=30\u00b0toVPTV=80mmA:10mmaboveHP,30mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "10",
++    "dim_a": "30",
++    "b1": "b1",
++    "b1'": "b1'",
++    "TV_dim": "80",
++    "\u03b8": "\u03b8=45\u00b0"
++  },
++  "min_clearance_mm": 2.183,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.357,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +29,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q14/qc_report_B5.json b/scenes/phase_1_lines_and_points/ex4_q14/qc_report_B5.json
+index 73e1e3f..3de1d01 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q14/qc_report_B5.json
++++ b/scenes/phase_1_lines_and_points/ex4_q14/qc_report_B5.json
+@@ -2,9 +2,26 @@
+   "problem_id": "ex4_q14",
+   "stop_at": "B5",
+   "label_count": 16,
+-  "min_clearance_mm": 2.354,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.354,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q14)\u03b8=45\u00b0toHP\u03c6=30\u00b0toVPTV=80mmA:10mmaboveHP,30mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "10",
++    "dim_a": "30",
++    "b1": "b1",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8=45\u00b0",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b2'": "b2'"
++  },
++  "min_clearance_mm": 2.183,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.357,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -16,6 +33,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q14/qc_report_B7.json b/scenes/phase_1_lines_and_points/ex4_q14/qc_report_B7.json
+index 21a05bd..2191b3e 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q14/qc_report_B7.json
++++ b/scenes/phase_1_lines_and_points/ex4_q14/qc_report_B7.json
+@@ -2,9 +2,35 @@
+   "problem_id": "ex4_q14",
+   "stop_at": "B7",
+   "label_count": 25,
+-  "min_clearance_mm": 2.126,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.126,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q14)\u03b8=45\u00b0toHP\u03c6=30\u00b0toVPTV=80mmA:10mmaboveHP,30mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "10",
++    "dim_a": "30",
++    "b1": "b1",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8=45\u00b0",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b2'": "b2'",
++    "b'": "b'",
++    "b": "b",
++    "\u03b1": "\u03b1",
++    "\u03b2": "\u03b2",
++    "FV": "FV",
++    "TV": "TV",
++    "TL": "TL",
++    "TL_tv": "TL",
++    "RESULT": "RESULTTL=113.14mm"
++  },
++  "min_clearance_mm": 2.125,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.125,
+   "violations": [],
+   "warnings": [
+     {
+@@ -28,6 +54,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q14/qc_report_SLIDE_C.json b/scenes/phase_1_lines_and_points/ex4_q14/qc_report_SLIDE_C.json
+index 1b51b6c..9590df8 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q14/qc_report_SLIDE_C.json
++++ b/scenes/phase_1_lines_and_points/ex4_q14/qc_report_SLIDE_C.json
+@@ -2,9 +2,35 @@
+   "problem_id": "ex4_q14",
+   "stop_at": "SLIDE_C",
+   "label_count": 25,
+-  "min_clearance_mm": 2.126,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.126,
++  "label_texts": {
++    "Given": "GIVEN(Ex.4Q14)\u03b8=45\u00b0toHP\u03c6=30\u00b0toVPTV=80mmA:10mmaboveHP,30mminfrontofVP",
++    "X": "X",
++    "Y": "Y",
++    "a'": "a'",
++    "a": "a",
++    "dim_a'": "10",
++    "dim_a": "30",
++    "b1": "b1",
++    "b1'": "b1'",
++    "\u03b8": "\u03b8=45\u00b0",
++    "b2": "b2",
++    "\u03c6": "\u03c6",
++    "Locus of b'": "Locusofb'",
++    "Locus of b": "Locusofb",
++    "b2'": "b2'",
++    "b'": "b'",
++    "b": "b",
++    "\u03b1": "\u03b1",
++    "\u03b2": "\u03b2",
++    "FV": "FV",
++    "TV": "TV",
++    "TL": "TL",
++    "TL_tv": "TL",
++    "RESULT": "RESULTTL=113.14mm"
++  },
++  "min_clearance_mm": 2.125,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.125,
+   "violations": [],
+   "warnings": [
+     {
+@@ -28,6 +54,10 @@
+   "label_text_violations": [],
+   "angle_placement_violations": [],
+   "label_arc_distance_violations": [],
++  "point_label_association_violations": [],
++  "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B2.json b/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B2.json
+index f5bd4a7..664724f 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B2.json
++++ b/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B2.json
+@@ -14,7 +14,7 @@
+     "b'": "b'"
+   },
+   "min_clearance_mm": 2.8,
+-  "min_label_label_mm": 5.748,
++  "min_label_label_mm": 5.607,
+   "min_label_stroke_mm": 2.8,
+   "violations": [],
+   "warnings": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B3-phi.json b/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B3-phi.json
+index dae4ae3..2cbfecf 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B3-phi.json
++++ b/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B3-phi.json
+@@ -21,9 +21,9 @@
+     "b2": "b2",
+     "\u03c6": "\u03c6"
+   },
+-  "min_clearance_mm": 2.051,
+-  "min_label_label_mm": 3.883,
+-  "min_label_stroke_mm": 2.051,
++  "min_clearance_mm": 2.016,
++  "min_label_label_mm": 3.89,
++  "min_label_stroke_mm": 2.016,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B3-theta.json b/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B3-theta.json
+index 56babf5..d7545c1 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B3-theta.json
++++ b/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B3-theta.json
+@@ -15,9 +15,9 @@
+     "\u03b8": "\u03b8=30\u00b0",
+     "b1'": "b1'"
+   },
+-  "min_clearance_mm": 2.355,
+-  "min_label_label_mm": 3.883,
+-  "min_label_stroke_mm": 2.355,
++  "min_clearance_mm": 2.358,
++  "min_label_label_mm": 3.89,
++  "min_label_stroke_mm": 2.358,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B4.json b/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B4.json
+index 1135873..4033799 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B4.json
++++ b/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B4.json
+@@ -18,9 +18,9 @@
+     "b": "b",
+     "Locus of b": "Locusofb"
+   },
+-  "min_clearance_mm": 2.355,
+-  "min_label_label_mm": 3.883,
+-  "min_label_stroke_mm": 2.355,
++  "min_clearance_mm": 2.358,
++  "min_label_label_mm": 3.89,
++  "min_label_stroke_mm": 2.358,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B7.json b/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B7.json
+index ea238ad..f0cf3ef 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B7.json
++++ b/scenes/phase_1_lines_and_points/ex4_q15/qc_report_B7.json
+@@ -28,9 +28,9 @@
+     "TL_tv": "TL",
+     "RESULT": "RESULTTL=113.14mm\u03c6=37.30\u00b0(toVP)"
+   },
+-  "min_clearance_mm": 2.051,
+-  "min_label_label_mm": 3.883,
+-  "min_label_stroke_mm": 2.051,
++  "min_clearance_mm": 2.002,
++  "min_label_label_mm": 3.89,
++  "min_label_stroke_mm": 2.002,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q15/qc_report_SLIDE_C.json b/scenes/phase_1_lines_and_points/ex4_q15/qc_report_SLIDE_C.json
+index 2405bfb..2d214e4 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q15/qc_report_SLIDE_C.json
++++ b/scenes/phase_1_lines_and_points/ex4_q15/qc_report_SLIDE_C.json
+@@ -28,9 +28,9 @@
+     "TL_tv": "TL",
+     "RESULT": "RESULTTL=113.14mm\u03c6=37.30\u00b0(toVP)"
+   },
+-  "min_clearance_mm": 2.051,
+-  "min_label_label_mm": 3.883,
+-  "min_label_stroke_mm": 2.051,
++  "min_clearance_mm": 2.002,
++  "min_label_label_mm": 3.89,
++  "min_label_stroke_mm": 2.002,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-T2.json b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-T2.json
+index 76e46bb..c18327f 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-T2.json
++++ b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-T2.json
+@@ -17,9 +17,9 @@
+     "\u03c6": "\u03c6",
+     "TL_tv_dim": "90"
+   },
+-  "min_clearance_mm": 2.289,
+-  "min_label_label_mm": 7.32,
+-  "min_label_stroke_mm": 2.289,
++  "min_clearance_mm": 2.303,
++  "min_label_label_mm": 6.404,
++  "min_label_stroke_mm": 2.303,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -33,6 +33,8 @@
+   "label_arc_distance_violations": [],
+   "point_label_association_violations": [],
+   "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-alpha.json b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-alpha.json
+index 60e457d..44aac00 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-alpha.json
++++ b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-alpha.json
+@@ -13,9 +13,9 @@
+     "b'": "b'",
+     "FV_dim": "65"
+   },
+-  "min_clearance_mm": 2.289,
+-  "min_label_label_mm": 7.32,
+-  "min_label_stroke_mm": 2.289,
++  "min_clearance_mm": 2.303,
++  "min_label_label_mm": 6.404,
++  "min_label_stroke_mm": 2.303,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -29,6 +29,8 @@
+   "label_arc_distance_violations": [],
+   "point_label_association_violations": [],
+   "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-theta.json b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-theta.json
+index 636bcfb..a4663d3 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-theta.json
++++ b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B3-theta.json
+@@ -21,9 +21,9 @@
+     "b1'": "b1'",
+     "\u03b8": "\u03b8"
+   },
+-  "min_clearance_mm": 2.032,
+-  "min_label_label_mm": 3.021,
+-  "min_label_stroke_mm": 2.032,
++  "min_clearance_mm": 2.084,
++  "min_label_label_mm": 3.074,
++  "min_label_stroke_mm": 2.084,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -37,6 +37,8 @@
+   "label_arc_distance_violations": [],
+   "point_label_association_violations": [],
+   "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B6.json b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B6.json
+index effa6fe..6fc1507 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B6.json
++++ b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B6.json
+@@ -18,9 +18,9 @@
+     "Locus of b": "Locusofb",
+     "b": "b"
+   },
+-  "min_clearance_mm": 2.289,
+-  "min_label_label_mm": 7.32,
+-  "min_label_stroke_mm": 2.289,
++  "min_clearance_mm": 2.303,
++  "min_label_label_mm": 6.404,
++  "min_label_stroke_mm": 2.303,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -34,6 +34,8 @@
+   "label_arc_distance_violations": [],
+   "point_label_association_violations": [],
+   "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B7.json b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B7.json
+index e66a496..f3a5982 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B7.json
++++ b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_B7.json
+@@ -27,9 +27,9 @@
+     "TL_tv": "TL",
+     "RESULT": "RESULT\u03b8=30.71\u00b0(toHP)\u03c6=43.76\u00b0(toVP)"
+   },
+-  "min_clearance_mm": 2.032,
+-  "min_label_label_mm": 3.021,
+-  "min_label_stroke_mm": 2.032,
++  "min_clearance_mm": 2.084,
++  "min_label_label_mm": 3.074,
++  "min_label_stroke_mm": 2.084,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -44,6 +44,7 @@
+   "point_label_association_violations": [],
+   "segment_tag_association_violations": [],
+   "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_SLIDE_C.json b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_SLIDE_C.json
+index 2e444f1..9e184d5 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q16/qc_report_SLIDE_C.json
++++ b/scenes/phase_1_lines_and_points/ex4_q16/qc_report_SLIDE_C.json
+@@ -27,9 +27,9 @@
+     "TL_tv": "TL",
+     "RESULT": "RESULT\u03b8=30.71\u00b0(toHP)\u03c6=43.76\u00b0(toVP)"
+   },
+-  "min_clearance_mm": 2.032,
+-  "min_label_label_mm": 3.021,
+-  "min_label_stroke_mm": 2.032,
++  "min_clearance_mm": 2.084,
++  "min_label_label_mm": 3.074,
++  "min_label_stroke_mm": 2.084,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+@@ -43,6 +43,8 @@
+   "label_arc_distance_violations": [],
+   "point_label_association_violations": [],
+   "segment_tag_association_violations": [],
++  "tight_cell_notes": [],
++  "masked_pairs": [],
+   "arc_stagger": {
+     "source": "arc_radii.json",
+     "radii_mm": {
+diff --git a/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B3-phi.json b/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B3-phi.json
+index e63b3fc..e2c1ace 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B3-phi.json
++++ b/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B3-phi.json
+@@ -13,9 +13,9 @@
+     "b2": "b2",
+     "\u03c6": "\u03c6=30\u00b0"
+   },
+-  "min_clearance_mm": 2.073,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.073,
++  "min_clearance_mm": 2.075,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.075,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B3-theta.json b/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B3-theta.json
+index 12a0c1b..82bc103 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B3-theta.json
++++ b/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B3-theta.json
+@@ -21,9 +21,9 @@
+     "b1'": "b1'",
+     "\u03b8": "\u03b8"
+   },
+-  "min_clearance_mm": 2.073,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.073,
++  "min_clearance_mm": 2.075,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.075,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B4.json b/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B4.json
+index 8a6a037..8d58350 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B4.json
++++ b/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B4.json
+@@ -15,9 +15,9 @@
+     "Locus of b": "Locusofb",
+     "b": "b"
+   },
+-  "min_clearance_mm": 2.073,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.073,
++  "min_clearance_mm": 2.075,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.075,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B6.json b/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B6.json
+index 42b7d7e..a8e7d51 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B6.json
++++ b/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B6.json
+@@ -18,9 +18,9 @@
+     "b'": "b'",
+     "Locus of b'": "Locusofb'"
+   },
+-  "min_clearance_mm": 2.073,
+-  "min_label_label_mm": 2.672,
+-  "min_label_stroke_mm": 2.073,
++  "min_clearance_mm": 2.075,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.075,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B7.json b/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B7.json
+index 4d162f1..327ff99 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B7.json
++++ b/scenes/phase_1_lines_and_points/ex4_q17/qc_report_B7.json
+@@ -28,9 +28,9 @@
+     "TL_tv": "TL",
+     "RESULT": "RESULTTL=80mm\u03b8=41.41\u00b0(toHP)"
+   },
+-  "min_clearance_mm": 2.073,
+-  "min_label_label_mm": 2.288,
+-  "min_label_stroke_mm": 2.073,
++  "min_clearance_mm": 2.075,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.075,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/scenes/phase_1_lines_and_points/ex4_q17/qc_report_SLIDE_C.json b/scenes/phase_1_lines_and_points/ex4_q17/qc_report_SLIDE_C.json
+index 172884d..e729693 100644
+--- a/scenes/phase_1_lines_and_points/ex4_q17/qc_report_SLIDE_C.json
++++ b/scenes/phase_1_lines_and_points/ex4_q17/qc_report_SLIDE_C.json
+@@ -28,9 +28,9 @@
+     "TL_tv": "TL",
+     "RESULT": "RESULTTL=80mm\u03b8=41.41\u00b0(toHP)"
+   },
+-  "min_clearance_mm": 2.073,
+-  "min_label_label_mm": 2.288,
+-  "min_label_stroke_mm": 2.073,
++  "min_clearance_mm": 2.075,
++  "min_label_label_mm": 2.183,
++  "min_label_stroke_mm": 2.075,
+   "violations": [],
+   "warnings": [],
+   "label_label_violations": [],
+diff --git a/tests/test_remote.py b/tests/test_remote.py
+index ef7b053..fbe44f0 100644
+--- a/tests/test_remote.py
++++ b/tests/test_remote.py
+@@ -162,8 +162,11 @@ class TestRemoteOffload(unittest.TestCase):
+             cfg = rem.load_config(_write_cfg(Path(td) / "cfg.json"))
+             tr = FakeTransport([rem.CmdResult(0, "JOB_ID=20261221-test\n"), rem.CmdResult(0, '{"state":"done"}\n')])
+             inner = rem.build_render_inner_cmd(cfg, ["q07"], ["B7"], "draft", False, None)
+-            self.assertIn("--parallel 3", inner)
++            self.assertIn("--parallel 1", inner)
+             self.assertIn("--min-free-ram-gb 1.5", inner)
++            kf_par = rem.build_render_inner_cmd(cfg, ["q06", "q07", "q08"], ["B7"], "draft", False, None)
++            self.assertIn("xargs -I{} -P 3", kf_par)
++            self.assertIn("--parallel 1", kf_par)
+             vid_inner = rem.build_render_inner_cmd(cfg, ["q07", "q08"], ["B7"], "final", True, 2)
+             self.assertIn("xargs -I{} -P 2", vid_inner)
+ 
+diff --git a/tests/test_solvers.py b/tests/test_solvers.py
+index 81efab9..18442d5 100644
+--- a/tests/test_solvers.py
++++ b/tests/test_solvers.py
+@@ -352,6 +352,24 @@ class TestEx4Solvers(unittest.TestCase):
+                 self.assertIsInstance(txt, str, f"{q_key}[{fid}] must be str")
+                 self.assertTrue(txt.strip(), f"{q_key}[{fid}] must be non-empty")
+ 
++    def test_no_hardcoded_arial_in_engine_or_scenes(self) -> None:
++        import ast
++
++        hits = []
++        for root in (REPO_ROOT / "orthoflow_engine", REPO_ROOT / "scenes"):
++            for py_path in sorted(root.rglob("*.py")):
++                tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=str(py_path))
++                for node in ast.walk(tree):
++                    if isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value.strip().lower() == "arial":
++                        hits.append(f"{py_path.relative_to(REPO_ROOT)}:{node.lineno}")
++        self.assertEqual(hits, [], f"Hardcoded 'Arial' found: {hits}")
++
++    def test_adtw_instruments_loads_svg_from_temp_copy(self) -> None:
++        src = (REPO_ROOT / "scenes" / "assets" / "adtw_instruments.py").read_text(encoding="utf-8")
++        self.assertIn("def _load_svg(", src)
++        self.assertIn("tempfile.TemporaryDirectory(", src)
++        self.assertNotIn('SVGMobject(str(ASSETS_DIR', src)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tools/conda-env.lock.yml b/tools/conda-env.lock.yml
+new file mode 100644
+index 0000000..5cd29d5
+--- /dev/null
++++ b/tools/conda-env.lock.yml
+@@ -0,0 +1,16 @@
++name: orthoflow-linux-canonical
++channels:
++  - conda-forge
++dependencies:
++  - python=3.13.18
++  - manim=0.22.1
++  - numpy=2.3.2
++  - pillow=12.3.0
++  - cairo=1.18.6
++  - pango=1.58.3
++  - harfbuzz=15.2.0
++  - freetype=2.15.0
++  - fontconfig=2.18.4
++  - ffmpeg=9.1.0
++  - git
++  - tmux
+diff --git a/tools/doctor.py b/tools/doctor.py
+index 8d60631..f1910ae 100644
+--- a/tools/doctor.py
++++ b/tools/doctor.py
+@@ -66,30 +66,20 @@ def main() -> int:
+         if not loc:
+             failures.append(f"{exe} not found on PATH")
+ 
++    font_dir = REPO_ROOT / "assets" / "fonts"
++    for fname in ("LiberationSans-Regular.ttf", "LiberationSans-Bold.ttf", "LICENSE"):
++        fp = font_dir / fname
++        if not fp.is_file():
++            failures.append(f"Missing bundled font/license file: {fp}")
+     try:
+-        from PIL import ImageFont  # noqa: F401
+-        if sys.platform.startswith("linux"):
+-            fc = shutil.which("fc-match")
+-            if not fc:
+-                failures.append("fc-match not found on PATH (install fontconfig + fonts-liberation)")
+-                checks.append("font: MISSING fc-match")
+-            else:
+-                fc_res = subprocess.run([fc, "Arial"], capture_output=True, text=True)
+-                matched = (fc_res.stdout or "").strip()
+-                ok_font = fc_res.returncode == 0 and any(k in matched.lower() for k in ("liberation sans", "arial"))
+-                checks.append(f"font (fc-match Arial): {matched or 'EMPTY'} ({'OK' if ok_font else 'FAIL'})")
+-                if not ok_font:
+-                    failures.append(f"fc-match Arial must resolve to Liberation Sans or Arial; got {matched!r}")
+-        else:
+-            font_candidates = [
+-                Path("C:/Windows/Fonts/arial.ttf"),
+-                Path("/usr/share/fonts/truetype/msttcorefonts/Arial.ttf"),
+-                Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+-            ]
+-            found_font = next((str(p) for p in font_candidates if p.exists()), None)
+-            checks.append(f"font: {found_font or 'PIL default OK'}")
++        if str(REPO_ROOT) not in sys.path:
++            sys.path.insert(0, str(REPO_ROOT))
++        from orthoflow_engine.geometry import register_bundled_fonts
++        register_bundled_fonts()
++        checks.append("font: bundled Liberation Sans registered (OK)")
+     except Exception as exc:
+-        failures.append(f"PIL font check failed: {exc}")
++        failures.append(f"Bundled Liberation Sans registration failed: {exc}")
++        checks.append(f"font: FAIL ({exc})")
+ 
+     svg_files = list((REPO_ROOT / "scenes" / "assets").glob("*.svg"))
+     checks.append(f"svg_assets: {len(svg_files)} files")
+diff --git a/tools/remote.py b/tools/remote.py
+index 1c72dfb..934e4ae 100644
+--- a/tools/remote.py
++++ b/tools/remote.py
+@@ -58,9 +58,9 @@ def redact_secrets(text: str, extra_secret: str | None = None) -> str:
+ 
+ 
+ def compute_setup_hash(repo_root: Path = REPO_ROOT) -> str:
+-    """Return combined SHA-256 of `tools/remote_setup.sh` and `requirements.txt`."""
++    """Return combined SHA-256 of `tools/remote_setup.sh`, `tools/conda-env.lock.yml`, and `requirements.txt`."""
+     h = hashlib.sha256()
+-    for rel in ("tools/remote_setup.sh", "requirements.txt"):
++    for rel in ("tools/remote_setup.sh", "tools/conda-env.lock.yml", "requirements.txt"):
+         p = repo_root / rel
+         h.update(rel.encode("utf-8"))
+         h.update(b"\0")
+@@ -484,6 +484,7 @@ def cmd_setup(cfg: RemoteConfig, transport: Transport) -> int:
+     mk_cmd = f'RD={shlex.quote(cfg.remote_dir)}; RD="${{RD/#\\~/$HOME}}"; mkdir -p "$RD/repo" "$RD/jobs"'
+     transport.run(build_ssh_cmd(cfg, mk_cmd))
+     upload_file(cfg, transport, REPO_ROOT / "tools" / "remote_setup.sh", f"{cfg.remote_dir}/remote_setup.sh")
++    upload_file(cfg, transport, REPO_ROOT / "tools" / "conda-env.lock.yml", f"{cfg.remote_dir}/conda-env.lock.yml")
+     upload_file(cfg, transport, REPO_ROOT / "requirements.txt", f"{cfg.remote_dir}/requirements.txt")
+     run_cmd = (
+         f'RD={shlex.quote(cfg.remote_dir)}; RD="${{RD/#\\~/$HOME}}"; '
+@@ -545,7 +546,7 @@ def cmd_doctor(cfg: RemoteConfig, transport: Transport) -> int:
+ 
+ def build_render_inner_cmd(cfg: RemoteConfig, packs: list[str], stops: list[str], profile: str, video: bool, jobs: int | None) -> str:
+     profiles = ["draft", "final"] if profile == "both" else [profile]
+-    kf_workers = cfg.keyframe_workers
++    kf_workers = max(1, min(jobs or cfg.keyframe_workers, cfg.keyframe_workers))
+     vid_workers = max(1, min(jobs or cfg.video_workers, cfg.video_workers))
+     cmds: list[str] = []
+     for p in packs:
+@@ -560,12 +561,13 @@ def build_render_inner_cmd(cfg: RemoteConfig, packs: list[str], stops: list[str]
+                 stop_str = " ".join(shlex.quote(s) for s in stops)
+                 cmds.append(
+                     f'"$VENV_PY" tools/render.py --pack {shlex.quote(p)} {flag} --keyframes '
+-                    f'--stop-at {stop_str} --contact-sheet --parallel {kf_workers} '
++                    f'--stop-at {stop_str} --contact-sheet --parallel 1 '
+                     f'--min-free-ram-gb {cfg.min_free_ram_gb}'
+                 )
+-    if video and vid_workers > 1 and len(cmds) > 1:
++    n_parallel = vid_workers if video else kf_workers
++    if n_parallel > 1 and len(cmds) > 1:
+         joined = "\n".join(cmds)
+-        return f"printf '%s\\n' {shlex.quote(joined)} | xargs -I{{}} -P {vid_workers} bash -lc '{{}}'"
++        return f"printf '%s\\n' {shlex.quote(joined)} | xargs -I{{}} -P {n_parallel} bash -lc '{{}}'"
+     return " && ".join(cmds)
+ 
+ 
+@@ -676,7 +678,8 @@ def main(argv: list[str] | None = None, transport: Transport | None = None) -> i
+     p_sa.add_argument("--ref", default="")
+     p_sa.add_argument("--upload", action="store_true")
+ 
+-    p_test = sub.add_parser("test", help="Run test suite on remote host (golden-drift renders skipped on Linux)")
++    p_test = sub.add_parser("test", help="Run test suite on remote host (pass --full for golden-drift on VPS)")
++    p_test.add_argument("--full", action="store_true", help="Run full suite incl. live Manim golden drift on VPS")
+     p_test.add_argument("--ref", default="")
+     p_test.add_argument("--upload", action="store_true")
+ 
+@@ -735,8 +738,11 @@ def main(argv: list[str] | None = None, transport: Transport | None = None) -> i
+         if not check_remote_resources(cfg, tr):
+             return 1
+         cmd_sync(cfg, tr, ref=args.ref or None, upload=bool(args.upload))
+-        jid = make_job_id("test")
+-        inner = 'unset ORTHOFLOW_INTEGRATION && "$VENV_PY" tools/test_all.py --fast'
++        jid = make_job_id("test-full" if args.full else "test")
++        if args.full:
++            inner = 'ORTHOFLOW_INTEGRATION=1 "$VENV_PY" tools/test_all.py --full'
++        else:
++            inner = 'unset ORTHOFLOW_INTEGRATION && "$VENV_PY" tools/test_all.py --fast'
+         cmd_submit_job(cfg, tr, jid, inner)
+         return 0
+     if args.command == "status":
+diff --git a/tools/remote_setup.sh b/tools/remote_setup.sh
+index 041f2ca..b8761a0 100644
+--- a/tools/remote_setup.sh
++++ b/tools/remote_setup.sh
+@@ -7,100 +7,68 @@ SETUP_HASH="${2:-}"
+ REPO_DIR="${REMOTE_DIR}/repo"
+ VENV_DIR="${REMOTE_DIR}/venv"
+ MARKER_FILE="${REMOTE_DIR}/.setup_done"
++LOCK_FILE="${REPO_DIR}/tools/conda-env.lock.yml"
++if [ ! -f "${LOCK_FILE}" ] && [ -f "${REMOTE_DIR}/conda-env.lock.yml" ]; then
++  LOCK_FILE="${REMOTE_DIR}/conda-env.lock.yml"
++fi
+ 
+ if [ "$(id -u)" -eq 0 ]; then
+-  echo "ERROR: run remote_setup.sh as a non-root user (sudo is used only for apt)." >&2
++  echo "ERROR: run remote_setup.sh as a non-root user." >&2
+   exit 1
+ fi
+ 
+-mkdir -p "${REMOTE_DIR}/jobs" "${REPO_DIR}"
+-rm -f "${MARKER_FILE}"
+-
+-REQ_FILE="${REPO_DIR}/requirements.txt"
+-if [ ! -f "${REQ_FILE}" ] && [ -f "${REMOTE_DIR}/requirements.txt" ]; then
+-  REQ_FILE="${REMOTE_DIR}/requirements.txt"
+-fi
+-if [ ! -f "${REQ_FILE}" ]; then
+-  echo "ERROR: requirements.txt not found in ${REPO_DIR} or ${REMOTE_DIR}." >&2
++if [ ! -f "${LOCK_FILE}" ]; then
++  echo "ERROR: conda-env.lock.yml not found in ${REPO_DIR}/tools or ${REMOTE_DIR}." >&2
+   exit 1
+ fi
+ 
+-install_with_apt() {
+-  echo "[1/5] Installing system dependencies via apt (sudo -n)..."
+-  sudo -n apt-get update -qq
+-  sudo -n DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+-    python3-venv python3-pip build-essential pkg-config \
+-    libcairo2-dev libpango1.0-dev ffmpeg fonts-liberation \
+-    fontconfig git tmux
+-  echo "[2/5] Preparing venv in ${VENV_DIR}..."
+-  if [ ! -x "${VENV_DIR}/bin/python" ]; then
+-    python3 -m venv "${VENV_DIR}"
+-  fi
+-  "${VENV_DIR}/bin/pip" install --upgrade pip -q
+-  echo "[3/5] Installing pinned Python dependencies..."
+-  "${VENV_DIR}/bin/pip" install -q -r "${REQ_FILE}"
+-}
+-
+-install_userspace_micromamba() {
+-  local tmp_root
+-  tmp_root="$(mktemp -d)"
+-  trap 'rm -rf "${tmp_root}"' RETURN
+-  local missing=""
+-  for cmd in python3 ffmpeg fc-match tmux; do
+-    command -v "${cmd}" >/dev/null 2>&1 || missing="${missing} ${cmd}"
+-  done
+-  echo "WARNING: apt/sudo unavailable or failed. Missing tools:${missing:- (libs/dev headers)}."
+-  echo "[fallback] Attempting user-space micromamba (conda-forge) install into ${VENV_DIR}..."
+-  if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
+-    echo "ERROR: Neither curl nor wget available to fetch micromamba." >&2
+-    return 1
+-  fi
+-  local mm_bin="${tmp_root}/micromamba"
+-  if command -v curl >/dev/null 2>&1; then
+-    curl -fsSL https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C "${tmp_root}" --strip-components=1 bin/micromamba
+-  else
+-    wget -qO- https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C "${tmp_root}" --strip-components=1 bin/micromamba
+-  fi
+-  chmod +x "${mm_bin}"
+-  rm -rf "${VENV_DIR}.partial"
+-  if ! "${mm_bin}" create -y -p "${VENV_DIR}.partial" -c conda-forge \
+-      python=3.13 manim=0.22.1 numpy=2.3.2 pillow=12.3.0 ffmpeg cairo pango fonts-liberation fontconfig git tmux; then
+-    rm -rf "${VENV_DIR}.partial"
+-    echo "ERROR: micromamba user-space install failed; cleaned up partial state." >&2
+-    return 1
+-  fi
+-  rm -rf "${VENV_DIR}"
+-  mv "${VENV_DIR}.partial" "${VENV_DIR}"
+-  export PATH="${VENV_DIR}/bin:${PATH}"
+-}
++mkdir -p "${REMOTE_DIR}/jobs" "${REPO_DIR}"
++rm -f "${MARKER_FILE}"
+ 
+-if command -v apt-get >/dev/null 2>&1 && command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+-  if ! install_with_apt; then
+-    echo "WARNING: apt install failed; falling back to user-space micromamba."
+-    install_userspace_micromamba
+-  fi
++echo "[1/4] Fetching micromamba..."
++TMP_ROOT="$(mktemp -d)"
++trap 'rm -rf "${TMP_ROOT}"' EXIT
++MM_BIN="${TMP_ROOT}/micromamba"
++if command -v curl >/dev/null 2>&1; then
++  curl -fsSL https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C "${TMP_ROOT}" --strip-components=1 bin/micromamba
++elif command -v wget >/dev/null 2>&1; then
++  wget -qO- https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C "${TMP_ROOT}" --strip-components=1 bin/micromamba
+ else
+-  install_userspace_micromamba
++  echo "ERROR: Neither curl nor wget available to fetch micromamba." >&2
++  exit 1
+ fi
++chmod +x "${MM_BIN}"
+ 
+-echo "[4/5] Verifying Arial metric-compatible font..."
+-fc-cache -f >/dev/null 2>&1 || true
+-FONT_MATCH="$(fc-match Arial || true)"
+-echo "fc-match Arial -> ${FONT_MATCH}"
+-echo "${FONT_MATCH}" | grep -Eqi "liberation sans|arial" || {
+-  echo "ERROR: fc-match Arial did not resolve to Liberation Sans or Arial." >&2
++echo "[2/4] Creating locked conda-forge environment from ${LOCK_FILE}..."
++export MAMBA_ROOT_PREFIX="${REMOTE_DIR}/mamba_root"
++mkdir -p "${MAMBA_ROOT_PREFIX}"
++rm -rf "${VENV_DIR}.partial"
++if ! "${MM_BIN}" create -y -p "${VENV_DIR}.partial" -f "${LOCK_FILE}"; then
++  rm -rf "${VENV_DIR}.partial"
++  echo "ERROR: micromamba create failed; cleaned up partial state." >&2
+   exit 1
+-}
++fi
++rm -rf "${VENV_DIR}"
++mv "${VENV_DIR}.partial" "${VENV_DIR}"
++export PATH="${VENV_DIR}/bin:${PATH}"
+ 
+-echo "[5/5] Checking python3/system versions and running tools/doctor.py..."
+-echo "python3: $(python3 --version 2>&1 || echo MISSING)"
+-echo "ffmpeg: $(ffmpeg -version 2>/dev/null | head -n 1 || echo MISSING)"
++echo "[3/4] Printing locked environment versions..."
++if [ -f "${VENV_DIR}/etc/fonts/fonts.conf" ]; then
++  export FONTCONFIG_FILE="${VENV_DIR}/etc/fonts/fonts.conf"
++elif [ -f "/etc/fonts/fonts.conf" ]; then
++  export FONTCONFIG_FILE="/etc/fonts/fonts.conf"
++fi
++"${VENV_DIR}/bin/python" -c "import sys, manim, manimpango, numpy, PIL; print(f'python={sys.version.split()[0]} manim={manim.__version__} manimpango={manimpango.__version__} numpy={numpy.__version__} pillow={PIL.__version__}')"
++"${VENV_DIR}/bin/ffmpeg" -version 2>/dev/null | head -n 1 || true
++"${VENV_DIR}/bin/fc-list" : family 2>/dev/null | grep -i "Liberation Sans" | sort -u | head -n 5 || true
+ echo "git: $(git --version 2>&1 || echo MISSING)"
+ echo "tmux: $(tmux -V 2>&1 || echo MISSING)"
+-if [ -f "${REPO_DIR}/tools/doctor.py" ]; then
++
++echo "[4/4] Running tools/doctor.py (if repo synced with bundled fonts)..."
++if [ -f "${REPO_DIR}/tools/doctor.py" ] && [ -f "${REPO_DIR}/assets/fonts/LiberationSans-Regular.ttf" ]; then
+   (cd "${REPO_DIR}" && "${VENV_DIR}/bin/python" tools/doctor.py)
+ else
+-  echo "NOTE: ${REPO_DIR}/tools/doctor.py not present yet; run 'remote.py sync' then 'remote.py doctor'."
++  echo "NOTE: ${REPO_DIR}/tools/doctor.py or bundled fonts not synced yet; run 'remote.py sync' then 'remote.py doctor'."
+ fi
+ 
+ if [ -n "${SETUP_HASH}" ]; then
+diff --git a/tools/render.py b/tools/render.py
+index 949d098..f67ce50 100644
+--- a/tools/render.py
++++ b/tools/render.py
+@@ -245,7 +245,7 @@ def main() -> int:
+ 
+     if args.keyframes:
+         def render_one_kf(stop_id: str) -> tuple[str, Path, float, bool]:
+-            m_dir = REPO_ROOT / "media" / f"_kf_{stop_id}"
++            m_dir = REPO_ROOT / "media" / f"_kf_{verified['id']}_{prof_tag}_{stop_id}"
+             env = {**os.environ, "PROBLEM_PATH": str(pack_path), "STOP_AT": stop_id, "OUT_DIR": str(out_dir)}
+             cmd = [sys.executable, "-m", "manim", "-r", f"{w},{h}", "--fps", str(fps), "-s", "--media_dir", str(m_dir), str(scene_py), "Ex4LineScene"]
+             pk, inc = run_manim(cmd, env, args.dry_run)
