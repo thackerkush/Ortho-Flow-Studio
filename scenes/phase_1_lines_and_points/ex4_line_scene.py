@@ -476,7 +476,7 @@ class Ex4LineScene(Scene):
                         if abs(v_mm) > 0.1:
                             off_a = float(lay["dim_offset_a_mm"])
                             if same_side_a and abs(v_mm) > min(abs(c["ap"][1]), abs(c["a"][1])) + 0.1:
-                                off_a -= 10.5
+                                off_a -= 11.0
                             t_dim = 0.5
                             if abs(v_mm) < 8.0:
                                 t_dim = 1.6 if v_mm > 0 else -0.6
