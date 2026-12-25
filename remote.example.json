@@ -1,0 +1,12 @@
+{
+  "host": "ssh.instabox.sh",
+  "port": 2222,
+  "user": "ibssh_REPLACE_WITH_TOKEN",
+  "key_path": "C:/Users/YOUR_USER/.ssh/id_ed25519",
+  "remote_dir": "/data/orthoflow",
+  "transport": "ssh-stream",
+  "keyframe_workers": 3,
+  "video_workers": 2,
+  "min_free_ram_gb": 1.5,
+  "min_free_disk_gb": 3.0
+}

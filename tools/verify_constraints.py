@@ -294,6 +294,42 @@ def check_pack(pack_path: Path, errors: list[str]) -> None:
         errors.append(f"{pack_path}: projection must be 'first_angle'")
 
 
+SECRET_KEY_RE = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")
+SECRET_PW_RE = re.compile(r"(?i)\b(?:password|passwd|ssh_pass)\s*[:=]\s*['\"][^'\"]+['\"]")
+SECRET_IBSSH_RE = re.compile(r"ibssh_(?!REPLACE|YOUR|\*)[a-z0-9]+")
+SECRET_SKIP_DIRS = {".git", "media", "renders", "goldens", "__pycache__", ".venv", "venv"}
+SECRET_EXTS = {".py", ".sh", ".json", ".md", ".txt", ".yml", ".yaml", ".toml", ".cfg", ".ini"}
+
+
+def check_secrets_and_remote_ignore(errors: list[str]) -> None:
+    """Fail if remote.local.json is unignored or private keys / hardcoded passwords exist in repo files."""
+    import os
+
+    gi = REPO_ROOT / ".gitignore"
+    if not gi.exists() or "remote.local.json" not in gi.read_text(encoding="utf-8", errors="ignore"):
+        errors.append(".gitignore must ignore remote.local.json")
+    for root, dirs, files in os.walk(REPO_ROOT):
+        rel_root = Path(root).relative_to(REPO_ROOT).as_posix()
+        dirs[:] = [
+            d for d in dirs
+            if d not in SECRET_SKIP_DIRS and (f"{rel_root}/{d}" if rel_root != "." else d) not in (".agent/skills/watch", ".agent/skills/rea-video")
+        ]
+        for fname in files:
+            if fname == "remote.local.json":
+                continue
+            p = Path(root) / fname
+            if p.suffix.lower() not in SECRET_EXTS:
+                continue
+            rel = p.relative_to(REPO_ROOT)
+            txt = p.read_text(encoding="utf-8", errors="ignore")
+            if SECRET_KEY_RE.search(txt):
+                errors.append(f"{rel}: contains a private key block")
+            if SECRET_PW_RE.search(txt):
+                errors.append(f"{rel}: contains a hardcoded password literal")
+            if SECRET_IBSSH_RE.search(txt):
+                errors.append(f"{rel}: contains an unredacted ibssh_ token")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="OrthoFlow pre-render constraint verifier")
     parser.add_argument("--pack", type=str, default="", help="Optional path to verified.json or problem folder")
@@ -308,6 +344,7 @@ def main() -> int:
     check_skill_and_solver_uniqueness(errors)
     check_push_review_tool(errors)
     check_arc_radii(errors, tokens)
+    check_secrets_and_remote_ignore(errors)
 
     report_count, fallbacks, warnings_list = (0, [], []) if args.no_reports else check_qc_reports(errors)
 
