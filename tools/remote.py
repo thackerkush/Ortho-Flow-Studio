@@ -58,9 +58,9 @@ def redact_secrets(text: str, extra_secret: str | None = None) -> str:
 
 
 def compute_setup_hash(repo_root: Path = REPO_ROOT) -> str:
-    """Return combined SHA-256 of `tools/remote_setup.sh` and `requirements.txt`."""
+    """Return combined SHA-256 of `tools/remote_setup.sh`, `tools/conda-env.lock.yml`, and `requirements.txt`."""
     h = hashlib.sha256()
-    for rel in ("tools/remote_setup.sh", "requirements.txt"):
+    for rel in ("tools/remote_setup.sh", "tools/conda-env.lock.yml", "requirements.txt"):
         p = repo_root / rel
         h.update(rel.encode("utf-8"))
         h.update(b"\0")
@@ -484,6 +484,7 @@ def cmd_setup(cfg: RemoteConfig, transport: Transport) -> int:
     mk_cmd = f'RD={shlex.quote(cfg.remote_dir)}; RD="${{RD/#\\~/$HOME}}"; mkdir -p "$RD/repo" "$RD/jobs"'
     transport.run(build_ssh_cmd(cfg, mk_cmd))
     upload_file(cfg, transport, REPO_ROOT / "tools" / "remote_setup.sh", f"{cfg.remote_dir}/remote_setup.sh")
+    upload_file(cfg, transport, REPO_ROOT / "tools" / "conda-env.lock.yml", f"{cfg.remote_dir}/conda-env.lock.yml")
     upload_file(cfg, transport, REPO_ROOT / "requirements.txt", f"{cfg.remote_dir}/requirements.txt")
     run_cmd = (
         f'RD={shlex.quote(cfg.remote_dir)}; RD="${{RD/#\\~/$HOME}}"; '
@@ -545,7 +546,7 @@ def cmd_doctor(cfg: RemoteConfig, transport: Transport) -> int:
 
 def build_render_inner_cmd(cfg: RemoteConfig, packs: list[str], stops: list[str], profile: str, video: bool, jobs: int | None) -> str:
     profiles = ["draft", "final"] if profile == "both" else [profile]
-    kf_workers = cfg.keyframe_workers
+    kf_workers = max(1, min(jobs or cfg.keyframe_workers, cfg.keyframe_workers))
     vid_workers = max(1, min(jobs or cfg.video_workers, cfg.video_workers))
     cmds: list[str] = []
     for p in packs:
@@ -560,12 +561,13 @@ def build_render_inner_cmd(cfg: RemoteConfig, packs: list[str], stops: list[str]
                 stop_str = " ".join(shlex.quote(s) for s in stops)
                 cmds.append(
                     f'"$VENV_PY" tools/render.py --pack {shlex.quote(p)} {flag} --keyframes '
-                    f'--stop-at {stop_str} --contact-sheet --parallel {kf_workers} '
+                    f'--stop-at {stop_str} --contact-sheet --parallel 1 '
                     f'--min-free-ram-gb {cfg.min_free_ram_gb}'
                 )
-    if video and vid_workers > 1 and len(cmds) > 1:
+    n_parallel = vid_workers if video else kf_workers
+    if n_parallel > 1 and len(cmds) > 1:
         joined = "\n".join(cmds)
-        return f"printf '%s\\n' {shlex.quote(joined)} | xargs -I{{}} -P {vid_workers} bash -lc '{{}}'"
+        return f"printf '%s\\n' {shlex.quote(joined)} | xargs -I{{}} -P {n_parallel} bash -lc '{{}}'"
     return " && ".join(cmds)
 
 
@@ -676,7 +678,8 @@ def main(argv: list[str] | None = None, transport: Transport | None = None) -> i
     p_sa.add_argument("--ref", default="")
     p_sa.add_argument("--upload", action="store_true")
 
-    p_test = sub.add_parser("test", help="Run test suite on remote host (golden-drift renders skipped on Linux)")
+    p_test = sub.add_parser("test", help="Run test suite on remote host (pass --full for golden-drift on VPS)")
+    p_test.add_argument("--full", action="store_true", help="Run full suite incl. live Manim golden drift on VPS")
     p_test.add_argument("--ref", default="")
     p_test.add_argument("--upload", action="store_true")
 
@@ -735,8 +738,11 @@ def main(argv: list[str] | None = None, transport: Transport | None = None) -> i
         if not check_remote_resources(cfg, tr):
             return 1
         cmd_sync(cfg, tr, ref=args.ref or None, upload=bool(args.upload))
-        jid = make_job_id("test")
-        inner = 'unset ORTHOFLOW_INTEGRATION && "$VENV_PY" tools/test_all.py --fast'
+        jid = make_job_id("test-full" if args.full else "test")
+        if args.full:
+            inner = 'ORTHOFLOW_INTEGRATION=1 "$VENV_PY" tools/test_all.py --full'
+        else:
+            inner = 'unset ORTHOFLOW_INTEGRATION && "$VENV_PY" tools/test_all.py --fast'
         cmd_submit_job(cfg, tr, jid, inner)
         return 0
     if args.command == "status":

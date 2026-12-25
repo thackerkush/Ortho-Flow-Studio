@@ -5,10 +5,37 @@ from __future__ import annotations
 import math
 from typing import Callable
 
+from pathlib import Path
+
 import numpy as np
 from manim import Arc, Create, DL, Dot, Line, Scene, Text, Triangle, UR, VGroup
 
 from .tokens import ANGLE_KEY_TO_SYMBOL, load_arc_radii, load_tokens
+
+_FONTS_REGISTERED = False
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+_BUNDLED_FONT_DIR = _REPO_ROOT / "assets" / "fonts"
+_BUNDLED_FONT_FILES = ("LiberationSans-Regular.ttf", "LiberationSans-Bold.ttf")
+
+
+def register_bundled_fonts() -> None:
+    """Register bundled Liberation Sans fonts with manimpango; fail hard if unavailable."""
+    global _FONTS_REGISTERED
+    if _FONTS_REGISTERED:
+        return
+    import manimpango
+
+    tok = load_tokens()
+    family = str(tok["font"]["family"])
+    for fname in _BUNDLED_FONT_FILES:
+        fpath = _BUNDLED_FONT_DIR / fname
+        if not fpath.is_file():
+            raise RuntimeError(f"Bundled font missing: {fpath}")
+        if not manimpango.register_font(str(fpath)):
+            raise RuntimeError(f"manimpango.register_font failed for {fpath}")
+    if family not in manimpango.list_fonts():
+        raise RuntimeError(f"Font {family!r} is not registered in manimpango after loading {_BUNDLED_FONT_DIR}; no system-font fallback allowed.")
+    _FONTS_REGISTERED = True
 
 
 def compute_sheet_transform(
@@ -48,6 +75,7 @@ def compute_sheet_transform(
 
 def make_text(content: str, font_size: int = 16, color: str | None = None, **kwargs) -> Text:
     """Create upright single-stroke sans-serif Text (no italics, no LaTeX)."""
+    register_bundled_fonts()
     tok = load_tokens()
     mob = Text(
         content,
@@ -167,7 +195,7 @@ def make_aligned_dim(
 
     lbl = make_text(label_text, font_size=fs, color=str(tok["colors"]["text"]))
     lbl.rotate(angle)
-    lbl.move_to(da + (db - da) * t_label + normal * (sign * 6.4 * scale))
+    lbl.move_to(da + (db - da) * t_label + normal * (sign * 7.0 * scale))
     return VGroup(ext1, ext2, dim_line, tip1, tip2), lbl
 
 

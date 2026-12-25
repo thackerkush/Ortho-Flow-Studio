@@ -162,8 +162,11 @@ class TestRemoteOffload(unittest.TestCase):
             cfg = rem.load_config(_write_cfg(Path(td) / "cfg.json"))
             tr = FakeTransport([rem.CmdResult(0, "JOB_ID=20261221-test\n"), rem.CmdResult(0, '{"state":"done"}\n')])
             inner = rem.build_render_inner_cmd(cfg, ["q07"], ["B7"], "draft", False, None)
-            self.assertIn("--parallel 3", inner)
+            self.assertIn("--parallel 1", inner)
             self.assertIn("--min-free-ram-gb 1.5", inner)
+            kf_par = rem.build_render_inner_cmd(cfg, ["q06", "q07", "q08"], ["B7"], "draft", False, None)
+            self.assertIn("xargs -I{} -P 3", kf_par)
+            self.assertIn("--parallel 1", kf_par)
             vid_inner = rem.build_render_inner_cmd(cfg, ["q07", "q08"], ["B7"], "final", True, 2)
             self.assertIn("xargs -I{} -P 2", vid_inner)
 

@@ -40,7 +40,7 @@ This file is the **only** skill file loaded by default. Load additional files st
    ```
 
 ## Core Non-Negotiables (Summary)
-- **Renderer & Typography:** Cairo only (`#FFFFFF` background), upright `Arial` `Text` only (`MathTex`/LaTeX/italics forbidden).
+- **Renderer & Typography:** Cairo only (`#FFFFFF` background), upright bundled `Liberation Sans` (`assets/fonts/`, registered via `manimpango` at startup, no fallback; `MathTex`/LaTeX/italics forbidden). Goldens come **only** from Linux VPS renders (pulled & approved after review); Windows renders are drafts.
 - **Render profiles:** Draft `360p15` (`640x360`, 15 fps); Final `1080p30` (`1920x1080`, 30 fps). Legacy flags (`-ql`, `-qm`, `-qh`, `480p`, `720p`, `1080p60`, `240p10`) are forbidden.
 - **Animation Limits:** `<= 2` simultaneous animations, `run_time <= 1.5 s`, sequential video renders (`one_parallel_render_max=1`).
 - **Drafting:** First Angle projection; `HB` (`a'b'`, `ab`) **only at `B7`**; staggered angle arcs (`θ`/`φ` inner, `α`/`β` outer) with **no leader pointers**; full angle label (`θ=30°`) default with `>= 2.0 mm` clearance fallback to symbol (`θ`) logged in QC.
