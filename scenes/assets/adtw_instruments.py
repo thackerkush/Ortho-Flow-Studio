@@ -8,6 +8,8 @@ All geometry bodies are loaded from calibrated SVGs in ``scenes/assets/`` via
 from __future__ import annotations
 
 import math
+import shutil
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -44,6 +46,15 @@ INK_MID = "#334155"
 INK_LIGHT = "#475569"
 
 
+def _load_svg(name: str) -> SVGMobject:
+    """Load an SVG asset from a per-process temp copy so parallel renders never race on `<name>_.svg`."""
+    src = ASSETS_DIR / name
+    with tempfile.TemporaryDirectory(prefix="orthoflow_svg_") as td:
+        tmp_svg = Path(td) / name
+        shutil.copy2(src, tmp_svg)
+        return SVGMobject(str(tmp_svg))
+
+
 def _make_label(text: str, font_size: float, color: str = INK_DARK) -> Text:
     """Create an upright bundled-font Text label (Cairo-safe, no italics/LaTeX)."""
     return Text(text, font=_font_family(), font_size=font_size, color=color)
@@ -65,7 +76,7 @@ def build_roller_scale(
     grad_len = float(length_mm) * float(scale_units_per_mm)
     total_w = total_mm * float(scale_units_per_mm)
 
-    blade_svg = SVGMobject(str(ASSETS_DIR / "adtw_roller_scale.svg"))
+    blade_svg = _load_svg("adtw_roller_scale.svg")
     blade_svg.stretch_to_fit_width(total_w)
     blade_svg.stretch_to_fit_height(float(width))
 
@@ -184,7 +195,7 @@ def place_roller_along(
 
 def build_protractor(radius: float = 1.60, downward: bool = False) -> VGroup:
     """Build an ADTW translucent D-protractor from ``adtw_protractor.svg``."""
-    prot_svg = SVGMobject(str(ASSETS_DIR / "adtw_protractor.svg"))
+    prot_svg = _load_svg("adtw_protractor.svg")
     prot_svg.scale((2.0 * float(radius)) / float(prot_svg.width))
 
     # Align center of 0°-180° baseline (prot_svg[1]) exactly to (0, 0, 0)
@@ -253,13 +264,13 @@ def build_compass_at(pivot: np.ndarray, tip: np.ndarray) -> VGroup:
     # In SVG, hinge center is at y=0, tip is at y=100, knuckle top is at y=-5.2 (total height 105.2)
     svg_height_ratio = 105.2 / 100.0
 
-    needle_svg = SVGMobject(str(ASSETS_DIR / "adtw_compass_needle_arm.svg"))
+    needle_svg = _load_svg("adtw_compass_needle_arm.svg")
     needle_svg.scale_to_fit_height(arm_len * svg_height_ratio)
     needle_tip_pt = np.array([needle_svg.get_center()[0], needle_svg.get_bottom()[1], 0.0])
     needle_svg.shift(piv_local - needle_tip_pt)
     needle_svg.rotate(-tilt, about_point=piv_local)
 
-    pencil_svg = SVGMobject(str(ASSETS_DIR / "adtw_compass_pencil_arm.svg"))
+    pencil_svg = _load_svg("adtw_compass_pencil_arm.svg")
     pencil_svg.scale_to_fit_height(arm_len * svg_height_ratio)
     pencil_tip_pt = np.array([pencil_svg.get_center()[0], pencil_svg.get_bottom()[1], 0.0])
     pencil_svg.shift(tip_local - pencil_tip_pt)
@@ -306,7 +317,7 @@ def build_compass_at(pivot: np.ndarray, tip: np.ndarray) -> VGroup:
 
 def build_french_curve(length: float = 2.4) -> VGroup:
     """Build an ADTW translucent frosted French curve from ``adtw_french_curve.svg``."""
-    fc_svg = SVGMobject(str(ASSETS_DIR / "adtw_french_curve.svg"))
+    fc_svg = _load_svg("adtw_french_curve.svg")
     fc_svg.scale_to_fit_width(float(length))
     fc_svg.move_to(np.array([0.0, 0.0, 0.0]))
     return VGroup(fc_svg)

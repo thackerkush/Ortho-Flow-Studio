@@ -195,7 +195,7 @@ def make_aligned_dim(
 
     lbl = make_text(label_text, font_size=fs, color=str(tok["colors"]["text"]))
     lbl.rotate(angle)
-    lbl.move_to(da + (db - da) * t_label + normal * (sign * 6.4 * scale))
+    lbl.move_to(da + (db - da) * t_label + normal * (sign * 7.0 * scale))
     return VGroup(ext1, ext2, dim_line, tip1, tip2), lbl
 
 

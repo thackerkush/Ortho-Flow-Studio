@@ -352,6 +352,24 @@ class TestEx4Solvers(unittest.TestCase):
                 self.assertIsInstance(txt, str, f"{q_key}[{fid}] must be str")
                 self.assertTrue(txt.strip(), f"{q_key}[{fid}] must be non-empty")
 
+    def test_no_hardcoded_arial_in_engine_or_scenes(self) -> None:
+        import ast
+
+        hits = []
+        for root in (REPO_ROOT / "orthoflow_engine", REPO_ROOT / "scenes"):
+            for py_path in sorted(root.rglob("*.py")):
+                tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=str(py_path))
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value.strip().lower() == "arial":
+                        hits.append(f"{py_path.relative_to(REPO_ROOT)}:{node.lineno}")
+        self.assertEqual(hits, [], f"Hardcoded 'Arial' found: {hits}")
+
+    def test_adtw_instruments_loads_svg_from_temp_copy(self) -> None:
+        src = (REPO_ROOT / "scenes" / "assets" / "adtw_instruments.py").read_text(encoding="utf-8")
+        self.assertIn("def _load_svg(", src)
+        self.assertIn("tempfile.TemporaryDirectory(", src)
+        self.assertNotIn('SVGMobject(str(ASSETS_DIR', src)
+
 
 if __name__ == "__main__":
     unittest.main()
