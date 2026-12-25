@@ -24,7 +24,12 @@ from manim import (
 )
 
 ASSETS_DIR = Path(__file__).resolve().parent
-FONT_SANS = "Arial"
+
+
+def _font_family() -> str:
+    from orthoflow_engine.tokens import load_tokens
+
+    return str(load_tokens()["font"]["family"])
 
 # ADTW Palette
 PROTRACTOR_FILL = "#E2E8F0"
@@ -40,8 +45,8 @@ INK_LIGHT = "#475569"
 
 
 def _make_label(text: str, font_size: float, color: str = INK_DARK) -> Text:
-    """Create an upright Arial Text label (Cairo-safe, no italics/LaTeX)."""
-    return Text(text, font=FONT_SANS, font_size=font_size, color=color)
+    """Create an upright bundled-font Text label (Cairo-safe, no italics/LaTeX)."""
+    return Text(text, font=_font_family(), font_size=font_size, color=color)
 
 
 def build_roller_scale(
