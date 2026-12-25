@@ -53,17 +53,22 @@ mv "${VENV_DIR}.partial" "${VENV_DIR}"
 export PATH="${VENV_DIR}/bin:${PATH}"
 
 echo "[3/4] Printing locked environment versions..."
+if [ -f "${VENV_DIR}/etc/fonts/fonts.conf" ]; then
+  export FONTCONFIG_FILE="${VENV_DIR}/etc/fonts/fonts.conf"
+elif [ -f "/etc/fonts/fonts.conf" ]; then
+  export FONTCONFIG_FILE="/etc/fonts/fonts.conf"
+fi
 "${VENV_DIR}/bin/python" -c "import sys, manim, manimpango, numpy, PIL; print(f'python={sys.version.split()[0]} manim={manim.__version__} manimpango={manimpango.__version__} numpy={numpy.__version__} pillow={PIL.__version__}')"
 "${VENV_DIR}/bin/ffmpeg" -version 2>/dev/null | head -n 1 || true
-"${VENV_DIR}/bin/fc-list" : family | grep -i "Liberation Sans" | sort -u | head -n 5 || true
+"${VENV_DIR}/bin/fc-list" : family 2>/dev/null | grep -i "Liberation Sans" | sort -u | head -n 5 || true
 echo "git: $(git --version 2>&1 || echo MISSING)"
 echo "tmux: $(tmux -V 2>&1 || echo MISSING)"
 
-echo "[4/4] Running tools/doctor.py (if repo synced)..."
-if [ -f "${REPO_DIR}/tools/doctor.py" ]; then
+echo "[4/4] Running tools/doctor.py (if repo synced with bundled fonts)..."
+if [ -f "${REPO_DIR}/tools/doctor.py" ] && [ -f "${REPO_DIR}/assets/fonts/LiberationSans-Regular.ttf" ]; then
   (cd "${REPO_DIR}" && "${VENV_DIR}/bin/python" tools/doctor.py)
 else
-  echo "NOTE: ${REPO_DIR}/tools/doctor.py not present yet; run 'remote.py sync' then 'remote.py doctor'."
+  echo "NOTE: ${REPO_DIR}/tools/doctor.py or bundled fonts not synced yet; run 'remote.py sync' then 'remote.py doctor'."
 fi
 
 if [ -n "${SETUP_HASH}" ]; then
