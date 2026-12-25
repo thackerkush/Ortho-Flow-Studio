@@ -344,7 +344,9 @@ def verify_and_extract_results(
             if not is_safe_rel_path(m.name) or not m.isfile():
                 raise ValueError(f"Unsafe or non-file entry in archive: {m.name!r}")
         for m in members:
-            norm_rel = m.name.replace("\\", "/").lstrip("./")
+            norm_rel = m.name.replace("\\", "/")
+            if norm_rel.startswith("./"):
+                norm_rel = norm_rel[2:]
             target = (dest_root / norm_rel).resolve()
             if not str(target).startswith(str(dest_root.resolve())):
                 raise ValueError(f"Archive path escapes destination: {m.name!r}")
@@ -450,10 +452,11 @@ cd "{repo_dir}"
 export VENV_PY="{venv_py}"
 export JOB_DIR="{job_dir}"
 echo '{{"id":"{job_id}","state":"running","started_at":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'"}}' > "$JOB_DIR/status.json"
+touch "$JOB_DIR/.start_marker"
 RC=0
 nice -n 10 bash -lc {shlex.quote(inner_cmd)} > "$JOB_DIR/log.txt" 2>&1 || RC=$?
 LIST=""
-for f in $(find scenes renders -type f \\( -name '*.png' -o -name '*.mp4' -o -name 'qc_report_*.json' -o -name 'actual.json' -o -name 'beat_timestamps.json' \\) 2>/dev/null | grep -v partial_movie_files || true); do
+for f in $(find scenes renders -type f -newer "$JOB_DIR/.start_marker" \\( -name '*.png' -o -name '*.mp4' -o -name 'qc_report_*.json' -o -name 'actual.json' -o -name 'beat_timestamps.json' \\) 2>/dev/null | grep -v partial_movie_files || true); do
   LIST="$LIST $f"
 done
 {arc_line}

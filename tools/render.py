@@ -277,7 +277,8 @@ def main() -> int:
     else:
         renders_dir = Path(args.out).resolve() if args.out else (REPO_ROOT / "renders" / prof_tag)
         renders_dir.mkdir(parents=True, exist_ok=True)
-        media_dir = REPO_ROOT / "media"
+        media_dir = REPO_ROOT / "media" / "_video" / f"{verified['id']}_{prof_tag}"
+        media_dir.mkdir(parents=True, exist_ok=True)
         env = {**os.environ, "PROBLEM_PATH": str(pack_path), "OUT_DIR": str(out_dir)}
         env.pop("STOP_AT", None)
         cmd = [sys.executable, "-m", "manim", "-r", f"{w},{h}", "--fps", str(fps), "--media_dir", str(media_dir), str(scene_py), "Ex4LineScene"]

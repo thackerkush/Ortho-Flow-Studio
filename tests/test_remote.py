@@ -195,6 +195,31 @@ class TestRemoteOffload(unittest.TestCase):
             self.assertFalse(any(n.startswith("goldens/") for n in names))
             self.assertFalse(any(n.startswith("media/") for n in names))
 
+    def test_video_mode_uses_per_job_media_dir(self) -> None:
+        render_py = (rem.REPO_ROOT / "tools" / "render.py").read_text(encoding="utf-8")
+        self.assertIn('media_dir = REPO_ROOT / "media" / "_video" / f"{verified[\'id\']}_{prof_tag}"', render_py)
+
+    def test_remote_job_script_uses_start_marker_newer(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            cfg = rem.load_config(_write_cfg(Path(td) / "cfg.json"))
+            script = rem.remote_job_script(cfg, "20261225-marker", "echo ok")
+            self.assertIn('touch "$JOB_DIR/.start_marker"', script)
+            self.assertIn('-newer "$JOB_DIR/.start_marker"', script)
+
+    def test_verify_and_extract_preserves_leading_dot(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            f_dot = root / "arc.json"
+            f_dot.write_text("{}", encoding="utf-8")
+            dest = root / "dest"
+            dest.mkdir()
+            tar_path = root / "dot.tar.gz"
+            with tarfile.open(tar_path, "w:gz") as tf:
+                tf.add(f_dot, arcname=".agent/skills/orthoflow/core/arc_radii.json")
+            written = rem.verify_and_extract_results(tar_path, rem.sha256_file(tar_path), dest)
+            self.assertEqual(written, [".agent/skills/orthoflow/core/arc_radii.json"])
+            self.assertTrue((dest / ".agent" / "skills" / "orthoflow" / "core" / "arc_radii.json").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
