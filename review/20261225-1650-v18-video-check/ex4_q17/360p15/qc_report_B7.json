@@ -1,0 +1,103 @@
+{
+  "problem_id": "ex4_q17",
+  "stop_at": "B7",
+  "label_count": 25,
+  "label_texts": {
+    "Given": "GIVEN(Ex.4Q17)\u03c6=30\u00b0toVPTV=60mmA:10mmaboveHP,60mminfrontofVPB:20mminfrontofVP",
+    "X": "X",
+    "Y": "Y",
+    "a'": "a'",
+    "a": "a",
+    "dim_a'": "10",
+    "dim_a": "60",
+    "b2": "b2",
+    "\u03c6": "\u03c6=30\u00b0",
+    "Locus of b": "Locusofb",
+    "b": "b",
+    "b2'": "b2'",
+    "b'": "b'",
+    "Locus of b'": "Locusofb'",
+    "b1": "b1",
+    "b1'": "b1'",
+    "\u03b8": "\u03b8",
+    "\u03b1": "\u03b1",
+    "\u03b2": "\u03b2",
+    "FV": "FV",
+    "TV": "TV",
+    "TL": "TL",
+    "TL_tv": "TL",
+    "RESULT": "RESULTTL=80mm\u03b8=41.41\u00b0(toHP)"
+  },
+  "min_clearance_mm": 2.075,
+  "min_label_label_mm": 2.183,
+  "min_label_stroke_mm": 2.075,
+  "violations": [],
+  "warnings": [],
+  "label_label_violations": [],
+  "label_stroke_violations": [],
+  "semantic_violations": [],
+  "angle_leader_violations": [],
+  "arc_arc_gap_violations": [],
+  "label_side_violations": [],
+  "label_text_violations": [],
+  "angle_placement_violations": [],
+  "label_arc_distance_violations": [],
+  "point_label_association_violations": [],
+  "segment_tag_association_violations": [],
+  "tight_cell_notes": [],
+  "masked_pairs": [],
+  "arc_stagger": {
+    "source": "arc_radii.json",
+    "radii_mm": {
+      "\u03b8": 20.0,
+      "\u03c6": 24.0,
+      "\u03b1": 36.0,
+      "\u03b2": 42.0
+    },
+    "min_arc_gap_mm": 15.999,
+    "score": {
+      "violations": 0,
+      "full_given": 1,
+      "total_given": 1,
+      "min_clearance_mm": 2.426,
+      "default_dist_mm": 2,
+      "min_arc_gap_mm": 7.305
+    },
+    "warnings": []
+  },
+  "instrument_overlaps": [],
+  "locus_regression_violations": [],
+  "angle_label_fallbacks": [],
+  "line_class_check": {
+    "hb_4_0": [
+      "a'b' FV (4.0, #0F172A)",
+      "ab TV (4.0, #0F172A)",
+      "endpoints (HB)"
+    ],
+    "two_h_1_5_continuous": [
+      "XY (2.0, #1E293B)",
+      "proj_a (1.5)",
+      "dim_10 (1.5)",
+      "dim_60 (1.5)",
+      "ref_a (1.5)",
+      "TL_ab2 (1.5)",
+      "arc_phi (1.5)",
+      "unlabelled_compass_arc_1 (1.5 continuous)",
+      "ref_ap (1.5)",
+      "proj_b2->b2' (1.5)",
+      "proj_b'-b (1.5)",
+      "unlabelled_compass_arc_0 (1.5 continuous)",
+      "proj_b1->b1' (1.5)",
+      "TL_a'b1' (1.5)",
+      "arc_theta (1.5)",
+      "arc_alpha (1.5)",
+      "arc_beta (1.5)"
+    ],
+    "dash_dot_1_5_loci": [
+      "Locus of b (1.5, #B91C1C)",
+      "Locus of b' (1.5, #B91C1C)"
+    ],
+    "dashed_3_0_hidden": []
+  },
+  "result_box_corner": "bottom-right"
+}
