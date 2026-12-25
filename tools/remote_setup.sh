@@ -7,96 +7,59 @@ SETUP_HASH="${2:-}"
 REPO_DIR="${REMOTE_DIR}/repo"
 VENV_DIR="${REMOTE_DIR}/venv"
 MARKER_FILE="${REMOTE_DIR}/.setup_done"
+LOCK_FILE="${REPO_DIR}/tools/conda-env.lock.yml"
+if [ ! -f "${LOCK_FILE}" ] && [ -f "${REMOTE_DIR}/conda-env.lock.yml" ]; then
+  LOCK_FILE="${REMOTE_DIR}/conda-env.lock.yml"
+fi
 
 if [ "$(id -u)" -eq 0 ]; then
-  echo "ERROR: run remote_setup.sh as a non-root user (sudo is used only for apt)." >&2
+  echo "ERROR: run remote_setup.sh as a non-root user." >&2
+  exit 1
+fi
+
+if [ ! -f "${LOCK_FILE}" ]; then
+  echo "ERROR: conda-env.lock.yml not found in ${REPO_DIR}/tools or ${REMOTE_DIR}." >&2
   exit 1
 fi
 
 mkdir -p "${REMOTE_DIR}/jobs" "${REPO_DIR}"
 rm -f "${MARKER_FILE}"
 
-REQ_FILE="${REPO_DIR}/requirements.txt"
-if [ ! -f "${REQ_FILE}" ] && [ -f "${REMOTE_DIR}/requirements.txt" ]; then
-  REQ_FILE="${REMOTE_DIR}/requirements.txt"
-fi
-if [ ! -f "${REQ_FILE}" ]; then
-  echo "ERROR: requirements.txt not found in ${REPO_DIR} or ${REMOTE_DIR}." >&2
-  exit 1
-fi
-
-install_with_apt() {
-  echo "[1/5] Installing system dependencies via apt (sudo -n)..."
-  sudo -n apt-get update -qq
-  sudo -n DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-    python3-venv python3-pip build-essential pkg-config \
-    libcairo2-dev libpango1.0-dev ffmpeg fonts-liberation \
-    fontconfig git tmux
-  echo "[2/5] Preparing venv in ${VENV_DIR}..."
-  if [ ! -x "${VENV_DIR}/bin/python" ]; then
-    python3 -m venv "${VENV_DIR}"
-  fi
-  "${VENV_DIR}/bin/pip" install --upgrade pip -q
-  echo "[3/5] Installing pinned Python dependencies..."
-  "${VENV_DIR}/bin/pip" install -q -r "${REQ_FILE}"
-}
-
-install_userspace_micromamba() {
-  local tmp_root
-  tmp_root="$(mktemp -d)"
-  trap 'rm -rf "${tmp_root}"' RETURN
-  local missing=""
-  for cmd in python3 ffmpeg fc-match tmux; do
-    command -v "${cmd}" >/dev/null 2>&1 || missing="${missing} ${cmd}"
-  done
-  echo "WARNING: apt/sudo unavailable or failed. Missing tools:${missing:- (libs/dev headers)}."
-  echo "[fallback] Attempting user-space micromamba (conda-forge) install into ${VENV_DIR}..."
-  if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
-    echo "ERROR: Neither curl nor wget available to fetch micromamba." >&2
-    return 1
-  fi
-  local mm_bin="${tmp_root}/micromamba"
-  if command -v curl >/dev/null 2>&1; then
-    curl -fsSL https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C "${tmp_root}" --strip-components=1 bin/micromamba
-  else
-    wget -qO- https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C "${tmp_root}" --strip-components=1 bin/micromamba
-  fi
-  chmod +x "${mm_bin}"
-  rm -rf "${VENV_DIR}.partial"
-  if ! "${mm_bin}" create -y -p "${VENV_DIR}.partial" -c conda-forge \
-      python=3.13 manim=0.22.1 numpy=2.3.2 pillow=12.3.0 ffmpeg cairo pango fonts-liberation fontconfig git tmux; then
-    rm -rf "${VENV_DIR}.partial"
-    echo "ERROR: micromamba user-space install failed; cleaned up partial state." >&2
-    return 1
-  fi
-  rm -rf "${VENV_DIR}"
-  mv "${VENV_DIR}.partial" "${VENV_DIR}"
-  export PATH="${VENV_DIR}/bin:${PATH}"
-}
-
-if command -v apt-get >/dev/null 2>&1 && command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
-  if ! install_with_apt; then
-    echo "WARNING: apt install failed; falling back to user-space micromamba."
-    install_userspace_micromamba
-  fi
+echo "[1/4] Fetching micromamba..."
+TMP_ROOT="$(mktemp -d)"
+trap 'rm -rf "${TMP_ROOT}"' EXIT
+MM_BIN="${TMP_ROOT}/micromamba"
+if command -v curl >/dev/null 2>&1; then
+  curl -fsSL https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C "${TMP_ROOT}" --strip-components=1 bin/micromamba
+elif command -v wget >/dev/null 2>&1; then
+  wget -qO- https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C "${TMP_ROOT}" --strip-components=1 bin/micromamba
 else
-  install_userspace_micromamba
-fi
-
-echo "[4/5] Verifying Arial metric-compatible font..."
-fc-cache -f >/dev/null 2>&1 || true
-FONT_MATCH="$(fc-match Arial || true)"
-echo "fc-match Arial -> ${FONT_MATCH}"
-echo "${FONT_MATCH}" | grep -Eqi "liberation sans|arial" || {
-  echo "ERROR: fc-match Arial did not resolve to Liberation Sans or Arial." >&2
+  echo "ERROR: Neither curl nor wget available to fetch micromamba." >&2
   exit 1
-}
+fi
+chmod +x "${MM_BIN}"
 
-echo "[5/5] Checking python3/system versions and running tools/doctor.py..."
-echo "python3: $(python3 --version 2>&1 || echo MISSING)"
-echo "ffmpeg: $(ffmpeg -version 2>/dev/null | head -n 1 || echo MISSING)"
+echo "[2/4] Creating locked conda-forge environment from ${LOCK_FILE}..."
+export MAMBA_ROOT_PREFIX="${REMOTE_DIR}/mamba_root"
+mkdir -p "${MAMBA_ROOT_PREFIX}"
+rm -rf "${VENV_DIR}.partial"
+if ! "${MM_BIN}" create -y -p "${VENV_DIR}.partial" -f "${LOCK_FILE}"; then
+  rm -rf "${VENV_DIR}.partial"
+  echo "ERROR: micromamba create failed; cleaned up partial state." >&2
+  exit 1
+fi
+rm -rf "${VENV_DIR}"
+mv "${VENV_DIR}.partial" "${VENV_DIR}"
+export PATH="${VENV_DIR}/bin:${PATH}"
+
+echo "[3/4] Printing locked environment versions..."
+"${VENV_DIR}/bin/python" -c "import sys, manim, manimpango, numpy, PIL; print(f'python={sys.version.split()[0]} manim={manim.__version__} manimpango={manimpango.__version__} numpy={numpy.__version__} pillow={PIL.__version__}')"
+"${VENV_DIR}/bin/ffmpeg" -version 2>/dev/null | head -n 1 || true
+"${VENV_DIR}/bin/fc-list" : family | grep -i "Liberation Sans" | sort -u | head -n 5 || true
 echo "git: $(git --version 2>&1 || echo MISSING)"
 echo "tmux: $(tmux -V 2>&1 || echo MISSING)"
+
+echo "[4/4] Running tools/doctor.py (if repo synced)..."
 if [ -f "${REPO_DIR}/tools/doctor.py" ]; then
   (cd "${REPO_DIR}" && "${VENV_DIR}/bin/python" tools/doctor.py)
 else

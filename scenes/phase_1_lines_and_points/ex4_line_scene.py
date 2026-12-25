@@ -45,6 +45,9 @@ from orthoflow_engine import (  # noqa: E402
     write_beat_timestamps,
 )
 
+from orthoflow_engine.geometry import register_bundled_fonts  # noqa: E402
+
+register_bundled_fonts()
 config.renderer = "cairo"
 config.background_color = load_tokens()["colors"]["sheet_bg"]
 

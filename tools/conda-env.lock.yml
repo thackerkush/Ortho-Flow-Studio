@@ -1,0 +1,17 @@
+name: orthoflow-linux-canonical
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13.12
+  - manim=0.22.1
+  - numpy=2.3.2
+  - pillow=12.3.0
+  - cairo=1.18.4
+  - pango=1.56.3
+  - harfbuzz=11.2.1
+  - freetype=2.13.3
+  - fontconfig=2.15.0
+  - ffmpeg=7.1.1
+  - fonts-liberation=2.1.5
+  - git
+  - tmux

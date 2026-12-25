@@ -66,30 +66,20 @@ def main() -> int:
         if not loc:
             failures.append(f"{exe} not found on PATH")
 
+    font_dir = REPO_ROOT / "assets" / "fonts"
+    for fname in ("LiberationSans-Regular.ttf", "LiberationSans-Bold.ttf", "LICENSE"):
+        fp = font_dir / fname
+        if not fp.is_file():
+            failures.append(f"Missing bundled font/license file: {fp}")
     try:
-        from PIL import ImageFont  # noqa: F401
-        if sys.platform.startswith("linux"):
-            fc = shutil.which("fc-match")
-            if not fc:
-                failures.append("fc-match not found on PATH (install fontconfig + fonts-liberation)")
-                checks.append("font: MISSING fc-match")
-            else:
-                fc_res = subprocess.run([fc, "Arial"], capture_output=True, text=True)
-                matched = (fc_res.stdout or "").strip()
-                ok_font = fc_res.returncode == 0 and any(k in matched.lower() for k in ("liberation sans", "arial"))
-                checks.append(f"font (fc-match Arial): {matched or 'EMPTY'} ({'OK' if ok_font else 'FAIL'})")
-                if not ok_font:
-                    failures.append(f"fc-match Arial must resolve to Liberation Sans or Arial; got {matched!r}")
-        else:
-            font_candidates = [
-                Path("C:/Windows/Fonts/arial.ttf"),
-                Path("/usr/share/fonts/truetype/msttcorefonts/Arial.ttf"),
-                Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
-            ]
-            found_font = next((str(p) for p in font_candidates if p.exists()), None)
-            checks.append(f"font: {found_font or 'PIL default OK'}")
+        if str(REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(REPO_ROOT))
+        from orthoflow_engine.geometry import register_bundled_fonts
+        register_bundled_fonts()
+        checks.append("font: bundled Liberation Sans registered (OK)")
     except Exception as exc:
-        failures.append(f"PIL font check failed: {exc}")
+        failures.append(f"Bundled Liberation Sans registration failed: {exc}")
+        checks.append(f"font: FAIL ({exc})")
 
     svg_files = list((REPO_ROOT / "scenes" / "assets").glob("*.svg"))
     checks.append(f"svg_assets: {len(svg_files)} files")
