@@ -121,14 +121,14 @@
   "asked": [
    "TL",
    "theta",
-   "phi",
-   "quadrants"
+   "phi"
   ],
   "sheet": {
    "TL": 106,
    "theta": 20,
    "phi": 50
-  }
+  },
+  "scale_cap": 0.07
  },
  {
   "id": "ex4_q10",

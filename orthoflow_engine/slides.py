@@ -172,10 +172,17 @@ def play_ending_slides(
 
     records = step_mgr.records
     total_steps = step_mgr.total_steps
-    split_idx = (len(records) + 1) // 2
-    card_w, card_h = float(sc_p["card_w"]), float(sc_p["card_h"])
+    n_steps = len(records)
+    rows = (n_steps + 1) // 2
+    split_idx = rows
+    card_w = float(sc_p["card_w"])
     col_x = tuple(float(x) for x in sc_p["col_x"])
-    top_y, row_pitch = float(sc_p["top_y"]), float(sc_p["row_pitch"])
+    row_pitch = min(1.5, 6.88 / max(1, rows))
+    card_h = row_pitch - 0.16
+    top_y = 2.92 - card_h * 0.5
+    hdr_drop = 0.22 if rows <= 4 else 0.18
+    body_pad_h = 0.52 if rows <= 4 else 0.44
+    body_buff = 0.11 if rows <= 4 else 0.08
     step_cards = VGroup()
 
     for rec_i, (s_num, s_full_text) in enumerate(records):
@@ -191,14 +198,14 @@ def play_ending_slides(
             fill_opacity=1.0,
         ).move_to(np.array([col_x[col_i], top_y - row_i * row_pitch, 0.0]))
         c_hdr = make_text(f"STEP {s_num} of {total_steps}", font_size=int(sc_p["font_size"]), color=str(col["angle"])).move_to(
-            c_bg.get_top() + DOWN * 0.22
+            c_bg.get_top() + DOWN * hdr_drop
         ).align_to(c_bg, LEFT).shift(RIGHT * 0.20)
         c_body = make_text("\n".join(textwrap.wrap(s_full_text, width=52)), font_size=int(sc_p["font_size"]), color=str(col["text"]), line_spacing=float(sc_p["line_spacing"]))
         if c_body.width > card_w - 0.42:
             c_body.scale_to_fit_width(card_w - 0.42)
-        if c_body.height > card_h - 0.52:
-            c_body.scale_to_fit_height(card_h - 0.52)
-        c_body.next_to(c_hdr, DOWN, buff=0.11).align_to(c_hdr, LEFT)
+        if c_body.height > card_h - body_pad_h:
+            c_body.scale_to_fit_height(card_h - body_pad_h)
+        c_body.next_to(c_hdr, DOWN, buff=body_buff).align_to(c_hdr, LEFT)
         step_cards.add(VGroup(c_bg, c_hdr, c_body))
 
     slide_a_group = VGroup(slide_a_title, slide_a_rule, step_cards).set_z_index(int(z_order["slides"]))

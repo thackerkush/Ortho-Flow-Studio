@@ -1,7 +1,7 @@
 # Ex.4 Q17 — AB, phi 30, TV 60, A 10 above HP 60 in front, B 20 in front
 
 STATUS: AWAITING_FACULTY_CONFIRM (faculty must confirm against the lab-manual answer) | route: PHI_TV_BY | First Angle, mm
-STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: PENDING: this route's frame path (B1 → B2 → B3-φ → B4 → B5 → B6 → B3-θ → B7) differs from the implemented Q6 path (B1 → B2 → B3-θ → B3-φ → B4 → B5 → B6 → B7); same frame IDs but different order/content (see docs/frames_extension.md)
+STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: SUPPORTED by Ex4LineScene (route PHI_TV_BY)
 
 ## 1. Given & Required (Parameters)
 - Problem: A line AB, inclined at 30° to the V.P. has its end A 10 mm above the H.P. and 60 mm in front of the V.P., while the end B is 20 mm in front of the V.P. The top view of the line measures 60 mm. Draw the projections of the line and find its true length and true inclination with the H.P. Assume line AB to be in the first quadrant.

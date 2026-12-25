@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """OrthoFlow Ex.4 straight-line solver (First Angle, mm).
 givens JSON -> problems/ex4/qNN/{verified.json, spec.md, ref.png}
-spec.md format v1 + routes for Q13-Q17 + faculty_sheet comparison; scene support per route; optional per-problem scale_cap; B8 traces only if asked; quadrant line uses uppercase space points (2026-12-20): follows docs/STANDARDS.md; verified.json schema unchanged.
+spec.md format v1 + routes for Q13-Q17 + faculty_sheet comparison; scene support per route; optional per-problem scale_cap; B8 traces only if asked; quadrant line uses uppercase space points; Q9 scale_cap (2026-12-21): follows docs/STANDARDS.md; verified.json schema unchanged.
 Usage: python tools/solve_lines.py --givens tools/givens/<file>.json --out problems/ex4 [--no-png]
 """
 import argparse, json, pathlib, re, sys
@@ -321,14 +321,18 @@ def build(p, out_dir, png=True):
 IMPLEMENTED = ["B1", "B2", "B3-θ", "B3-φ", "B4", "B5", "B6", "B7"]  # Ex4LineScene frames per docs/STANDARDS.md section 5
 
 
-IMPLEMENTED_PATHS = {  # routes implemented in Ex4LineScene (through v1.5: Q6, Q7, Q8, Q10, Q12, Q13, Q14, Q16)
+IMPLEMENTED_PATHS = {  # routes implemented in Ex4LineScene (through v1.6: Q6, Q7, Q8, Q10, Q11, Q12, Q13, Q14, Q15, Q16, Q17)
     "TL_THETA_PHI": ["B1", "B2", "B3-θ", "B3-φ", "B4", "B5", "B6", "B7"],
     "TL_TV_FV": ["B1", "B2", "B3-T1", "B3-T2", "B4", "B5", "B6", "B7"],
     "TL_FV_BZ": ["B1", "B2", "B3-T2", "B4", "B5", "B6", "B3-θ", "B7"],
     "TL_THETA_BETA": ["B1", "B2", "B3-θ", "B4", "B3-β", "B6", "B3-φ", "B7"],
     "ALPHA_BETA_FV": ["B1", "B2", "B3-α", "B3-β", "B4", "B5", "B6", "B3-θ", "B3-φ", "B7"],
     "TV_THETA_PHI": ["B1", "B2", "B3-TV", "B3-φ", "B4", "B5", "B6", "B7"],
-    "TL_FV_ALPHA": ["B1", "B2", "B3-α", "B3-T2", "B4", "B5", "B6", "B3-θ", "B7"]}
+    "TL_FV_ALPHA": ["B1", "B2", "B3-α", "B3-T2", "B4", "B5", "B6", "B3-θ", "B7"],
+    "ENDPROJ_PHI": ["B1", "B2", "B4", "B3-φ", "B5", "B6", "B3-θ", "B7"],
+    "ENDPROJ_FV_THETA": ["B1", "B2", "B3-θ", "B4", "B5", "B3-φ", "B7"],
+    "PHI_TV_BY": ["B1", "B2", "B3-φ", "B4", "B5", "B6", "B3-θ", "B7"],
+    "ENDPROJ_POS": ["B1", "B2", "B4", "B5", "B6", "B3-θ", "B3-φ", "B7"]}
 
 
 def _wclass(w):

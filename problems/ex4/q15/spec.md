@@ -1,7 +1,7 @@
 # Ex.4 Q15 — AB, end projectors 70, FV 90, theta 30, B below HP, both ends in front
 
 STATUS: AWAITING_FACULTY_CONFIRM (faculty must confirm against the lab-manual answer) | route: ENDPROJ_FV_THETA | First Angle, mm
-STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: PENDING: this route's frame path (B1 → B2 → B3-θ → B4 → B5 → B3-φ → B7) differs from the implemented Q6 path (B1 → B2 → B3-θ → B3-φ → B4 → B5 → B6 → B7); same frame IDs but different order/content (see docs/frames_extension.md)
+STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: SUPPORTED by Ex4LineScene (route ENDPROJ_FV_THETA)
 
 ## 1. Given & Required (Parameters)
 - Problem: The distance between the end projectors of a line AB is 70 mm and its elevation length is 90 mm. The line is inclined at 30° to the H.P. and both the ends of the line are in front of the V.P. The end A is 40 mm above the H.P. and the end B is below the H.P. Draw the projections of line AB if end A is 5 mm from V.P. Find the true length of the line and its inclination with V.P.

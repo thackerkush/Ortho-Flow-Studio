@@ -1,7 +1,7 @@
 # Ex.4 Q11 — AB, end projectors 60 apart, A in Q4, B in Q3, phi 45
 
 STATUS: AWAITING_FACULTY_CONFIRM (faculty must confirm against the lab-manual answer) | route: ENDPROJ_PHI | First Angle, mm
-STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: PENDING: this route's frame path (B1 → B2 → B4 → B3-φ → B5 → B6 → B3-θ → B7) differs from the implemented Q6 path (B1 → B2 → B3-θ → B3-φ → B4 → B5 → B6 → B7); same frame IDs but different order/content (see docs/frames_extension.md)
+STANDARDS: docs/STANDARDS.md (current; visual and pack rules) | Scene support: SUPPORTED by Ex4LineScene (route ENDPROJ_PHI)
 
 ## 1. Given & Required (Parameters)
 - Problem: The distance between end projectors of a straight line AB is 60 mm. The point A is 10 mm below the H.P. and 20 mm in front of the V.P. The end B is in the third quadrant and 60 mm behind the V.P. Draw the projections of the line if it is inclined at 45° to the V.P. Also, determine its true length and true inclination with the H.P.

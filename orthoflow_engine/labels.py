@@ -301,17 +301,22 @@ def place_segment_label_smart(
         active_own = next((k for k in own_keys if k in strokes_tracked), None)
         own_segs = extract_segments_from_mobject(strokes_tracked[active_own][0]) if active_own else []
         other_segs: list[tuple[float, float, float, float]] = []
+        tagged_keys = ("fv_hb", "fv_faint", "tv_hb", "tv_faint", "tl_fv", "tl_tv")
+        other_tagged_segs: list[tuple[float, float, float, float]] = []
         for skey, (smob, _) in strokes_tracked.items():
             if skey in own_keys:
                 continue
-            other_segs.extend(extract_segments_from_mobject(smob))
+            segs_k = extract_segments_from_mobject(smob)
+            other_segs.extend(segs_k)
+            if skey in tagged_keys:
+                other_tagged_segs.extend(segs_k)
         partner_side = 0.0
         if partner_end_mm is not None:
             partner_side = dx * (partner_end_mm[1] - y1) - dy * (partner_end_mm[0] - x1)
 
-        def _closest_u(px: float, py: float) -> tuple[float, float, float]:
+        def _closest_u(px: float, py: float, seg_list: list[tuple[float, float, float, float]] = own_segs) -> tuple[float, float, float]:
             bx, by, bd = 0.0, 0.0, float("inf")
-            for sx1, sy1, sx2, sy2 in own_segs:
+            for sx1, sy1, sx2, sy2 in seg_list:
                 vx, vy = sx2 - sx1, sy2 - sy1
                 d2 = vx * vx + vy * vy
                 tt = 0.0 if d2 < 1e-12 else max(0.0, min(1.0, ((px - sx1) * vx + (py - sy1) * vy) / d2))
@@ -323,7 +328,10 @@ def place_segment_label_smart(
 
         t_assoc = (0.58, 0.60, 0.65, 0.50, 0.70, 0.62, 0.68, 0.72, 0.75, 0.42, 0.78, 0.80, 0.85, 0.34, 0.25, 0.90)
         off_assoc = (3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.5, 9.0)
-        tiers: list[list[tuple[tuple[float, float, float], Text]]] = [[], [], []]
+        min_partner_margin_mm = 2.0
+        probe = make_text(label_text, font_size=font_size, color=color)
+        tiers: list[list[tuple[tuple[float, float, float], tuple[float, float]]]] = [[], [], []]
+        tiers_relaxed: list[list[tuple[tuple[float, float, float], tuple[float, float]]]] = [[], [], []]
         for allow_in_arc in (False, True):
             if allow_in_arc and (tiers[0] or tiers[1]):
                 break
@@ -332,10 +340,10 @@ def place_segment_label_smart(
                     for t in t_assoc:
                         cx_mm = x1 + t * dx + side * off_mm * nx
                         cy_mm = y1 + t * dy + side * off_mm * ny
-                        cand = make_text(label_text, font_size=font_size, color=color).move_to(mm_pt(cx_mm, cy_mm))
-                        if not is_seg_lbl_clear(cand, (cx_mm, cy_mm), allow_in_arc=allow_in_arc):
+                        probe.move_to(mm_pt(cx_mm, cy_mm))
+                        if not is_seg_lbl_clear(probe, (cx_mm, cy_mm), allow_in_arc=allow_in_arc):
                             continue
-                        lc = cand.get_center()
+                        lc = probe.get_center()
                         lx_u, ly_u = float(lc[0]), float(lc[1])
                         if own_segs:
                             nx_u, ny_u, d_u = _closest_u(lx_u, ly_u)
@@ -346,19 +354,25 @@ def place_segment_label_smart(
                                 continue
                         else:
                             d_own = off_mm
+                        margin_ok = True
+                        if other_tagged_segs:
+                            _, _, d_other_u = _closest_u(lx_u, ly_u, other_tagged_segs)
+                            margin_ok = (d_other_u / scale - d_own) >= min_partner_margin_mm - 1e-6
                         lbl_side = dx * (cy_mm - y1) - dy * (cx_mm - x1)
                         away_ok = (abs(partner_side) <= 1e-6) or (lbl_side * partner_side <= 0)
                         score = (round(d_own, 3), round(abs(t - 0.58), 3), round(off_mm, 3))
+                        target = tiers if margin_ok else tiers_relaxed
                         if allow_in_arc:
-                            tiers[2].append((score, cand))
+                            target[2].append((score, (cx_mm, cy_mm)))
                         elif away_ok:
-                            tiers[0].append((score, cand))
+                            target[0].append((score, (cx_mm, cy_mm)))
                         else:
-                            tiers[1].append((score, cand))
-        for tier in tiers:
+                            target[1].append((score, (cx_mm, cy_mm)))
+        for tier in (*tiers, *tiers_relaxed):
             if tier:
                 tier.sort(key=lambda x: x[0])
-                return tier[0][1], None
+                bx, by = tier[0][1]
+                return probe.move_to(mm_pt(bx, by)), None
 
     t_vals = (0.58, 0.65, 0.50, 0.72, 0.42, 0.78, 0.85, 0.34)
     offsets_mm = (6.5, 8.0, 9.5, 11.5, 5.5, 14.0)

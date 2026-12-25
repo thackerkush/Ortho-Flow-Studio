@@ -24,11 +24,13 @@ GOLDEN_SPECS: dict[str, tuple[str, tuple[str, ...]]] = {
     "q06": ("ex4_q06", ("B5", "B7", "SLIDE_A", "SLIDE_B", "SLIDE_C")),
     "q07": ("ex4_q07", ("B3-T1", "B3-T2", "B5", "B7", "SLIDE_C")),
     "q08": ("ex4_q08", ("B3-T2", "B6", "B3-θ", "B7", "SLIDE_C")),
+    "q09": ("ex4_q09", ("B2", "B4", "B6", "B3-θ", "B3-φ", "B7", "SLIDE_A", "SLIDE_C")),
     "q10": ("ex4_q10", ("B3-θ", "B3-β", "B3-φ", "B7", "SLIDE_C")),
     "q11": ("ex4_q11", ("B2", "B3-φ", "B6", "B3-θ", "B7", "SLIDE_C")),
     "q12": ("ex4_q12", ("B5", "B7")),
     "q13": ("ex4_q13", ("B3-α", "B3-β", "B6", "B3-φ", "B7", "SLIDE_C")),
     "q14": ("ex4_q14", ("B3-TV", "B5", "B7", "SLIDE_C")),
+    "q15": ("ex4_q15", ("B2", "B3-θ", "B4", "B3-φ", "B7", "SLIDE_C")),
     "q16": ("ex4_q16", ("B3-α", "B3-T2", "B6", "B3-θ", "B7", "SLIDE_C")),
     "q17": ("ex4_q17", ("B3-φ", "B4", "B6", "B3-θ", "B7", "SLIDE_C")),
 }
@@ -131,6 +133,7 @@ class TestGoldensIntegration(unittest.TestCase):
                 ]
                 res = subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True, text=True)
                 self.assertEqual(res.returncode, 0, msg=res.stderr or res.stdout)
+                drifts = []
                 for s in stops:
                     rel = f"{prob_id}/{q_tag}_{s}.png"
                     max_ma, max_pct = tols[rel]
@@ -141,7 +144,9 @@ class TestGoldensIntegration(unittest.TestCase):
                         max_pct,
                         diff_mask_out=DIFF_MASK_DIR / f"{q_tag}_{s}_diff.png",
                     )
-                    self.assertTrue(ok, msg=f"Golden drift failed for {rel}: {metrics}")
+                    if not ok:
+                        drifts.append(f"{rel}: {metrics}")
+                self.assertEqual(drifts, [], msg="Golden drift failed: " + "; ".join(drifts))
 
 
 if __name__ == "__main__":
