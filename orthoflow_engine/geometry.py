@@ -293,6 +293,8 @@ def format_given_summary(verified: dict) -> str:
 def format_result_lines(verified: dict) -> list[str]:
     """Format RESULT lines with B's HP/VP position grouped cleanly like GIVEN."""
     raw = list(verified["result_lines"])
+    if verified.get("kind") == "points":
+        return raw
     ends = verified.get("ends", ["a", "b"])
     p2_low, p2_cap = str(ends[1]).lower(), str(ends[1]).upper()
     prefix = f"{p2_low}:"

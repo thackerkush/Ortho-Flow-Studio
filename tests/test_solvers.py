@@ -370,6 +370,40 @@ class TestEx4Solvers(unittest.TestCase):
         self.assertIn("tempfile.TemporaryDirectory(", src)
         self.assertNotIn('SVGMobject(str(ASSETS_DIR', src)
 
+    def test_points_q03_result_lines_not_merged_and_dim_qc(self) -> None:
+        from types import SimpleNamespace
+        from orthoflow_engine.geometry import format_result_lines
+        from orthoflow_engine.qc import check_aligned_dim_labels
+
+        v3 = json.loads((PROBLEMS_DIR / "q03" / "verified.json").read_text(encoding="utf-8"))
+        lines = format_result_lines(v3)
+        self.assertEqual(lines, ["b': 25 mm above XY", "b: on XY", "B: on VP, between quadrants I and II"])
+        # Valid vertical dim (90 deg, left of line, no crossing)
+        ok_lbl = SimpleNamespace(
+            get_center=lambda: (-4.0, 10.0, 0.0),
+            _orthoflow_dim_is_vert=True,
+            _orthoflow_dim_angle_deg=90.0,
+            _orthoflow_dim_anchor=(0.0, 10.0),
+            _orthoflow_dim_name="dim_a",
+        )
+        self.assertEqual(check_aligned_dim_labels([("dim_a", ok_lbl)], {"dim_a": ([(0.0, 0.0, 0.0, 20.0)], None)}), [])
+        # Wrong rotation + wrong side + crossing stroke
+        bad_lbl = SimpleNamespace(
+            get_center=lambda: (4.0, 10.0, 0.0),
+            _orthoflow_dim_is_vert=True,
+            _orthoflow_dim_angle_deg=0.0,
+            _orthoflow_dim_anchor=(0.0, 10.0),
+            _orthoflow_dim_name="dim_a",
+        )
+        viols = check_aligned_dim_labels(
+            [("dim_a", bad_lbl)],
+            {"dim_a": ([(0.0, 0.0, 0.0, 20.0)], None), "blocker": ([(2.0, 0.0, 2.0, 20.0)], None)},
+        )
+        reasons = {v["reason"] for v in viols}
+        self.assertIn("dim_rotation_mismatch", reasons)
+        self.assertIn("vertical_dim_not_left_of_line", reasons)
+        self.assertIn("stroke_between_dim_and_label", reasons)
+
 
 if __name__ == "__main__":
     unittest.main()

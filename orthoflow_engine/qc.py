@@ -219,6 +219,37 @@ def check_segment_tag_association(
     return violations
 
 
+def check_aligned_dim_labels(
+    labels_tracked: list[tuple[str, Text]],
+    stroke_segments: dict[str, tuple[list[tuple[float, float, float, float]], str | None]],
+) -> list[dict[str, object]]:
+    """Check rotation, side (LEFT for vertical, ABOVE for horizontal), and clear sightline for aligned dims."""
+    violations: list[dict[str, object]] = []
+    for name, mob in labels_tracked:
+        if not hasattr(mob, "_orthoflow_dim_is_vert"):
+            continue
+        is_vert = bool(getattr(mob, "_orthoflow_dim_is_vert"))
+        exp_deg = 90.0 if is_vert else 0.0
+        act_deg = float(getattr(mob, "_orthoflow_dim_angle_deg", 0.0))
+        if abs(act_deg - exp_deg) > 1.0:
+            violations.append({"label": name, "reason": "dim_rotation_mismatch", "expected_deg": exp_deg, "actual_deg": act_deg})
+        lc = mob.get_center()
+        lx, ly = float(lc[0]), float(lc[1])
+        ax, ay = getattr(mob, "_orthoflow_dim_anchor")
+        own_key = str(getattr(mob, "_orthoflow_dim_name", name))
+        if is_vert and lx >= ax - 1e-6:
+            violations.append({"label": name, "reason": "vertical_dim_not_left_of_line", "label_x": round(lx, 4), "line_x": round(ax, 4)})
+        if not is_vert and ly <= ay + 1e-6:
+            violations.append({"label": name, "reason": "horizontal_dim_not_above_line", "label_y": round(ly, 4), "line_y": round(ay, 4)})
+        for skey, (segs, _) in stroke_segments.items():
+            if skey == own_key:
+                continue
+            if any(_segs_strict_cross(lx, ly, ax, ay, *s) for s in segs):
+                violations.append({"label": name, "reason": "stroke_between_dim_and_label", "crossing_stroke": skey})
+                break
+    return violations
+
+
 def check_locus_regression(
     verified: dict,
     labels_tracked: list[tuple[str, Text]],
@@ -485,6 +516,7 @@ def export_and_qc(
     locus_violations = check_locus_regression(verified, labels_tracked, pt_to_mm, locus_max_x_mm)
     point_assoc_violations = check_point_label_association(exported_dots, labels_tracked, stroke_segments, scale)
     segment_tag_violations = check_segment_tag_association(verified, labels_tracked, stroke_segments, pt_to_mm, scale)
+    dim_alignment_violations = check_aligned_dim_labels(labels_tracked, stroke_segments)
     mask_violations = validate_tight_cell_masks(list(tight_cell_notes or []))
     angle_placement_violations = list(placement_violations or [])
     arc_warnings = [
@@ -506,6 +538,7 @@ def export_and_qc(
         + locus_violations
         + point_assoc_violations
         + segment_tag_violations
+        + dim_alignment_violations
         + mask_violations
     )
     safe_tag = stop_at.replace("θ", "theta").replace("φ", "phi").replace("β", "beta").replace("α", "alpha")
@@ -531,6 +564,7 @@ def export_and_qc(
         "label_arc_distance_violations": label_arc_distance_violations,
         "point_label_association_violations": point_assoc_violations,
         "segment_tag_association_violations": segment_tag_violations,
+        "dim_alignment_violations": dim_alignment_violations,
         "tight_cell_notes": list(tight_cell_notes or []),
         "masked_pairs": masked_pairs_list,
         "arc_stagger": stagger_info or {},

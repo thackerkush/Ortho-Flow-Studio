@@ -92,8 +92,16 @@ def _build_dim_no_ext(
     existing_labels: list[tuple[str, object]],
     existing_dots: dict[str, object],
     ui_cards: list[object],
+    dim_name: str = "",
 ) -> tuple[VGroup, object]:
-    """Build a thin dimension line with arrowheads (extension lines are separate ops) and a clear upright label."""
+    """Build an aligned BIS SP-46 dim line (no extension lines) with rotated label.
+
+    Vertical dim: text rotated +90 deg, just LEFT of its own line.
+    Horizontal dim: text at 0 deg, just ABOVE its own line.
+    Slides ONLY along the dim line (t) to avoid collisions; never moves further out.
+    """
+    from orthoflow_engine.qc import _segs_strict_cross
+
     tok = load_tokens()
     col_2h = str(tok["colors"]["two_h"])
     sw_2h = float(tok["strokes"]["two_h"])
@@ -112,40 +120,53 @@ def _build_dim_no_ext(
     tip2.rotate(math.atan2(unit[1], unit[0]) - math.pi / 2).move_to(b - unit * (tip_len * 0.45))
     dim_g = VGroup(dim_line, tip1, tip2)
 
-    all_segs = list(existing_segs) + extract_segments_from_mobject(dim_g)
-    mid = 0.5 * (a + b)
+    # Same rotation rule as geometry.make_aligned_dim
+    angle = math.atan2(unit[1], unit[0])
+    if angle > math.pi / 2:
+        angle -= math.pi
+    elif angle <= -math.pi / 2:
+        angle += math.pi
     is_vert = abs(unit[1]) >= abs(unit[0])
-    # Prefer left of vertical dim lines, below horizontal dim lines; search along t if stacked dims overlap
-    side_dirs = (np.array([-1.0, 0.0, 0.0]), np.array([1.0, 0.0, 0.0])) if is_vert else (np.array([0.0, -1.0, 0.0]), np.array([0.0, 1.0, 0.0]))
-    t_vals = (0.5, 0.72, 0.82, 0.28, 0.18, 0.62, 0.38, 0.90, 0.10)
+    side_dir = np.array([-1.0, 0.0, 0.0]) if is_vert else np.array([0.0, 1.0, 0.0])
+
     lbl = make_text(label_text, font_size=fs, color=str(tok["colors"]["text"]))
-    best_pos = mid + side_dirs[0] * (5.5 * scale)
+    lbl.rotate(angle)
+    half_perp = (lbl.width * 0.5) if is_vert else (lbl.height * 0.5)
+    # Tight fixed offset just outside 2.0 mm clearance — never push further out
+    fixed_off_u = half_perp + 2.15 * scale
+
+    own_segs = extract_segments_from_mobject(dim_g)
+    all_segs = list(existing_segs) + own_segs
+    t_vals = (0.50, 0.56, 0.44, 0.64, 0.36, 0.72, 0.28, 0.80, 0.20, 0.88, 0.12)
+    best_anchor = 0.5 * (a + b)
+    best_pos = best_anchor + side_dir * fixed_off_u
     best_ok = False
     for t_val in t_vals:
         anchor = a + vec * t_val
-        for sdir in side_dirs:
-            for off_mm in (4.0, 5.0, 6.0, 7.0, 8.0, 9.5, 11.5, 13.5):
-                cand_pos = anchor + sdir * (off_mm * scale)
-                lbl.move_to(cand_pos)
-                cp = lbl.get_center()
-                if abs(cp[0]) + lbl.width * 0.5 > 6.7 or abs(cp[1]) + lbl.height * 0.5 > 3.7:
-                    continue
-                if aabb_to_segments_mm(lbl, all_segs, scale) < 2.0:
-                    continue
-                if any(bbox_clearance_units(lbl, om) / scale < 2.0 for _, om in existing_labels):
-                    continue
-                if any(bbox_clearance_units(lbl, dm) / scale < 2.0 for dm in existing_dots.values()):
-                    continue
-                if any(cm is not None and bbox_clearance_units(lbl, cm) / scale < 2.0 for cm in ui_cards):
-                    continue
-                best_pos = cand_pos
-                best_ok = True
-                break
-            if best_ok:
-                break
-        if best_ok:
-            break
+        cand_pos = anchor + side_dir * fixed_off_u
+        lbl.move_to(cand_pos)
+        cp = lbl.get_center()
+        if abs(cp[0]) + lbl.width * 0.5 > 6.7 or abs(cp[1]) + lbl.height * 0.5 > 3.7:
+            continue
+        if any(_segs_strict_cross(float(cp[0]), float(cp[1]), float(anchor[0]), float(anchor[1]), *s) for s in existing_segs):
+            continue
+        if aabb_to_segments_mm(lbl, all_segs, scale) < 2.0:
+            continue
+        if any(bbox_clearance_units(lbl, om) / scale < 2.0 for _, om in existing_labels):
+            continue
+        if any(bbox_clearance_units(lbl, dm) / scale < 2.0 for dm in existing_dots.values()):
+            continue
+        if any(cm is not None and bbox_clearance_units(lbl, cm) / scale < 2.0 for cm in ui_cards):
+            continue
+        best_anchor = anchor
+        best_pos = cand_pos
+        best_ok = True
+        break
     lbl.move_to(best_pos)
+    lbl._orthoflow_dim_is_vert = is_vert  # type: ignore[attr-defined]
+    lbl._orthoflow_dim_angle_deg = round(math.degrees(angle), 2)  # type: ignore[attr-defined]
+    lbl._orthoflow_dim_anchor = (float(best_anchor[0]), float(best_anchor[1]))  # type: ignore[attr-defined]
+    lbl._orthoflow_dim_name = dim_name  # type: ignore[attr-defined]
     return dim_g, lbl
 
 
@@ -467,6 +488,7 @@ class Ex4PointScene(Scene):
                     dim_g, dim_lbl = _build_dim_no_ext(
                         mm_pt, scale, tuple(act["from"]), tuple(act["to"]), str(act["text"]),
                         all_segs, labels_tracked, exported_dots, [c for _, c in _ui_cards_now()],
+                        dim_name=name,
                     )
                     strokes_tracked[name] = (dim_g, None)
                     reg_label(name, dim_lbl)

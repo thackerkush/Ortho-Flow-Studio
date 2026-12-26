@@ -268,6 +268,7 @@ def check_qc_reports(errors: list[str]) -> tuple[int, list[dict], list[dict]]:
             "angle_placement_violations",
             "point_label_association_violations",
             "segment_tag_association_violations",
+            "dim_alignment_violations",
         ):
             vals = rep.get(key) or []
             if vals:
