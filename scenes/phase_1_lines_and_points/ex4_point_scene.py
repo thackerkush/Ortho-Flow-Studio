@@ -124,7 +124,7 @@ def _build_dim_no_ext(
     for t_val in t_vals:
         anchor = a + vec * t_val
         for sdir in side_dirs:
-            for off_mm in (4.5, 5.5, 6.5, 7.5, 9.0, 11.0, 13.0):
+            for off_mm in (4.0, 5.0, 6.0, 7.0, 8.0, 9.5, 11.5, 13.5):
                 cand_pos = anchor + sdir * (off_mm * scale)
                 lbl.move_to(cand_pos)
                 cp = lbl.get_center()
@@ -379,6 +379,25 @@ class Ex4PointScene(Scene):
                 result_box_corner, [], roller.active, _ui_cards_now(), 0.0,
             )
 
+        # Precompute ALL line/dim/arc segments across all steps so labels never block future strokes
+        future_segs: list[tuple[float, float, float, float]] = []
+        for _st in steps:
+            for _a in _st["actions"]:
+                _op = _a["op"]
+                if _op in ("line", "dim"):
+                    _p1 = mm_pt(*_a["from"])
+                    _p2 = mm_pt(*_a["to"])
+                    future_segs.append((float(_p1[0]), float(_p1[1]), float(_p2[0]), float(_p2[1])))
+                elif _op == "arc":
+                    _cp = mm_pt(*_a["centre"])
+                    _ru = float(_a["radius"]) * scale
+                    _sr = math.radians(float(_a["start_deg"]))
+                    _sw = math.radians(float(_a["end_deg"]) - float(_a["start_deg"]))
+                    _n = 36
+                    _pts = [(_cp[0] + _ru * math.cos(_sr + _sw * i / _n), _cp[1] + _ru * math.sin(_sr + _sw * i / _n)) for i in range(_n + 1)]
+                    for i in range(_n):
+                        future_segs.append((float(_pts[i][0]), float(_pts[i][1]), float(_pts[i + 1][0]), float(_pts[i + 1][1])))
+
         for idx, step in enumerate(steps):
             step_num = idx + 1
             frame_id = str(step["id"])
@@ -429,7 +448,7 @@ class Ex4PointScene(Scene):
                     dot_pos = mm_pt(*act["at"])
                     dot_mob = make_point_dot(dot_pos, dot_col)
                     exported_dots[name] = dot_mob
-                    all_segs = [s for sm, _ in strokes_tracked.values() for s in extract_segments_from_mobject(sm)]
+                    all_segs = list(future_segs) + [s for sm, _ in strokes_tracked.values() for s in extract_segments_from_mobject(sm)]
                     lbl_mob = _place_dot_label_beside(
                         lbl_str, dot_pos, mm_pt, scale, all_segs,
                         labels_tracked, exported_dots, [c for _, c in _ui_cards_now()],
@@ -442,7 +461,7 @@ class Ex4PointScene(Scene):
 
                 elif op == "dim":
                     name = str(act["name"])
-                    all_segs = [s for sm, _ in strokes_tracked.values() for s in extract_segments_from_mobject(sm)]
+                    all_segs = list(future_segs) + [s for sm, _ in strokes_tracked.values() for s in extract_segments_from_mobject(sm)]
                     dim_g, dim_lbl = _build_dim_no_ext(
                         mm_pt, scale, tuple(act["from"]), tuple(act["to"]), str(act["text"]),
                         all_segs, labels_tracked, exported_dots, [c for _, c in _ui_cards_now()],
