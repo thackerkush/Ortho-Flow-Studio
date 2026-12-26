@@ -115,29 +115,34 @@ def _build_dim_no_ext(
     all_segs = list(existing_segs) + extract_segments_from_mobject(dim_g)
     mid = 0.5 * (a + b)
     is_vert = abs(unit[1]) >= abs(unit[0])
-    # Prefer left of vertical dim lines, below horizontal dim lines
+    # Prefer left of vertical dim lines, below horizontal dim lines; search along t if stacked dims overlap
     side_dirs = (np.array([-1.0, 0.0, 0.0]), np.array([1.0, 0.0, 0.0])) if is_vert else (np.array([0.0, -1.0, 0.0]), np.array([0.0, 1.0, 0.0]))
+    t_vals = (0.5, 0.72, 0.82, 0.28, 0.18, 0.62, 0.38, 0.90, 0.10)
     lbl = make_text(label_text, font_size=fs, color=str(tok["colors"]["text"]))
     best_pos = mid + side_dirs[0] * (5.5 * scale)
     best_ok = False
-    for sdir in side_dirs:
-        for off_mm in (4.0, 5.0, 6.0, 7.0, 8.0, 9.5, 11.0):
-            cand_pos = mid + sdir * (off_mm * scale)
-            lbl.move_to(cand_pos)
-            cp = lbl.get_center()
-            if abs(cp[0]) + lbl.width * 0.5 > 6.7 or abs(cp[1]) + lbl.height * 0.5 > 3.7:
-                continue
-            if aabb_to_segments_mm(lbl, all_segs, scale) < 2.0:
-                continue
-            if any(bbox_clearance_units(lbl, om) / scale < 2.0 for _, om in existing_labels):
-                continue
-            if any(bbox_clearance_units(lbl, dm) / scale < 2.0 for dm in existing_dots.values()):
-                continue
-            if any(cm is not None and bbox_clearance_units(lbl, cm) / scale < 2.0 for cm in ui_cards):
-                continue
-            best_pos = cand_pos
-            best_ok = True
-            break
+    for t_val in t_vals:
+        anchor = a + vec * t_val
+        for sdir in side_dirs:
+            for off_mm in (4.5, 5.5, 6.5, 7.5, 9.0, 11.0, 13.0):
+                cand_pos = anchor + sdir * (off_mm * scale)
+                lbl.move_to(cand_pos)
+                cp = lbl.get_center()
+                if abs(cp[0]) + lbl.width * 0.5 > 6.7 or abs(cp[1]) + lbl.height * 0.5 > 3.7:
+                    continue
+                if aabb_to_segments_mm(lbl, all_segs, scale) < 2.0:
+                    continue
+                if any(bbox_clearance_units(lbl, om) / scale < 2.0 for _, om in existing_labels):
+                    continue
+                if any(bbox_clearance_units(lbl, dm) / scale < 2.0 for dm in existing_dots.values()):
+                    continue
+                if any(cm is not None and bbox_clearance_units(lbl, cm) / scale < 2.0 for cm in ui_cards):
+                    continue
+                best_pos = cand_pos
+                best_ok = True
+                break
+            if best_ok:
+                break
         if best_ok:
             break
     lbl.move_to(best_pos)
@@ -151,7 +156,7 @@ def _build_quadrant_inset(dot_dir: list[float], highlight: list[str], tok: dict)
     Quadrants: I top-right, II top-left, III bottom-left, IV bottom-right.
     """
     col = tok["colors"]
-    z_cards = int(tok["layout"]["scene_z_order"]["cards"])
+    z_cards = int(tok["layout"]["z_order"]["cards"])
     q_size = 0.72
     pad_x = 0.30
     pad_y = 0.24
@@ -192,15 +197,21 @@ def _build_quadrant_inset(dot_dir: list[float], highlight: list[str], tok: dict)
     vp_line = Line(origin + DOWN * q_size, origin + UP * q_size, stroke_width=2.0, color=str(col["xy"]))
 
     q_labels = VGroup()
-    for q_name, qc in quad_centers.items():
-        q_labels.add(make_text(q_name, font_size=11, color=str(col["view_tl"])).move_to(qc))
+    corner_offsets = {
+        "I": np.array([q_size * 0.78, q_size * 0.78, 0.0]),
+        "II": np.array([-q_size * 0.78, q_size * 0.78, 0.0]),
+        "III": np.array([-q_size * 0.78, -q_size * 0.78, 0.0]),
+        "IV": np.array([q_size * 0.78, -q_size * 0.78, 0.0]),
+    }
+    for q_name, qc_off in corner_offsets.items():
+        q_labels.add(make_text(q_name, font_size=10, color=str(col["view_tl"])).move_to(origin + qc_off))
 
     vp_lbl = make_text("VP", font_size=10, color=str(col["hb"])).next_to(vp_line.get_top(), UP, buff=0.04)
     hp_lbl = make_text("HP", font_size=10, color=str(col["hb"])).next_to(hp_line.get_left(), LEFT, buff=0.05)
     front_lbl = make_text("FRONT", font_size=10, color=str(col["accent"])).next_to(hp_line.get_right(), RIGHT, buff=0.06)
 
     dx, dy = float(dot_dir[0]), float(dot_dir[1])
-    pt_pos = origin + np.array([dx * q_size * 0.55, dy * q_size * 0.55, 0.0])
+    pt_pos = origin + np.array([dx * q_size * 0.42, dy * q_size * 0.42, 0.0])
     dot_mob = make_point_dot(pt_pos, str(col["points"]["tl_endpoints"]), radius=0.052, stroke_width=2.0)
 
     card.set_z_index(z_cards)
@@ -401,6 +412,10 @@ class Ex4PointScene(Scene):
                         step_anim_t += 0.55
                     draw_active_stroke(self, line_mob, s_col, s_w, run_time=0.65, settle_time=0.30)
                     step_anim_t += 0.95
+                    if roller.active is not None:
+                        self.play(FadeOut(roller.active), run_time=0.35)
+                        roller.active = None
+                        step_anim_t += 0.35
                     strokes_tracked[name] = (line_mob, None)
                     drawn_lines_scene[name] = ((float(p_start[0]), float(p_start[1])), (float(p_end[0]), float(p_end[1])))
                     two_h_items.append(f"{name} ({s_w}, {s_col})")
