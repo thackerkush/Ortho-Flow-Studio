@@ -445,10 +445,8 @@ class Ex4PointScene(Scene):
             step_text = q_steps[frame_id]  # strict lookup, no fallback
 
             t_step_start = float(self.time)
-            # Fade out roller before B7 starts
-            if frame_id == "B7" and roller.active is not None:
-                self.play(FadeOut(roller.active), run_time=0.45)
-                roller.active = None
+            roller.fade_out(run_time=0.35)
+            mid_qc.check_hold_clean(roller.active, strokes_tracked, exported_dots, labels_tracked, step_id=frame_id, stage="pre_step_change")
 
             step_mgr.show_step(step_num, step_text, step_id=frame_id)
             t_draw_start = float(self.time)
@@ -598,6 +596,8 @@ class Ex4PointScene(Scene):
                 self.play(FadeIn(result_group), run_time=0.7)
                 step_anim_t += 0.7
 
+            roller.fade_out(run_time=0.35)
+            mid_qc.check_hold_clean(roller.active, strokes_tracked, exported_dots, labels_tracked, step_id=frame_id, stage="hold")
             t_draw_end = float(self.time)
             mid_qc.finalize_step_mid_draw(frame_id, t_draw_start, t_draw_end)
             hold = beat_hold(frame_id, text=step_text)

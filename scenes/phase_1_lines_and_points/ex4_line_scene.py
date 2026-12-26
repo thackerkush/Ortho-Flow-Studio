@@ -141,15 +141,30 @@ class Ex4LineScene(Scene):
             beats.append(entry)
 
         def show_step_tracked(s_num: int, fid: str) -> None:
+            roller.fade_out(run_time=0.35)
+            mid_qc.check_hold_clean(roller.active, strokes_tracked, exported_dots, labels_tracked, step_id=fid, stage="pre_step_change")
             t_step_ref["step_start"] = float(self.time)
             step_mgr.show_step(s_num, step_text(fid), step_id=fid)
             t_step_ref["draw_start"] = float(self.time)
 
         def wait_step_tracked(fid: str) -> None:
+            roller.fade_out(run_time=0.35)
+            mid_qc.check_hold_clean(roller.active, strokes_tracked, exported_dots, labels_tracked, step_id=fid, stage="hold")
             mid_qc.finalize_step_mid_draw(fid, t_step_ref["draw_start"], float(self.time))
             h_s = beat_hold(fid, text=step_text(fid))
             self.wait(h_s)
             record_beat(fid, max(0.0, float(self.time) - t_step_ref["step_start"] - h_s), h_s)
+
+        def place_roller_after_prot(prot_mob, ruler_mob, rt: float = 0.8) -> None:
+            ruler_mob.set_z_index(roller.z_roller)
+            ruler_mob._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+            ruler_mob._orthoflow_inst_name = "roller"  # type: ignore[attr-defined]
+            mid_qc.check_instrument_vs_cards(ruler_mob, "roller", stage="roller_after_prot")
+            if roller.active is None:
+                roller.active = ruler_mob
+                self.play(FadeOut(prot_mob), FadeIn(ruler_mob), run_time=rt)
+            else:
+                self.play(FadeOut(prot_mob), Transform(roller.active, ruler_mob), run_time=rt)
 
         def check_prot_mid(prot_mob) -> None:
             mid_qc.check_instrument_vs_cards(prot_mob, "protractor", stage="protractor")
@@ -202,6 +217,8 @@ class Ex4LineScene(Scene):
             roller.park(run_time=0.5)
             prot_r = float(tok["radii"]["protractor_default"])
             prot = build_protractor(radius=prot_r, downward=(ang_deg < 0)).shift(pt_ref).set_z_index(int(z_ord["protractor"]))
+            prot._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+            prot._orthoflow_inst_name = "protractor"  # type: ignore[attr-defined]
             check_prot_mid(prot)
             t_dir = np.array([math.cos(math.radians(ang_deg)), math.sin(math.radians(ang_deg)), 0.0])
             rim_pt = pt_ref + t_dir * prot_r
@@ -210,7 +227,7 @@ class Ex4LineScene(Scene):
             self.play(FadeIn(prot), Create(arc_mob), run_time=0.85)
             self.play(Create(rim_ray), Create(rim_tick), run_time=0.6)
             ruler_tl = roller.pose(pt_ref, pt_tl, flip_side=flip_s, zero_at_start=True).set_z_index(int(z_ord["roller"]))
-            self.play(FadeOut(prot), Transform(roller.active, ruler_tl), run_time=0.8)
+            place_roller_after_prot(prot, ruler_tl, rt=0.8)
             draw_active_stroke(self, tl_mob, str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
             self.play(FadeIn(dot_tl), Write(lbl_ang), run_time=0.55)
             roller.park(run_time=0.5)
@@ -324,6 +341,8 @@ class Ex4LineScene(Scene):
             reg_label(sym, lbl_ang)
             prot_r = float(tok["radii"]["protractor_default"])
             prot = build_protractor(radius=prot_r, downward=(ang_deg < 0)).shift(tl_ref_pt).set_z_index(int(z_ord["protractor"]))
+            prot._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+            prot._orthoflow_inst_name = "protractor"  # type: ignore[attr-defined]
             check_prot_mid(prot)
             t_dir = np.array([math.cos(math.radians(ang_deg)), math.sin(math.radians(ang_deg)), 0.0])
             rim_pt = tl_ref_pt + t_dir * prot_r
@@ -332,7 +351,7 @@ class Ex4LineScene(Scene):
             self.play(FadeIn(prot), Create(arc_mob), run_time=0.85)
             self.play(Create(rim_ray), Create(rim_tick), run_time=0.6)
             ruler_tl = roller.pose(tl_ref_pt, tl_end_pt, flip_side=tl_flip, zero_at_start=True).set_z_index(int(z_ord["roller"]))
-            self.play(FadeOut(prot), Transform(roller.active, ruler_tl), run_time=0.8)
+            place_roller_after_prot(prot, ruler_tl, rt=0.8)
             draw_active_stroke(self, tl_mob, str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
             self.play(FadeIn(dot_tl_end), Write(lbl_ang), run_time=0.55)
             roller.park(run_time=0.5)
@@ -452,6 +471,8 @@ class Ex4LineScene(Scene):
             roller.park(run_time=0.45)
             prot_r = float(tok["radii"]["protractor_default"])
             prot = build_protractor(radius=prot_r, downward=(ang_deg < 0)).shift(tl_ref_pt).set_z_index(int(z_ord["protractor"]))
+            prot._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+            prot._orthoflow_inst_name = "protractor"  # type: ignore[attr-defined]
             check_prot_mid(prot)
             t_dir = np.array([math.cos(math.radians(ang_deg)), math.sin(math.radians(ang_deg)), 0.0])
             rim_pt = tl_ref_pt + t_dir * prot_r
@@ -461,7 +482,7 @@ class Ex4LineScene(Scene):
             self.play(Create(rim_ray), Create(rim_tick), run_time=0.55)
             if not tl_already:
                 ruler_tl = roller.pose(tl_ref_pt, end_pt, flip_side=tl_flip, zero_at_start=True).set_z_index(int(z_ord["roller"]))
-                self.play(FadeOut(prot), Transform(roller.active, ruler_tl), run_time=0.75)
+                place_roller_after_prot(prot, ruler_tl, rt=0.75)
                 draw_active_stroke(self, tl_mob, str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
             else:
                 self.play(FadeOut(prot), FadeOut(VGroup(rim_ray, rim_tick)), run_time=0.55)
@@ -684,6 +705,8 @@ class Ex4LineScene(Scene):
                 roller.park(run_time=0.5)
                 prot_r = float(tok["radii"]["protractor_default"])
                 prot = build_protractor(radius=prot_r, downward=(th_deg < 0)).shift(pt["ap"]).set_z_index(int(z_ord["protractor"]))
+                prot._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+                prot._orthoflow_inst_name = "protractor"  # type: ignore[attr-defined]
                 check_prot_mid(prot)
                 t_dir = np.array([math.cos(math.radians(th_deg)), math.sin(math.radians(th_deg)), 0.0])
                 rim_pt = pt["ap"] + t_dir * prot_r
@@ -692,7 +715,7 @@ class Ex4LineScene(Scene):
                 self.play(FadeIn(prot), Create(m["arc_theta"]), run_time=0.85)
                 self.play(Create(rim_ray), Create(rim_tick), run_time=0.6)
                 ruler_ray = roller.pose(pt["ap"], pt["b1p"], flip_side=(th_deg >= 0), zero_at_start=True).set_z_index(int(z_ord["roller"]))
-                self.play(FadeOut(prot), Transform(roller.active, ruler_ray), run_time=0.8)
+                place_roller_after_prot(prot, ruler_ray, rt=0.8)
                 draw_active_stroke(self, m["tl_fv"], str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
                 self.play(FadeIn(dot_b1p), Write(lbl_theta), run_time=0.55)
                 roller.park(run_time=0.5)
@@ -744,6 +767,8 @@ class Ex4LineScene(Scene):
                 roller.park(run_time=0.45)
                 prot_r = float(tok["radii"]["protractor_default"])
                 prot = build_protractor(radius=prot_r, downward=(al_deg < 0)).shift(pt["ap"]).set_z_index(int(z_ord["protractor"]))
+                prot._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+                prot._orthoflow_inst_name = "protractor"  # type: ignore[attr-defined]
                 check_prot_mid(prot)
                 t_dir = np.array([math.cos(math.radians(al_deg)), math.sin(math.radians(al_deg)), 0.0])
                 rim_pt = pt["ap"] + t_dir * prot_r
@@ -758,7 +783,7 @@ class Ex4LineScene(Scene):
                 two_h_items.append(f"fv_faint_{k_ap}{k_bp} (1.5)")
                 geometry_for_overlap.extend([dot_bp, m["fv_faint"]])
                 ruler_fv = roller.pose(pt["ap"], pt["bp"], flip_side=(al_deg >= 0), zero_at_start=True).set_z_index(int(z_ord["roller"]))
-                self.play(FadeOut(prot), Transform(roller.active, ruler_fv), run_time=0.75)
+                place_roller_after_prot(prot, ruler_fv, rt=0.75)
                 draw_active_stroke(self, m["fv_faint"], str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
                 self.play(FadeIn(dot_bp), Write(lbl_alpha), run_time=0.55)
                 roller.park(run_time=0.45)
@@ -801,6 +826,8 @@ class Ex4LineScene(Scene):
                 roller.park(run_time=0.45)
                 prot_r = float(tok["radii"]["protractor_default"])
                 prot = build_protractor(radius=prot_r, downward=(beta_deg < 0)).shift(pt["a"]).set_z_index(int(z_ord["protractor"]))
+                prot._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+                prot._orthoflow_inst_name = "protractor"  # type: ignore[attr-defined]
                 check_prot_mid(prot)
                 t_dir = np.array([math.cos(math.radians(beta_deg)), math.sin(math.radians(beta_deg)), 0.0])
                 rim_pt = pt["a"] + t_dir * prot_r
@@ -830,9 +857,9 @@ class Ex4LineScene(Scene):
                 geometry_for_overlap.extend([dot_b, m["tv_faint"]])
                 ruler_tv = roller.pose(pt["a"], pt["b"], flip_side=False, zero_at_start=True).set_z_index(int(z_ord["roller"]))
                 if from_fv_proj:
-                    self.play(FadeOut(prot), Transform(roller.active, ruler_tv), run_time=0.7)
+                    place_roller_after_prot(prot, ruler_tv, rt=0.7)
                 else:
-                    self.play(Transform(roller.active, ruler_tv), run_time=0.6)
+                    roller.move(ruler_tv, run_time=0.6)
                 draw_active_stroke(self, m["tv_faint"], str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
                 self.play(FadeIn(dot_b), Write(lbl_beta), run_time=0.55)
                 roller.park(run_time=0.45)
@@ -880,7 +907,7 @@ class Ex4LineScene(Scene):
                     self.play(FadeIn(prot), Create(m["arc_theta"]), run_time=0.8)
                     self.play(Create(rim_ray), Create(rim_tick), run_time=0.55)
                     ruler_tl = roller.pose(pt["ap"], pt["b1p"], flip_side=True, zero_at_start=True).set_z_index(int(z_ord["roller"]))
-                    self.play(FadeOut(prot), Transform(roller.active, ruler_tl), run_time=0.75)
+                    place_roller_after_prot(prot, ruler_tl, rt=0.75)
                     draw_active_stroke(self, m["tl_fv"], str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
                     dot_b1p = make_point_dot(pt["b1p"], str(col["points"]["tl_endpoints"]), radius=0.056)
                     exported_dots[k_b1p] = dot_b1p

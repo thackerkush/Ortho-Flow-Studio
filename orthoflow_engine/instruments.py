@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
-from manim import DOWN, FadeIn, LEFT, Scene, Transform, VGroup
+from manim import DOWN, FadeIn, FadeOut, LEFT, Scene, Transform, VGroup
 
 from scenes.assets.adtw_instruments import (
     build_compass_at,
@@ -59,6 +59,8 @@ class RollerController:
 
     def move(self, target: VGroup, run_time: float = 0.65) -> None:
         target.set_z_index(self.z_roller)
+        target._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+        target._orthoflow_inst_name = "roller"  # type: ignore[attr-defined]
         t0 = float(getattr(self.scene, "time", 0.0))
         if self.mid_qc is not None:
             if self.active is not None:
@@ -73,9 +75,16 @@ class RollerController:
         if self.mid_qc is not None:
             self.mid_qc.note_instrument_draw(t0, t0 + run_time)
 
-    def park(self, run_time: float = 0.55) -> None:
+    def fade_out(self, run_time: float = 0.35) -> None:
         if self.active is not None:
-            self.move(self.park_mob.copy(), run_time=run_time)
+            old = self.active
+            self.active = None
+            self.scene.play(FadeOut(old), run_time=run_time)
+            self.scene.remove(old)
+
+    def park(self, run_time: float = 0.45) -> None:
+        """Clear the roller off the drawing by fading it out so it touches nothing."""
+        self.fade_out(run_time=min(float(run_time), 0.35))
 
 
 def clamp_to_canvas(mob, margin: float = 0.05):

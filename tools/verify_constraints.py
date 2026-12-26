@@ -84,10 +84,13 @@ def check_tokens_and_profiles(errors: list[str]) -> dict:
     for rk, op, limit in (
         ("intro_min_s", ">=", 4.0),
         ("intro_wps", "<=", 2.5),
+        ("intro_question_max_s", "<=", 12.0),
+        ("intro_given_max_s", "<=", 5.0),
         ("step_min_s", ">=", 2.0),
         ("step_wps", "<=", 3.0),
         ("slide_a_min_s", ">=", 8.0),
         ("slide_a_wps", "<=", 4.0),
+        ("slide_a_max_s", "<=", 15.0),
         ("slide_b_min_s", ">=", 6.0),
         ("slide_c_min_s", ">=", 5.0),
     ):
@@ -290,6 +293,7 @@ def check_qc_reports(errors: list[str]) -> tuple[int, list[dict], list[dict]]:
             "dim_alignment_violations",
             "mid_animation_step_overlap_violations",
             "mid_animation_instrument_card_violations",
+            "hold_instrument_overlap_violations",
         ):
             vals = rep.get(key) or []
             if vals:

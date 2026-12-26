@@ -215,6 +215,8 @@ class TestEx4Solvers(unittest.TestCase):
         if reports:
             forbidden_re = re.compile(r"\b(a'|b'|a1'|b1'|a2'|b2'|a1|b1|a2|b2|a|b)\b|Locus of b|A:|B:")
             for rp in reports:
+                if rp.name == "qc_report_pacing.json":
+                    continue
                 rep = json.loads(rp.read_text(encoding="utf-8"))
                 self.assertIn("label_texts", rep, f"{rp.name} missing label_texts")
                 for name, txt in rep["label_texts"].items():
@@ -413,12 +415,16 @@ class TestEx4Solvers(unittest.TestCase):
         self.assertLess(int(sz["cards"]) + 1, int(sz["backdrop"]))
         self.assertEqual(beat_hold("INTRO_QUESTION", text="one two three"), 4.0)
         self.assertAlmostEqual(beat_hold("INTRO_QUESTION", text=" ".join(["w"] * 25)), 10.0)
+        self.assertEqual(beat_hold("INTRO_QUESTION", text=" ".join(["w"] * 80)), 12.0)
         self.assertEqual(beat_hold("INTRO_GIVEN", text="short text"), 4.0)
-        self.assertAlmostEqual(beat_hold("INTRO_GIVEN", text=" ".join(["w"] * 15)), 6.0)
+        self.assertAlmostEqual(beat_hold("INTRO_GIVEN", text=" ".join(["w"] * 12)), 4.8)
+        self.assertEqual(beat_hold("INTRO_GIVEN", text=" ".join(["w"] * 30)), 5.0)
         self.assertEqual(beat_hold("B1", text="one two"), 2.0)
         self.assertAlmostEqual(beat_hold("B1", text=" ".join(["w"] * 12)), 4.0)
+        self.assertAlmostEqual(beat_hold("B1", text=" ".join(["w"] * 45)), 15.0)
         self.assertEqual(beat_hold("SLIDE_A", text="short summary"), 8.0)
         self.assertAlmostEqual(beat_hold("SLIDE_A", text=" ".join(["w"] * 48)), 12.0)
+        self.assertEqual(beat_hold("SLIDE_A", text=" ".join(["w"] * 160)), 15.0)
         self.assertGreaterEqual(beat_hold("SLIDE_B"), 6.0)
         self.assertGreaterEqual(beat_hold("SLIDE_C"), 5.0)
 

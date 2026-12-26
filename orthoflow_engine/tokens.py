@@ -75,9 +75,10 @@ def beat_hold(beat_id: str, segment_length: float | None = None, text: str | Non
     """Return the reading wait hold (seconds) for a beat from `style_tokens.json`.
 
     Formulae (tokens -> `timings.reading_holds`, no per-question hardcodes):
-      - Question / GIVEN intro cards: `max(intro_min_s, words / intro_wps)`
+      - Question intro card: `min(intro_question_max_s, max(intro_min_s, words / intro_wps))`
+      - GIVEN intro card: `min(intro_given_max_s, max(intro_min_s, words / intro_wps))`
       - Each step frame: `max(step_min_s, step_words / step_wps)`
-      - Step summary slide (`SLIDE_A`): `max(slide_a_min_s, total_words / slide_a_wps)`
+      - Step summary slide (`SLIDE_A`): `min(slide_a_max_s, max(slide_a_min_s, total_words / slide_a_wps))`
       - GIVEN & RESULT slide (`SLIDE_B`): at least `slide_b_min_s`
       - Final figure (`SLIDE_C`): at least `slide_c_min_s`
 
@@ -85,10 +86,12 @@ def beat_hold(beat_id: str, segment_length: float | None = None, text: str | Non
     """
     rh = load_tokens()["timings"]["reading_holds"]
     words = count_words(text)
-    if beat_id in ("INTRO_QUESTION", "INTRO_GIVEN"):
-        min_hold = max(float(rh["intro_min_s"]), words / float(rh["intro_wps"]))
+    if beat_id == "INTRO_QUESTION":
+        min_hold = min(float(rh["intro_question_max_s"]), max(float(rh["intro_min_s"]), words / float(rh["intro_wps"])))
+    elif beat_id == "INTRO_GIVEN":
+        min_hold = min(float(rh["intro_given_max_s"]), max(float(rh["intro_min_s"]), words / float(rh["intro_wps"])))
     elif beat_id == "SLIDE_A":
-        min_hold = max(float(rh["slide_a_min_s"]), words / float(rh["slide_a_wps"]))
+        min_hold = min(float(rh["slide_a_max_s"]), max(float(rh["slide_a_min_s"]), words / float(rh["slide_a_wps"])))
     elif beat_id == "SLIDE_B":
         min_hold = float(rh["slide_b_min_s"])
     elif beat_id == "SLIDE_C":

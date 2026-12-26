@@ -316,9 +316,11 @@ class MidAnimationQC:
         self.get_cards = get_cards
         self.step_overlap_violations: list[dict[str, object]] = []
         self.instrument_card_violations: list[dict[str, object]] = []
+        self.hold_instrument_overlap_violations: list[dict[str, object]] = []
         self.instrument_behind_card_events: list[dict[str, object]] = []
         self.step_checks_count = 0
         self.instrument_checks_count = 0
+        self.hold_checks_count = 0
         self.current_step_id: str | None = None
         self.step_mid_transition_t: dict[str, float] = {}
         self.step_mid_draw_t: dict[str, float] = {}
@@ -388,9 +390,56 @@ class MidAnimationQC:
             probe = comp_mob.copy().rotate(sweep_rad * frac, about_point=pivot)
             self.check_instrument_vs_cards(probe, "compass", stage=stg)
 
+    def check_hold_clean(
+        self,
+        roller_active,
+        strokes_tracked: dict[str, tuple[object, str | None]],
+        exported_dots: dict[str, object],
+        labels_tracked: list[tuple[str, object]],
+        step_id: str | None = None,
+        stage: str = "hold",
+    ) -> None:
+        """During every reading hold / STEP transition, no instrument may overlap any line, dot, label, dim, or card."""
+        self.hold_checks_count += 1
+        sid = step_id or self.current_step_id
+        active_insts: list[tuple[str, object]] = []
+        if roller_active is not None:
+            active_insts.append(("roller", roller_active))
+        for m in self.scene.mobjects:
+            if getattr(m, "_orthoflow_is_instrument", False) and m is not roller_active and _mob_visible(m):
+                active_insts.append((str(getattr(m, "_orthoflow_inst_name", "instrument")), m))
+        if not active_insts:
+            return
+        targets: list[tuple[str, str, object]] = []
+        for sk, (sm, _) in strokes_tracked.items():
+            if sm is not None:
+                targets.append(("stroke", sk, sm))
+        for dk, dm in exported_dots.items():
+            if dm is not None:
+                targets.append(("dot", dk, dm))
+        for lk, lm in labels_tracked:
+            if lk in ("Given", "STEPS", "RESULT") or lm is None:
+                continue
+            targets.append(("label", lk, lm))
+        for ck, cm in self.get_cards():
+            if cm is not None:
+                targets.append(("card", ck, cm))
+        t_now = round(float(getattr(self.scene, "time", 0.0)), 3)
+        for inst_name, inst_mob in active_insts:
+            for kind, tname, tmob in targets:
+                if bbox_clearance_units(inst_mob, tmob) <= 0.0:
+                    self.hold_instrument_overlap_violations.append({
+                        "step": sid,
+                        "stage": stage,
+                        "t": t_now,
+                        "instrument": inst_name,
+                        "target_kind": kind,
+                        "target": tname,
+                    })
+
     def write_pacing_report(self, out_dir: Path, problem_id: str, beats: list[dict[str, object]]) -> Path:
         """Write `qc_report_pacing.json` and raise on any mid-animation violation."""
-        all_viols = self.step_overlap_violations + self.instrument_card_violations
+        all_viols = self.step_overlap_violations + self.instrument_card_violations + self.hold_instrument_overlap_violations
         total_dur = round(float(beats[-1]["end"]), 3) if beats else 0.0
         report = {
             "problem_id": problem_id,
@@ -398,9 +447,11 @@ class MidAnimationQC:
             "total_duration_s": total_dur,
             "step_checks_count": self.step_checks_count,
             "instrument_checks_count": self.instrument_checks_count,
+            "hold_checks_count": self.hold_checks_count,
             "violations": all_viols,
             "mid_animation_step_overlap_violations": self.step_overlap_violations,
             "mid_animation_instrument_card_violations": self.instrument_card_violations,
+            "hold_instrument_overlap_violations": self.hold_instrument_overlap_violations,
             "instrument_behind_card_events": self.instrument_behind_card_events,
             "per_beat_holds_s": {str(b["id"]): b["hold"] for b in beats},
         }
