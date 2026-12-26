@@ -21,6 +21,11 @@ MANIFEST_PATH = GOLDENS_DIR / "MANIFEST.sha256"
 DIFF_MASK_DIR = REPO_ROOT / "media" / "diff_masks"
 STOPS = ("B5", "B7", "SLIDE_A", "SLIDE_B", "SLIDE_C")
 GOLDEN_SPECS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "q01": ("ex4_q01", ("P3", "P4", "B7", "SLIDE_A", "SLIDE_B", "SLIDE_C")),
+    "q02": ("ex4_q02", ("P4", "S1", "S2", "B7", "SLIDE_C")),
+    "q03": ("ex4_q03", ("P3", "P4", "B7", "SLIDE_C")),
+    "q04": ("ex4_q04", ("P4", "S1", "S2", "S3", "B7", "SLIDE_C")),
+    "q05": ("ex4_q05", ("C1", "C2", "C3", "B7", "SLIDE_C")),
     "q06": ("ex4_q06", ("B5", "B7", "SLIDE_A", "SLIDE_B", "SLIDE_C")),
     "q07": ("ex4_q07", ("B3-T1", "B3-T2", "B5", "B7", "SLIDE_C")),
     "q08": ("ex4_q08", ("B3-T2", "B6", "B3-θ", "B7", "SLIDE_C")),
