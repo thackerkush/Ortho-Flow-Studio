@@ -1,0 +1,9 @@
+{"problems": [
+ {"q": 1, "points": [{"name": "a", "z": 30, "y": 25}]},
+ {"q": 2, "points": [{"name": "p", "z": 40, "y": 30}], "profile": {"plane": "RPP", "d": 50}},
+ {"q": 3, "points": [{"name": "b", "z": 25, "y": 0}]},
+ {"q": 4, "points": [{"name": "c", "z": 20, "y": 30}], "profile": {"plane": "LPP", "d": 25}, "quadrant_step": true},
+ {"q": 5, "assumed": true, "spacing": 40, "points": [
+   {"name": "d", "z": -20, "y": -35}, {"name": "e", "z": -35, "y": 20},
+   {"name": "f", "z": 25, "y": -40}, {"name": "g", "z": 30, "y": 20}]}
+]}

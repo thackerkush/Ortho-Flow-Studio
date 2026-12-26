@@ -47,7 +47,8 @@ This file is the **only** skill file loaded by default. Load additional files st
 - **Cards & Ending:** `Given` top-left, `Step` top-right (1 step at a time), `Result` bottom-right **only at `B7`** (`B: <z>,\n   <y>`), followed by `SLIDE_A` -> `SLIDE_B` -> `SLIDE_C`.
 
 ## Supported Routes Today
-- **All Ex.4 Q6–Q17 routes (11/11) implemented in `Ex4LineScene`:** `TL_THETA_PHI` (`q06`, `q12`), `TL_TV_FV` (`q07`), `TL_FV_BZ` (`q08`), `ENDPROJ_POS` (`q09`), `TL_THETA_BETA` (`q10`), `ENDPROJ_PHI` (`q11`), `ALPHA_BETA_FV` (`q13`), `TV_THETA_PHI` (`q14`), `ENDPROJ_FV_THETA` (`q15`), `TL_FV_ALPHA` (`q16`), `PHI_TV_BY` (`q17`).
+- **All Ex.4 Q6–Q17 straight-line routes (11/11) implemented in `Ex4LineScene`:** `TL_THETA_PHI` (`q06`, `q12`), `TL_TV_FV` (`q07`), `TL_FV_BZ` (`q08`), `ENDPROJ_POS` (`q09`), `TL_THETA_BETA` (`q10`), `ENDPROJ_PHI` (`q11`), `ALPHA_BETA_FV` (`q13`), `TV_THETA_PHI` (`q14`), `ENDPROJ_FV_THETA` (`q15`), `TL_FV_ALPHA` (`q16`), `PHI_TV_BY` (`q17`).
+- **Point route (`POINTS`, `q01`–`q05`) implemented in `Ex4PointScene`:** action-driven (`line`, `dot`, `dim`, `arc`, `text`, `inset`; no HB strokes); kept in `POINT_ROUTES` (not `SUPPORTED_ROUTES`).
 - Unknown routes raise `ValueError` listing all 11 supported routes.
 
 ## Tests & Review

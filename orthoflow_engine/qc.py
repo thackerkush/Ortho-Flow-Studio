@@ -368,7 +368,7 @@ def export_and_qc(
                 k: [round(v, 3) for v in pt_to_mm(dot.get_center())]  # type: ignore[attr-defined]
                 for k, dot in exported_dots.items()
             },
-            "derived": verified["derived"],
+            "derived": verified.get("derived", {}),
         }
         (out_dir / "actual.json").write_text(json.dumps(actual, indent=2), encoding="utf-8")
 

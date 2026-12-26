@@ -1,0 +1,394 @@
+{
+  "schema_version": "1.0",
+  "id": "ex4_q04",
+  "exercise": "Ex.4",
+  "question": 4,
+  "kind": "points",
+  "route": "POINTS",
+  "title": "Projections of points, Q4",
+  "title_suffix": "Projection of Points",
+  "status": "AWAITING_FACULTY_CONFIRM",
+  "projection": "first_angle",
+  "units": "mm",
+  "problem_text": "Point \"C\" is 20 mm above HP and 30 mm in front of VP and 25 mm from LPP. Draw its projections and state the quadrant in which the point is situated.",
+  "points": [
+    {
+      "name": "c",
+      "z": 20,
+      "y": 30,
+      "x": 0,
+      "quadrant": "I"
+    }
+  ],
+  "profile": {
+    "plane": "LPP",
+    "d": 25
+  },
+  "given_lines": [
+    "C: 20 mm above HP",
+    "   30 mm in front of VP",
+    "   25 mm from LPP"
+  ],
+  "coordinates_mm_xy_relative": {
+    "c'": [
+      0,
+      20
+    ],
+    "c": [
+      0,
+      -30
+    ],
+    "c''": [
+      -55,
+      20
+    ],
+    "O": [
+      -25,
+      0
+    ]
+  },
+  "result_lines": [
+    "c': 20 mm above XY",
+    "c: 30 mm below XY",
+    "c'': 30 mm from X1Y1, 20 mm above XY",
+    "C is in the first quadrant"
+  ],
+  "frame_path": [
+    "B1",
+    "P2",
+    "P3",
+    "P4",
+    "S1",
+    "S2",
+    "S3",
+    "B7"
+  ],
+  "steps": [
+    {
+      "id": "B1",
+      "actions": [
+        {
+          "op": "line",
+          "name": "XY",
+          "from": [
+            -77,
+            0
+          ],
+          "to": [
+            16,
+            0
+          ],
+          "class": "xy",
+          "tool": "roller"
+        },
+        {
+          "op": "text",
+          "name": "X",
+          "text": "X",
+          "at": [
+            -80,
+            0
+          ]
+        },
+        {
+          "op": "text",
+          "name": "Y",
+          "text": "Y",
+          "at": [
+            19,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "actions": [
+        {
+          "op": "line",
+          "name": "proj_c",
+          "from": [
+            0,
+            28
+          ],
+          "to": [
+            0,
+            -38
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "actions": [
+        {
+          "op": "dot",
+          "name": "c'",
+          "label": "c'",
+          "at": [
+            0,
+            20
+          ],
+          "color": "b_solved"
+        },
+        {
+          "op": "line",
+          "name": "ext_c_z",
+          "from": [
+            0,
+            20
+          ],
+          "to": [
+            -14,
+            20
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dim",
+          "name": "dim_c_z",
+          "from": [
+            -12,
+            0
+          ],
+          "to": [
+            -12,
+            20
+          ],
+          "text": "20",
+          "align": "aligned"
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "actions": [
+        {
+          "op": "dot",
+          "name": "c",
+          "label": "c",
+          "at": [
+            0,
+            -30
+          ],
+          "color": "a_final"
+        },
+        {
+          "op": "line",
+          "name": "ext_c_y",
+          "from": [
+            0,
+            -30
+          ],
+          "to": [
+            -14,
+            -30
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dim",
+          "name": "dim_c_y",
+          "from": [
+            -12,
+            0
+          ],
+          "to": [
+            -12,
+            -30
+          ],
+          "text": "30",
+          "align": "aligned"
+        }
+      ]
+    },
+    {
+      "id": "S1",
+      "actions": [
+        {
+          "op": "line",
+          "name": "X1Y1",
+          "from": [
+            -25,
+            30
+          ],
+          "to": [
+            -25,
+            -45
+          ],
+          "class": "xy",
+          "tool": "roller"
+        },
+        {
+          "op": "text",
+          "name": "X1",
+          "text": "X1",
+          "at": [
+            -25,
+            34
+          ]
+        },
+        {
+          "op": "text",
+          "name": "Y1",
+          "text": "Y1",
+          "at": [
+            -25,
+            -49
+          ]
+        },
+        {
+          "op": "text",
+          "name": "O",
+          "text": "O",
+          "at": [
+            -21,
+            4
+          ]
+        },
+        {
+          "op": "line",
+          "name": "ext_profile",
+          "from": [
+            0,
+            -38
+          ],
+          "to": [
+            0,
+            -44
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dim",
+          "name": "dim_profile",
+          "from": [
+            -25,
+            -42
+          ],
+          "to": [
+            0,
+            -42
+          ],
+          "text": "25",
+          "align": "aligned"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "actions": [
+        {
+          "op": "line",
+          "name": "h_tv",
+          "from": [
+            0,
+            -30
+          ],
+          "to": [
+            -25,
+            -30
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "arc",
+          "name": "arc_side",
+          "centre": [
+            -25,
+            0
+          ],
+          "radius": 30,
+          "start_deg": 270,
+          "end_deg": 180,
+          "class": "two_h",
+          "tool": "compass"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "actions": [
+        {
+          "op": "line",
+          "name": "v_side",
+          "from": [
+            -55,
+            0
+          ],
+          "to": [
+            -55,
+            20
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "line",
+          "name": "h_fv",
+          "from": [
+            0,
+            20
+          ],
+          "to": [
+            -55,
+            20
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dot",
+          "name": "c''",
+          "label": "c''",
+          "at": [
+            -55,
+            20
+          ],
+          "color": "tl_endpoints"
+        }
+      ]
+    },
+    {
+      "id": "B7",
+      "actions": [
+        {
+          "op": "inset",
+          "dot": [
+            1,
+            1
+          ],
+          "highlight": [
+            "I"
+          ]
+        }
+      ]
+    }
+  ],
+  "layout": {
+    "scale_units_per_mm_max": 0.0667,
+    "origin_units": [
+      1.9343,
+      0.5002
+    ],
+    "extent_mm": {
+      "xmin": -80,
+      "xmax": 19,
+      "ymin": -49,
+      "ymax": 34
+    }
+  },
+  "tolerance": {
+    "mm": 0.1,
+    "deg": 0.1
+  },
+  "checks": {
+    "pass": true
+  }
+}

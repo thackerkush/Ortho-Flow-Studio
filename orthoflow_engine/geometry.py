@@ -239,6 +239,9 @@ def build_compass_arc(spec: dict, coords: dict, mm_pt: Callable[[float, float], 
 
 def format_given_summary(verified: dict) -> str:
     """Format a compact GIVEN summary block from verified.json."""
+    if "given_lines" in verified:
+        hdr = f"GIVEN ({verified['exercise']} Q{verified['question']})"
+        return "\n".join([hdr, *[str(ln) for ln in verified["given_lines"]]])
     g = verified["given"]
     ends = verified.get("ends", ["a", "b"])
     p1_cap, p2_cap = str(ends[0]).upper(), str(ends[1]).upper()

@@ -1,0 +1,202 @@
+{
+  "schema_version": "1.0",
+  "id": "ex4_q03",
+  "exercise": "Ex.4",
+  "question": 3,
+  "kind": "points",
+  "route": "POINTS",
+  "title": "Projections of points, Q3",
+  "title_suffix": "Projection of Points",
+  "status": "AWAITING_FACULTY_CONFIRM",
+  "projection": "first_angle",
+  "units": "mm",
+  "problem_text": "Point \"B\" is 25 mm above HP and in the VP. Draw its projections and state the quadrant in which the point is situated.",
+  "points": [
+    {
+      "name": "b",
+      "z": 25,
+      "y": 0,
+      "x": 0,
+      "quadrant": null
+    }
+  ],
+  "profile": null,
+  "given_lines": [
+    "B: 25 mm above HP",
+    "in VP"
+  ],
+  "coordinates_mm_xy_relative": {
+    "b'": [
+      0,
+      25
+    ],
+    "b": [
+      0,
+      0
+    ]
+  },
+  "result_lines": [
+    "b': 25 mm above XY",
+    "b: on XY",
+    "B: on VP, between quadrants I and II"
+  ],
+  "frame_path": [
+    "B1",
+    "P2",
+    "P3",
+    "P4",
+    "B7"
+  ],
+  "steps": [
+    {
+      "id": "B1",
+      "actions": [
+        {
+          "op": "line",
+          "name": "XY",
+          "from": [
+            -22,
+            0
+          ],
+          "to": [
+            16,
+            0
+          ],
+          "class": "xy",
+          "tool": "roller"
+        },
+        {
+          "op": "text",
+          "name": "X",
+          "text": "X",
+          "at": [
+            -25,
+            0
+          ]
+        },
+        {
+          "op": "text",
+          "name": "Y",
+          "text": "Y",
+          "at": [
+            19,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "actions": [
+        {
+          "op": "line",
+          "name": "proj_b",
+          "from": [
+            0,
+            33
+          ],
+          "to": [
+            0,
+            -8
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "actions": [
+        {
+          "op": "dot",
+          "name": "b'",
+          "label": "b'",
+          "at": [
+            0,
+            25
+          ],
+          "color": "b_solved"
+        },
+        {
+          "op": "line",
+          "name": "ext_b_z",
+          "from": [
+            0,
+            25
+          ],
+          "to": [
+            -14,
+            25
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dim",
+          "name": "dim_b_z",
+          "from": [
+            -12,
+            0
+          ],
+          "to": [
+            -12,
+            25
+          ],
+          "text": "25",
+          "align": "aligned"
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "actions": [
+        {
+          "op": "dot",
+          "name": "b",
+          "label": "b",
+          "at": [
+            0,
+            0
+          ],
+          "color": "a_final"
+        }
+      ]
+    },
+    {
+      "id": "B7",
+      "actions": [
+        {
+          "op": "inset",
+          "dot": [
+            0,
+            1
+          ],
+          "highlight": [
+            "I",
+            "II"
+          ]
+        }
+      ]
+    }
+  ],
+  "layout": {
+    "scale_units_per_mm_max": 0.07,
+    "origin_units": [
+      0.11,
+      -0.875
+    ],
+    "extent_mm": {
+      "xmin": -25,
+      "xmax": 19,
+      "ymin": -8,
+      "ymax": 33
+    }
+  },
+  "tolerance": {
+    "mm": 0.1,
+    "deg": 0.1
+  },
+  "checks": {
+    "pass": true
+  }
+}

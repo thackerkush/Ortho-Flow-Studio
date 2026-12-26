@@ -236,7 +236,12 @@ def main() -> int:
     workers = 1 if (not args.keyframes or free_gb < args.min_free_ram_gb) else max(1, min(args.workers, max_kf_workers))
     out_dir = Path(args.out).resolve() if args.out else (REPO_ROOT / "scenes" / "phase_1_lines_and_points" / verified["id"])
     out_dir.mkdir(parents=True, exist_ok=True)
-    scene_py = REPO_ROOT / "scenes" / "phase_1_lines_and_points" / "ex4_line_scene.py"
+    if verified.get("kind") == "points":
+        scene_py = REPO_ROOT / "scenes" / "phase_1_lines_and_points" / "ex4_point_scene.py"
+        scene_cls = "Ex4PointScene"
+    else:
+        scene_py = REPO_ROOT / "scenes" / "phase_1_lines_and_points" / "ex4_line_scene.py"
+        scene_cls = "Ex4LineScene"
     q_tag = f"q{int(verified['question']):02d}"
 
     peak_mb = 0.0
@@ -247,7 +252,7 @@ def main() -> int:
         def render_one_kf(stop_id: str) -> tuple[str, Path, float, bool]:
             m_dir = REPO_ROOT / "media" / f"_kf_{verified['id']}_{prof_tag}_{stop_id}"
             env = {**os.environ, "PROBLEM_PATH": str(pack_path), "STOP_AT": stop_id, "OUT_DIR": str(out_dir)}
-            cmd = [sys.executable, "-m", "manim", "-r", f"{w},{h}", "--fps", str(fps), "-s", "--media_dir", str(m_dir), str(scene_py), "Ex4LineScene"]
+            cmd = [sys.executable, "-m", "manim", "-r", f"{w},{h}", "--fps", str(fps), "-s", "--media_dir", str(m_dir), str(scene_py), scene_cls]
             pk, inc = run_manim(cmd, env, args.dry_run)
             dest = out_dir / f"{q_tag}_{stop_id}.png"
             if not args.dry_run:
@@ -281,12 +286,12 @@ def main() -> int:
         media_dir.mkdir(parents=True, exist_ok=True)
         env = {**os.environ, "PROBLEM_PATH": str(pack_path), "OUT_DIR": str(out_dir)}
         env.pop("STOP_AT", None)
-        cmd = [sys.executable, "-m", "manim", "-r", f"{w},{h}", "--fps", str(fps), "--media_dir", str(media_dir), str(scene_py), "Ex4LineScene"]
+        cmd = [sys.executable, "-m", "manim", "-r", f"{w},{h}", "--fps", str(fps), "--media_dir", str(media_dir), str(scene_py), scene_cls]
         pk, inc = run_manim(cmd, env, args.dry_run)
         peak_mb = max(peak_mb, pk)
         ram_includes_children = ram_includes_children or inc
         if not args.dry_run:
-            mp4s = sorted((media_dir / "videos").rglob("Ex4LineScene.mp4"), key=lambda p: p.stat().st_mtime)
+            mp4s = sorted((media_dir / "videos").rglob(f"{scene_cls}.mp4"), key=lambda p: p.stat().st_mtime)
             if not mp4s:
                 raise FileNotFoundError("Rendered MP4 not found under media/videos")
             target_mp4 = renders_dir / f"{verified['id']}_{prof_tag}.mp4"

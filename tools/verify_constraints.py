@@ -42,6 +42,7 @@ SUPPORTED_ROUTES = {
     "ENDPROJ_PHI", "ALPHA_BETA_FV", "TV_THETA_PHI", "ENDPROJ_FV_THETA",
     "TL_FV_ALPHA", "PHI_TV_BY",
 }
+POINT_ROUTES = ("POINTS",)
 
 
 def check_tokens_and_profiles(errors: list[str]) -> dict:
@@ -288,8 +289,8 @@ def check_pack(pack_path: Path, errors: list[str]) -> None:
     if not v.get("checks", {}).get("pass"):
         errors.append(f"{pack_path}: checks.pass is not True")
     route = v.get("route")
-    if route not in SUPPORTED_ROUTES:
-        errors.append(f"{pack_path}: unknown route {route!r}; supported: {sorted(SUPPORTED_ROUTES)}")
+    if route not in SUPPORTED_ROUTES and route not in POINT_ROUTES:
+        errors.append(f"{pack_path}: unknown route {route!r}; supported: {sorted(SUPPORTED_ROUTES) + list(POINT_ROUTES)}")
     if v.get("projection") != "first_angle":
         errors.append(f"{pack_path}: projection must be 'first_angle'")
 

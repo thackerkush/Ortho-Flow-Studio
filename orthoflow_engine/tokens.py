@@ -26,6 +26,7 @@ SUPPORTED_ROUTES: dict[str, dict[str, Any]] = {
     "TL_FV_ALPHA": {"implemented": True, "problems": ["Q16"]},
     "PHI_TV_BY": {"implemented": True, "problems": ["Q17"]},
 }
+POINT_ROUTES: tuple[str, ...] = ("POINTS",)
 IMPLEMENTED_ROUTES = tuple(k for k, v in SUPPORTED_ROUTES.items() if v["implemented"])
 
 
@@ -50,6 +51,8 @@ def load_arc_radii() -> dict[str, Any]:
 
 def validate_route(route: str) -> dict[str, Any]:
     """Validate a problem route against supported routes; raise with supported list if unknown."""
+    if route in POINT_ROUTES:
+        return {"implemented": True, "kind": "points", "problems": ["Q1", "Q2", "Q3", "Q4", "Q5"]}
     if route not in SUPPORTED_ROUTES:
         supported = ", ".join(SUPPORTED_ROUTES.keys())
         raise ValueError(f"Unknown route {route!r}. Supported routes: {supported}")

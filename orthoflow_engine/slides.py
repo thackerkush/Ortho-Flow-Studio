@@ -21,7 +21,7 @@ def build_intro_cards(verified: dict) -> tuple[object, VGroup, VGroup, object]:
     g_p = tok["card_presets"]["given"]
 
     title_lbl = make_text(
-        f"{verified['exercise']} Q{verified['question']} — Projection of Straight Line",
+        f"{verified['exercise']} Q{verified['question']} — {verified.get('title_suffix', 'Projection of Straight Line')}",
         font_size=int(fs["title"]),
         color=str(col["accent"]),
     ).shift(UP * 2.35)
@@ -146,6 +146,7 @@ def play_ending_slides(
     stop_at: str,
     record_beat: Callable[[str, float, float], None],
     on_stop_qc: Callable[[str], None] | None = None,
+    on_before_slide_c: Callable[[], None] | None = None,
 ) -> None:
     """Play End Slide A, Slide B, and Slide C with optional STOP_AT capture."""
     tok = load_tokens()
@@ -261,6 +262,8 @@ def play_ending_slides(
             on_stop_qc("SLIDE_B")
         return
     scene.play(FadeOut(slide_b_group), run_time=0.6)
+    if on_before_slide_c is not None:
+        on_before_slide_c()
 
     scene.remove(step_mgr.box)
     if step_mgr.content_mob is not None:
