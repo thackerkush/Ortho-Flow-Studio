@@ -37,9 +37,10 @@ def build_intro_cards(verified: dict) -> tuple[object, VGroup, VGroup, object]:
         fill_color=str(q_p["fill"]),
         fill_opacity=1.0,
     ).set_z_index(z_cards)
-    q_card = VGroup(q_box, q_txt).next_to(title_lbl, DOWN, buff=0.30)
+    q_card = VGroup(q_box, q_txt).next_to(title_lbl, DOWN, buff=0.30).set_z_index(z_cards)
+    q_txt.set_z_index(z_cards + 1)
 
-    given_txt = make_text(format_given_summary(verified), font_size=int(g_p["font_size"]), color=str(col["text"]), line_spacing=float(g_p["line_spacing"])).set_z_index(z_cards + 1)
+    given_txt = make_text(format_given_summary(verified), font_size=int(g_p["font_size"]), color=str(col["text"]), line_spacing=float(g_p["line_spacing"]))
     given_box = RoundedRectangle(
         corner_radius=float(g_p["corner_radius"]),
         width=given_txt.width + float(g_p["pad_x"]),
@@ -48,8 +49,9 @@ def build_intro_cards(verified: dict) -> tuple[object, VGroup, VGroup, object]:
         stroke_color=str(g_p["stroke"]),
         fill_color=str(g_p["fill"]),
         fill_opacity=1.0,
-    ).set_z_index(z_cards)
-    given_intro = VGroup(given_box, given_txt).next_to(q_card, DOWN, buff=0.35)
+    )
+    given_intro = VGroup(given_box, given_txt).next_to(q_card, DOWN, buff=0.35).set_z_index(z_cards)
+    given_txt.set_z_index(z_cards + 1)
     return title_lbl, q_card, given_intro, given_txt
 
 
@@ -159,7 +161,8 @@ def build_result_card(
         fill_opacity=1.0,
     ).set_z_index(z_cards)
     result_txt.align_to(result_box, LEFT).shift(RIGHT * (pad_x * 0.5))
-    result_group = VGroup(result_box, result_txt).to_corner(DOWN + RIGHT, buff=float(rp["buff"]))
+    result_group = VGroup(result_box, result_txt).to_corner(DOWN + RIGHT, buff=float(rp["buff"])).set_z_index(z_cards)
+    result_txt.set_z_index(z_cards + 1)
     margin_units = float(tok["layout"]["label_clearance_min_mm"]) * scale
     if any(bbox_clearance_units(result_group, m) < margin_units for m in avoid_mobs):
         result_group.to_corner(DOWN + LEFT, buff=float(rp["buff"]))

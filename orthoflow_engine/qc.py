@@ -360,12 +360,14 @@ class MidAnimationQC:
         if inst_mob is None:
             return
         self.instrument_checks_count += 1
-        inst_max_z = max((float(m.z_index) for m in inst_mob.get_family()), default=float(inst_mob.z_index))
+        inst_leaves = list(inst_mob.family_members_with_points()) if hasattr(inst_mob, "family_members_with_points") else list(inst_mob.get_family())
+        inst_max_z = max((float(m.z_index) for m in inst_leaves), default=float(inst_mob.z_index))
         for card_name, card_mob in self.get_cards():
             if card_mob is None:
                 continue
             if bbox_clearance_units(inst_mob, card_mob) <= 0.0:
-                card_min_z = min((float(m.z_index) for m in card_mob.get_family()), default=float(card_mob.z_index))
+                card_leaves = list(card_mob.family_members_with_points()) if hasattr(card_mob, "family_members_with_points") else list(card_mob.get_family())
+                card_min_z = min((float(m.z_index) for m in card_leaves), default=float(card_mob.z_index))
                 entry = {
                     "step": self.current_step_id,
                     "stage": stage,

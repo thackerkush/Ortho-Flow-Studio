@@ -243,6 +243,7 @@ def _build_quadrant_inset(dot_dir: list[float], highlight: list[str], tok: dict)
     for fg in (hp_line, vp_line, q_labels, vp_lbl, hp_lbl, front_lbl, dot_mob):
         fg.set_z_index(z_inset_bg + 2)
     inset = VGroup(card, highlights, hp_line, vp_line, q_labels, vp_lbl, hp_lbl, front_lbl, dot_mob)
+    inset.z_index = z_inset_bg
     inset.to_corner(DOWN + LEFT, buff=float(tok["layout"]["card_corner_buff"]))
     return inset
 
