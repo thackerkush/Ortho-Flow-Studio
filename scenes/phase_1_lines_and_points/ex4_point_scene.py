@@ -156,7 +156,9 @@ def _build_quadrant_inset(dot_dir: list[float], highlight: list[str], tok: dict)
     Quadrants: I top-right, II top-left, III bottom-left, IV bottom-right.
     """
     col = tok["colors"]
-    z_cards = int(tok["layout"]["z_order"]["cards"])
+    # Keep inset strictly below scene_z_order.backdrop so Slide A/B cover it cleanly
+    z_backdrop = int(tok["layout"]["scene_z_order"]["backdrop"])
+    z_inset_bg = z_backdrop - 4
     q_size = 0.72
     pad_x = 0.30
     pad_y = 0.24
@@ -214,10 +216,10 @@ def _build_quadrant_inset(dot_dir: list[float], highlight: list[str], tok: dict)
     pt_pos = origin + np.array([dx * q_size * 0.42, dy * q_size * 0.42, 0.0])
     dot_mob = make_point_dot(pt_pos, str(col["points"]["tl_endpoints"]), radius=0.052, stroke_width=2.0)
 
-    card.set_z_index(z_cards)
-    highlights.set_z_index(z_cards + 1)
+    card.set_z_index(z_inset_bg)
+    highlights.set_z_index(z_inset_bg + 1)
     for fg in (hp_line, vp_line, q_labels, vp_lbl, hp_lbl, front_lbl, dot_mob):
-        fg.set_z_index(z_cards + 2)
+        fg.set_z_index(z_inset_bg + 2)
     inset = VGroup(card, highlights, hp_line, vp_line, q_labels, vp_lbl, hp_lbl, front_lbl, dot_mob)
     inset.to_corner(DOWN + LEFT, buff=float(tok["layout"]["card_corner_buff"]))
     return inset
