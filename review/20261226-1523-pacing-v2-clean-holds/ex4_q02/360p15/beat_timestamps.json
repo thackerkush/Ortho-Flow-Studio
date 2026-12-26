@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.1",
+  "problem_id": "ex4_q02",
+  "total_duration_s": 97.667,
+  "beats": [
+    {
+      "id": "INTRO_QUESTION",
+      "start": 0.0,
+      "end": 9.8,
+      "anim_dur": 1.0,
+      "hold": 8.8
+    },
+    {
+      "id": "INTRO_GIVEN",
+      "start": 9.8,
+      "end": 15.6,
+      "anim_dur": 0.8,
+      "hold": 5.0
+    },
+    {
+      "id": "B1",
+      "start": 17.2,
+      "end": 23.4,
+      "anim_dur": 3.2,
+      "hold": 3.0,
+      "mid_transition_t": 17.375,
+      "mid_draw_t": 17.875
+    },
+    {
+      "id": "P2",
+      "start": 23.4,
+      "end": 27.933,
+      "anim_dur": 2.533,
+      "hold": 2.0,
+      "mid_transition_t": 23.667,
+      "mid_draw_t": 24.208
+    },
+    {
+      "id": "P3",
+      "start": 27.933,
+      "end": 33.6,
+      "anim_dur": 3.667,
+      "hold": 2.0,
+      "mid_transition_t": 28.2,
+      "mid_draw_t": 29.275
+    },
+    {
+      "id": "P4",
+      "start": 33.6,
+      "end": 39.267,
+      "anim_dur": 3.667,
+      "hold": 2.0,
+      "mid_transition_t": 33.867,
+      "mid_draw_t": 34.942
+    },
+    {
+      "id": "S1",
+      "start": 39.267,
+      "end": 50.267,
+      "anim_dur": 6.333,
+      "hold": 4.667,
+      "mid_transition_t": 39.533,
+      "mid_draw_t": 40.075
+    },
+    {
+      "id": "S2",
+      "start": 50.267,
+      "end": 59.6,
+      "anim_dur": 4.333,
+      "hold": 5.0,
+      "mid_transition_t": 50.533,
+      "mid_draw_t": 51.075
+    },
+    {
+      "id": "B7",
+      "start": 59.6,
+      "end": 68.067,
+      "anim_dur": 3.8,
+      "hold": 4.667,
+      "mid_transition_t": 59.867,
+      "mid_draw_t": 61.767
+    },
+    {
+      "id": "SLIDE_A",
+      "start": 68.067,
+      "end": 83.867,
+      "anim_dur": 0.8,
+      "hold": 15.0
+    },
+    {
+      "id": "SLIDE_B",
+      "start": 83.867,
+      "end": 91.267,
+      "anim_dur": 1.4,
+      "hold": 6.0
+    },
+    {
+      "id": "SLIDE_C",
+      "start": 91.267,
+      "end": 97.667,
+      "anim_dur": 1.4,
+      "hold": 5.0
+    }
+  ]
+}

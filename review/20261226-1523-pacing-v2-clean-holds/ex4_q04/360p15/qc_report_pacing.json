@@ -1,0 +1,65 @@
+{
+  "problem_id": "ex4_q04",
+  "stop_at": "PACING",
+  "total_duration_s": 107.667,
+  "step_checks_count": 15,
+  "instrument_checks_count": 12,
+  "hold_checks_count": 16,
+  "violations": [],
+  "mid_animation_step_overlap_violations": [],
+  "mid_animation_instrument_card_violations": [],
+  "hold_instrument_overlap_violations": [],
+  "instrument_behind_card_events": [
+    {
+      "step": "P3",
+      "stage": "roller_target",
+      "t": 32.2,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "S3",
+      "stage": "roller_target",
+      "t": 65.333,
+      "instrument": "roller",
+      "card": "Given",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "S3",
+      "stage": "roller_target",
+      "t": 65.333,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "S3",
+      "stage": "roller_target",
+      "t": 65.333,
+      "instrument": "roller",
+      "card": "STEPS_TEXT",
+      "inst_max_z": 12.0,
+      "card_min_z": 17.0
+    }
+  ],
+  "per_beat_holds_s": {
+    "INTRO_QUESTION": 12.0,
+    "INTRO_GIVEN": 5.0,
+    "B1": 3.0,
+    "P2": 2.0,
+    "P3": 2.0,
+    "P4": 2.0,
+    "S1": 4.667,
+    "S2": 5.0,
+    "S3": 4.667,
+    "B7": 3.667,
+    "SLIDE_A": 15.0,
+    "SLIDE_B": 6.0,
+    "SLIDE_C": 5.0
+  }
+}
