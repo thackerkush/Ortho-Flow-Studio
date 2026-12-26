@@ -1,0 +1,36 @@
+{
+  "problem_id": "ex4_q09",
+  "stop_at": "PACING",
+  "total_duration_s": 191.917,
+  "step_checks_count": 15,
+  "instrument_checks_count": 59,
+  "violations": [],
+  "mid_animation_step_overlap_violations": [],
+  "mid_animation_instrument_card_violations": [],
+  "instrument_behind_card_events": [
+    {
+      "step": "B2",
+      "stage": "roller_mid_move",
+      "t": 58.35,
+      "instrument": "roller",
+      "card": "Given",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    }
+  ],
+  "per_beat_holds_s": {
+    "INTRO_QUESTION": 24.8,
+    "INTRO_GIVEN": 11.2,
+    "B1": 3.0,
+    "B2": 11.0,
+    "B4": 4.0,
+    "B5": 9.333,
+    "B6": 5.333,
+    "B3-\u03b8": 4.0,
+    "B3-\u03c6": 4.0,
+    "B7": 5.667,
+    "SLIDE_A": 34.75,
+    "SLIDE_B": 6.0,
+    "SLIDE_C": 5.0
+  }
+}

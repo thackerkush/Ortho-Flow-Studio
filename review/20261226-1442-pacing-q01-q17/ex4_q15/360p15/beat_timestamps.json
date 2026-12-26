@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.1",
+  "problem_id": "ex4_q15",
+  "total_duration_s": 202.933,
+  "beats": [
+    {
+      "id": "INTRO_QUESTION",
+      "start": 0.0,
+      "end": 35.0,
+      "anim_dur": 1.0,
+      "hold": 34.0
+    },
+    {
+      "id": "INTRO_GIVEN",
+      "start": 35.0,
+      "end": 47.0,
+      "anim_dur": 0.8,
+      "hold": 11.2
+    },
+    {
+      "id": "B1",
+      "start": 48.6,
+      "end": 54.4,
+      "anim_dur": 2.8,
+      "hold": 3.0,
+      "mid_transition_t": 48.775,
+      "mid_draw_t": 49.3
+    },
+    {
+      "id": "B2",
+      "start": 54.4,
+      "end": 80.067,
+      "anim_dur": 14.667,
+      "hold": 11.0,
+      "mid_transition_t": 54.667,
+      "mid_draw_t": 55.258
+    },
+    {
+      "id": "B3-\u03b8",
+      "start": 80.067,
+      "end": 97.467,
+      "anim_dur": 10.067,
+      "hold": 7.333,
+      "mid_transition_t": 80.333,
+      "mid_draw_t": 81.525
+    },
+    {
+      "id": "B4",
+      "start": 97.467,
+      "end": 113.333,
+      "anim_dur": 9.534,
+      "hold": 6.333,
+      "mid_transition_t": 97.733,
+      "mid_draw_t": 98.3
+    },
+    {
+      "id": "B5",
+      "start": 113.333,
+      "end": 120.733,
+      "anim_dur": 2.733,
+      "hold": 4.667,
+      "mid_transition_t": 113.6,
+      "mid_draw_t": 114.167
+    },
+    {
+      "id": "B3-\u03c6",
+      "start": 120.733,
+      "end": 138.867,
+      "anim_dur": 10.466,
+      "hold": 7.667,
+      "mid_transition_t": 121.0,
+      "mid_draw_t": 121.492
+    },
+    {
+      "id": "B7",
+      "start": 138.867,
+      "end": 154.133,
+      "anim_dur": 9.6,
+      "hold": 5.667,
+      "mid_transition_t": 139.133,
+      "mid_draw_t": 139.7
+    },
+    {
+      "id": "SLIDE_A",
+      "start": 154.083,
+      "end": 189.133,
+      "anim_dur": 0.8,
+      "hold": 34.25
+    },
+    {
+      "id": "SLIDE_B",
+      "start": 189.133,
+      "end": 196.533,
+      "anim_dur": 1.4,
+      "hold": 6.0
+    },
+    {
+      "id": "SLIDE_C",
+      "start": 196.533,
+      "end": 202.933,
+      "anim_dur": 1.4,
+      "hold": 5.0
+    }
+  ]
+}

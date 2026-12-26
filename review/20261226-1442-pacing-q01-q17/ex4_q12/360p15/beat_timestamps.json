@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.1",
+  "problem_id": "ex4_q12",
+  "total_duration_s": 168.2,
+  "beats": [
+    {
+      "id": "INTRO_QUESTION",
+      "start": 0.0,
+      "end": 14.6,
+      "anim_dur": 1.0,
+      "hold": 13.6
+    },
+    {
+      "id": "INTRO_GIVEN",
+      "start": 14.6,
+      "end": 24.6,
+      "anim_dur": 0.8,
+      "hold": 9.2
+    },
+    {
+      "id": "B1",
+      "start": 26.2,
+      "end": 32.0,
+      "anim_dur": 2.8,
+      "hold": 3.0,
+      "mid_transition_t": 26.375,
+      "mid_draw_t": 26.9
+    },
+    {
+      "id": "B2",
+      "start": 32.0,
+      "end": 40.933,
+      "anim_dur": 4.6,
+      "hold": 4.333,
+      "mid_transition_t": 32.267,
+      "mid_draw_t": 32.858
+    },
+    {
+      "id": "B3-\u03b8",
+      "start": 40.933,
+      "end": 52.467,
+      "anim_dur": 6.866,
+      "hold": 4.667,
+      "mid_transition_t": 41.2,
+      "mid_draw_t": 41.717
+    },
+    {
+      "id": "B3-\u03c6",
+      "start": 52.467,
+      "end": 64.0,
+      "anim_dur": 6.866,
+      "hold": 4.667,
+      "mid_transition_t": 52.733,
+      "mid_draw_t": 53.25
+    },
+    {
+      "id": "B4",
+      "start": 64.0,
+      "end": 73.0,
+      "anim_dur": 5.0,
+      "hold": 4.0,
+      "mid_transition_t": 64.267,
+      "mid_draw_t": 65.483
+    },
+    {
+      "id": "B5",
+      "start": 73.0,
+      "end": 94.2,
+      "anim_dur": 9.533,
+      "hold": 11.667,
+      "mid_transition_t": 73.267,
+      "mid_draw_t": 73.858
+    },
+    {
+      "id": "B6",
+      "start": 94.2,
+      "end": 106.333,
+      "anim_dur": 7.466,
+      "hold": 4.667,
+      "mid_transition_t": 94.467,
+      "mid_draw_t": 96.233
+    },
+    {
+      "id": "B7",
+      "start": 106.333,
+      "end": 121.6,
+      "anim_dur": 9.6,
+      "hold": 5.667,
+      "mid_transition_t": 106.6,
+      "mid_draw_t": 107.167
+    },
+    {
+      "id": "SLIDE_A",
+      "start": 121.6,
+      "end": 154.4,
+      "anim_dur": 0.8,
+      "hold": 32.0
+    },
+    {
+      "id": "SLIDE_B",
+      "start": 154.4,
+      "end": 161.8,
+      "anim_dur": 1.4,
+      "hold": 6.0
+    },
+    {
+      "id": "SLIDE_C",
+      "start": 161.8,
+      "end": 168.2,
+      "anim_dur": 1.4,
+      "hold": 5.0
+    }
+  ]
+}

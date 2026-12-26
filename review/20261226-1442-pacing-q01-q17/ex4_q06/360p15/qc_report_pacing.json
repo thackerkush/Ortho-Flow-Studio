@@ -1,0 +1,108 @@
+{
+  "problem_id": "ex4_q06",
+  "stop_at": "PACING",
+  "total_duration_s": 189.533,
+  "step_checks_count": 15,
+  "instrument_checks_count": 51,
+  "violations": [],
+  "mid_animation_step_overlap_violations": [],
+  "mid_animation_instrument_card_violations": [],
+  "instrument_behind_card_events": [
+    {
+      "step": "B4",
+      "stage": "roller_target",
+      "t": 86.0,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "B4",
+      "stage": "roller_target",
+      "t": 86.0,
+      "instrument": "roller",
+      "card": "STEPS_TEXT",
+      "inst_max_z": 12.0,
+      "card_min_z": 17.0
+    },
+    {
+      "step": "B6",
+      "stage": "roller_target",
+      "t": 118.6,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "B6",
+      "stage": "roller_target",
+      "t": 118.6,
+      "instrument": "roller",
+      "card": "STEPS_TEXT",
+      "inst_max_z": 12.0,
+      "card_min_z": 17.0
+    },
+    {
+      "step": "B6",
+      "stage": "roller_mid_move",
+      "t": 120.333,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "B7",
+      "stage": "roller_target",
+      "t": 127.733,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "B7",
+      "stage": "roller_target",
+      "t": 127.733,
+      "instrument": "roller",
+      "card": "STEPS_TEXT",
+      "inst_max_z": 12.0,
+      "card_min_z": 17.0
+    },
+    {
+      "step": "B7",
+      "stage": "roller_mid_move",
+      "t": 129.6,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "B7",
+      "stage": "roller_mid_move",
+      "t": 129.6,
+      "instrument": "roller",
+      "card": "RESULT",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    }
+  ],
+  "per_beat_holds_s": {
+    "INTRO_QUESTION": 25.6,
+    "INTRO_GIVEN": 11.2,
+    "B1": 3.0,
+    "B2": 5.0,
+    "B3-\u03b8": 4.667,
+    "B3-\u03c6": 4.667,
+    "B4": 4.0,
+    "B5": 11.667,
+    "B6": 4.667,
+    "B7": 5.667,
+    "SLIDE_A": 32.5,
+    "SLIDE_B": 6.0,
+    "SLIDE_C": 5.0
+  }
+}

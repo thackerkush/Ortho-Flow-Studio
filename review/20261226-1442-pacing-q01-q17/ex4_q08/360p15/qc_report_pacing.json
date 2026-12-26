@@ -1,0 +1,135 @@
+{
+  "problem_id": "ex4_q08",
+  "stop_at": "PACING",
+  "total_duration_s": 191.2,
+  "step_checks_count": 15,
+  "instrument_checks_count": 58,
+  "violations": [],
+  "mid_animation_step_overlap_violations": [],
+  "mid_animation_instrument_card_violations": [],
+  "instrument_behind_card_events": [
+    {
+      "step": "B3-T2",
+      "stage": "roller_target",
+      "t": 55.267,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "B3-T2",
+      "stage": "roller_target",
+      "t": 55.267,
+      "instrument": "roller",
+      "card": "STEPS_TEXT",
+      "inst_max_z": 12.0,
+      "card_min_z": 17.0
+    },
+    {
+      "step": "B3-T2",
+      "stage": "roller_mid_move",
+      "t": 57.0,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "B3-T2",
+      "stage": "roller_mid_move",
+      "t": 57.0,
+      "instrument": "roller",
+      "card": "STEPS_TEXT",
+      "inst_max_z": 12.0,
+      "card_min_z": 17.0
+    },
+    {
+      "step": "B3-T2",
+      "stage": "roller_target",
+      "t": 57.0,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "B3-T2",
+      "stage": "roller_target",
+      "t": 57.0,
+      "instrument": "roller",
+      "card": "STEPS_TEXT",
+      "inst_max_z": 12.0,
+      "card_min_z": 17.0
+    },
+    {
+      "step": "B3-T2",
+      "stage": "roller_mid_move",
+      "t": 58.867,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "B4",
+      "stage": "roller_target",
+      "t": 80.733,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "B6",
+      "stage": "roller_target",
+      "t": 103.8,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "B6",
+      "stage": "roller_target",
+      "t": 103.8,
+      "instrument": "roller",
+      "card": "STEPS_TEXT",
+      "inst_max_z": 12.0,
+      "card_min_z": 17.0
+    },
+    {
+      "step": "B7",
+      "stage": "roller_target",
+      "t": 128.4,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "B7",
+      "stage": "roller_target",
+      "t": 128.4,
+      "instrument": "roller",
+      "card": "STEPS_TEXT",
+      "inst_max_z": 12.0,
+      "card_min_z": 17.0
+    }
+  ],
+  "per_beat_holds_s": {
+    "INTRO_QUESTION": 22.4,
+    "INTRO_GIVEN": 10.8,
+    "B1": 3.0,
+    "B2": 5.0,
+    "B3-T2": 9.0,
+    "B4": 5.0,
+    "B5": 7.667,
+    "B6": 2.0,
+    "B3-\u03b8": 7.667,
+    "B7": 5.667,
+    "SLIDE_A": 33.5,
+    "SLIDE_B": 6.0,
+    "SLIDE_C": 5.0
+  }
+}

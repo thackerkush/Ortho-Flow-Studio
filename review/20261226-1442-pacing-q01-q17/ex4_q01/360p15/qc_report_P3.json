@@ -1,0 +1,47 @@
+{
+  "problem_id": "ex4_q01",
+  "stop_at": "P3",
+  "label_count": 6,
+  "label_texts": {
+    "Given": "GIVEN(Ex.4Q1)A:30mmaboveHP25mminfrontofVP",
+    "X": "X",
+    "Y": "Y",
+    "a'": "a'",
+    "dim_a_z": "30"
+  },
+  "min_clearance_mm": 2.15,
+  "min_label_label_mm": 14.582,
+  "min_label_stroke_mm": 2.15,
+  "violations": [],
+  "warnings": [],
+  "label_label_violations": [],
+  "label_stroke_violations": [],
+  "semantic_violations": [],
+  "angle_leader_violations": [],
+  "arc_arc_gap_violations": [],
+  "label_side_violations": [],
+  "label_text_violations": [],
+  "angle_placement_violations": [],
+  "label_arc_distance_violations": [],
+  "point_label_association_violations": [],
+  "segment_tag_association_violations": [],
+  "dim_alignment_violations": [],
+  "tight_cell_notes": [],
+  "masked_pairs": [],
+  "arc_stagger": {},
+  "instrument_overlaps": [],
+  "locus_regression_violations": [],
+  "angle_label_fallbacks": [],
+  "line_class_check": {
+    "hb_4_0": [],
+    "two_h_1_5_continuous": [
+      "XY (2.0, #1E293B)",
+      "proj_a (1.5, #64748B)",
+      "ext_a_z (1.5, #64748B)",
+      "dim_a_z (dim)"
+    ],
+    "dash_dot_1_5_loci": [],
+    "dashed_3_0_hidden": []
+  },
+  "result_box_corner": "none"
+}

@@ -1,0 +1,73 @@
+{
+  "problem_id": "ex4_q16",
+  "stop_at": "PACING",
+  "total_duration_s": 185.267,
+  "step_checks_count": 17,
+  "instrument_checks_count": 54,
+  "violations": [],
+  "mid_animation_step_overlap_violations": [],
+  "mid_animation_instrument_card_violations": [],
+  "instrument_behind_card_events": [
+    {
+      "step": "B3-T2",
+      "stage": "roller_mid_move",
+      "t": 74.867,
+      "instrument": "roller",
+      "card": "Given",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "B4",
+      "stage": "roller_target",
+      "t": 88.6,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "B4",
+      "stage": "roller_target",
+      "t": 88.6,
+      "instrument": "roller",
+      "card": "STEPS_TEXT",
+      "inst_max_z": 12.0,
+      "card_min_z": 17.0
+    },
+    {
+      "step": "B5",
+      "stage": "roller_mid_move",
+      "t": 95.067,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "B6",
+      "stage": "roller_mid_move",
+      "t": 103.133,
+      "instrument": "roller",
+      "card": "Given",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    }
+  ],
+  "per_beat_holds_s": {
+    "INTRO_QUESTION": 23.6,
+    "INTRO_GIVEN": 8.8,
+    "B1": 3.0,
+    "B2": 4.333,
+    "B3-\u03b1": 4.667,
+    "B3-T2": 9.0,
+    "B4": 4.0,
+    "B5": 3.0,
+    "B6": 2.0,
+    "B3-\u03b8": 7.667,
+    "B7": 5.667,
+    "SLIDE_A": 32.25,
+    "SLIDE_B": 6.0,
+    "SLIDE_C": 5.0
+  }
+}
