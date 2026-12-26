@@ -270,6 +270,8 @@
       "protractor": 10,
       "rim_compass": 11,
       "roller": 12,
+      "inset": 13,
+      "cards": 16,
       "backdrop": 20,
       "slides": 21
     },
@@ -292,6 +294,9 @@
     "intro_given_fade": 0.8,
     "intro_dock": 1.0,
     "step_transition": 0.45,
+    "step_first_fade_in": 0.35,
+    "step_fade_out": 0.25,
+    "step_fade_in": 0.25,
     "move_roller": 0.65,
     "park_roller": 0.55,
     "active_stroke_draw": 0.85,
@@ -301,6 +306,16 @@
     "end_slide_a_wait": 3.2,
     "end_slide_b_wait": 2.8,
     "end_slide_c_wait": 2.2,
+    "reading_holds": {
+      "intro_min_s": 4.0,
+      "intro_wps": 2.5,
+      "step_min_s": 2.0,
+      "step_wps": 3.0,
+      "slide_a_min_s": 8.0,
+      "slide_a_wps": 4.0,
+      "slide_b_min_s": 6.0,
+      "slide_c_min_s": 5.0
+    },
     "wait_defaults": {
       "B1": 1.5,
       "B2": 1.2,

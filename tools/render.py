@@ -170,6 +170,39 @@ def run_proc_with_peak_ram(cmd: list[str], env: dict[str, str], check: bool = Tr
     return ret, peak_mb, includes_children
 
 
+def build_pacing_contact_sheet(mp4_path: Path, beats_path: Path, out_path: Path) -> Path:
+    """Extract real video frames (intro, per-step mid-trans & mid-draw, end slides) into a contact sheet."""
+    import tempfile
+
+    payload = json.loads(beats_path.read_text(encoding="utf-8"))
+    beats = payload.get("beats", [])
+    dur = probe_duration(mp4_path) or float(payload.get("total_duration_s", 0.0))
+    samples: list[tuple[str, float]] = []
+    for b in beats:
+        bid = str(b["id"])
+        st = float(b["start"])
+        en = float(b["end"])
+        ho = float(b["hold"])
+        if bid in ("INTRO_QUESTION", "INTRO_GIVEN", "SLIDE_A", "SLIDE_B", "SLIDE_C"):
+            samples.append((f"{bid} (h={ho:.1f}s)", min(max(0.0, dur - 0.1), max(st, en - 0.5 * ho))))
+        else:
+            if "mid_transition_t" in b:
+                samples.append((f"{bid} mid-trans", min(max(0.0, dur - 0.1), float(b["mid_transition_t"]))))
+            if "mid_draw_t" in b:
+                samples.append((f"{bid} mid-draw", min(max(0.0, dur - 0.1), float(b["mid_draw_t"]))))
+            samples.append((f"{bid} hold (h={ho:.1f}s)", min(max(0.0, dur - 0.1), max(st, en - 0.5 * ho))))
+
+    extracted: list[tuple[str, Path]] = []
+    with tempfile.TemporaryDirectory() as td:
+        for i, (lbl, t_s) in enumerate(samples):
+            frame_p = Path(td) / f"f_{i:03d}.png"
+            cmd = ["ffmpeg", "-y", "-ss", f"{t_s:.3f}", "-i", str(mp4_path), "-frames:v", "1", "-q:v", "2", str(frame_p)]
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            if res.returncode == 0 and frame_p.exists():
+                extracted.append((f"{lbl} @{t_s:.1f}s", frame_p))
+        return build_contact_sheet(extracted, out_path)
+
+
 def probe_duration(media_path: Path) -> float | None:
     """Return stream/format duration in seconds via ffprobe, or None on error."""
     res = subprocess.run(
@@ -315,6 +348,16 @@ def main() -> int:
             print(f"Video: {target_mp4}")
             if probe.returncode == 0:
                 print(probe.stdout.strip())
+            beats_path = out_dir / "beat_timestamps.json"
+            if beats_path.exists():
+                bdata = json.loads(beats_path.read_text(encoding="utf-8"))
+                holds_str = ", ".join(f"{b['id']}={b['hold']}s" for b in bdata.get("beats", []))
+                vd = probe_duration(target_mp4)
+                print(f"Pacing {verified['id']}: duration={vd:.2f}s | holds: {holds_str}" if vd is not None else f"Pacing {verified['id']}: holds: {holds_str}")
+                if args.contact_sheet:
+                    pcs_path = out_dir / f"{q_tag}_pacing_contact_sheet.png"
+                    build_pacing_contact_sheet(target_mp4, beats_path, pcs_path)
+                    print(f"Pacing contact sheet: {pcs_path}")
 
     elapsed = time.perf_counter() - t0
     ram_scope = "incl_children(ffmpeg)" if ram_includes_children else "manim_proc_only(child_ffmpeg_excluded)"

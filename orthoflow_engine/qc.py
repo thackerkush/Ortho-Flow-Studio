@@ -285,15 +285,128 @@ def check_locus_regression(
 
 
 def write_beat_timestamps(out_dir: Path, problem_id: str, beats: list[dict[str, object]]) -> Path:
-    """Write `beat_timestamps.json` (`schema_version`, per-beat `id`, `start`, `end`, `hold`)."""
+    """Write `beat_timestamps.json` (`schema_version`, per-beat `id`, `start`, `end`, `hold`, plus mid timestamps)."""
+    total_dur = round(float(beats[-1]["end"]), 3) if beats else 0.0
     payload = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "problem_id": problem_id,
+        "total_duration_s": total_dur,
         "beats": beats,
     }
     target = out_dir / "beat_timestamps.json"
     target.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return target
+
+
+def _mob_visible(mob) -> bool:
+    """Return True if any submobject has fill or stroke opacity > 0.01."""
+    for m in mob.get_family():
+        fo = float(getattr(m, "get_fill_opacity", lambda: 0.0)())
+        so = float(getattr(m, "get_stroke_opacity", lambda: 0.0)())
+        if fo > 0.01 or so > 0.01:
+            return True
+    return False
+
+
+class MidAnimationQC:
+    """Records mid-draw instrument-vs-card z-order checks and mid-transition step-text checks."""
+
+    def __init__(self, scene, get_cards: Callable[[], list[tuple[str, object]]]) -> None:
+        self.scene = scene
+        self.get_cards = get_cards
+        self.step_overlap_violations: list[dict[str, object]] = []
+        self.instrument_card_violations: list[dict[str, object]] = []
+        self.instrument_behind_card_events: list[dict[str, object]] = []
+        self.step_checks_count = 0
+        self.instrument_checks_count = 0
+        self.current_step_id: str | None = None
+        self.step_mid_transition_t: dict[str, float] = {}
+        self.step_mid_draw_t: dict[str, float] = {}
+        self._instrument_mid_t: dict[str, float] = {}
+
+    def begin_step(self, step_id: str) -> None:
+        self.current_step_id = step_id
+
+    def record_mid_transition(self, step_id: str, t_s: float) -> None:
+        self.step_mid_transition_t[step_id] = round(float(t_s), 3)
+
+    def note_instrument_draw(self, start_t: float, end_t: float) -> None:
+        if self.current_step_id and self.current_step_id not in self._instrument_mid_t:
+            self._instrument_mid_t[self.current_step_id] = round(0.5 * (start_t + end_t), 3)
+
+    def finalize_step_mid_draw(self, step_id: str, draw_start_t: float, draw_end_t: float) -> float:
+        t_val = self._instrument_mid_t.get(step_id)
+        if t_val is None:
+            t_val = round(0.5 * (draw_start_t + draw_end_t), 3)
+        self.step_mid_draw_t[step_id] = t_val
+        return t_val
+
+    def check_step_texts(self, step_mobs: list[object], stage: str) -> int:
+        """Fail if more than one step-text group is simultaneously present and visible."""
+        self.step_checks_count += 1
+        top = set(self.scene.mobjects)
+        visible_steps = [m for m in step_mobs if m in top and _mob_visible(m)]
+        if len(visible_steps) > 1:
+            self.step_overlap_violations.append({
+                "step": self.current_step_id,
+                "stage": stage,
+                "t": round(float(getattr(self.scene, "time", 0.0)), 3),
+                "visible_step_count": len(visible_steps),
+            })
+        return len(visible_steps)
+
+    def check_instrument_vs_cards(self, inst_mob, inst_name: str, stage: str = "active") -> None:
+        """Verify cards always render strictly above any overlapping instrument (roller/protractor/compass)."""
+        if inst_mob is None:
+            return
+        self.instrument_checks_count += 1
+        inst_max_z = max((float(m.z_index) for m in inst_mob.get_family()), default=float(inst_mob.z_index))
+        for card_name, card_mob in self.get_cards():
+            if card_mob is None:
+                continue
+            if bbox_clearance_units(inst_mob, card_mob) <= 0.0:
+                card_min_z = min((float(m.z_index) for m in card_mob.get_family()), default=float(card_mob.z_index))
+                entry = {
+                    "step": self.current_step_id,
+                    "stage": stage,
+                    "t": round(float(getattr(self.scene, "time", 0.0)), 3),
+                    "instrument": inst_name,
+                    "card": card_name,
+                    "inst_max_z": inst_max_z,
+                    "card_min_z": card_min_z,
+                }
+                if inst_max_z >= card_min_z:
+                    self.instrument_card_violations.append(entry)
+                else:
+                    self.instrument_behind_card_events.append(entry)
+
+    def check_compass_sweep(self, comp_mob, pivot: np.ndarray, sweep_rad: float) -> None:
+        """Check compass at start, midpoint, and end of its sweep against all UI cards."""
+        for frac, stg in ((0.0, "compass_start"), (0.5, "compass_mid"), (1.0, "compass_end")):
+            probe = comp_mob.copy().rotate(sweep_rad * frac, about_point=pivot)
+            self.check_instrument_vs_cards(probe, "compass", stage=stg)
+
+    def write_pacing_report(self, out_dir: Path, problem_id: str, beats: list[dict[str, object]]) -> Path:
+        """Write `qc_report_pacing.json` and raise on any mid-animation violation."""
+        all_viols = self.step_overlap_violations + self.instrument_card_violations
+        total_dur = round(float(beats[-1]["end"]), 3) if beats else 0.0
+        report = {
+            "problem_id": problem_id,
+            "stop_at": "PACING",
+            "total_duration_s": total_dur,
+            "step_checks_count": self.step_checks_count,
+            "instrument_checks_count": self.instrument_checks_count,
+            "violations": all_viols,
+            "mid_animation_step_overlap_violations": self.step_overlap_violations,
+            "mid_animation_instrument_card_violations": self.instrument_card_violations,
+            "instrument_behind_card_events": self.instrument_behind_card_events,
+            "per_beat_holds_s": {str(b["id"]): b["hold"] for b in beats},
+        }
+        target = out_dir / "qc_report_pacing.json"
+        target.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        if all_viols:
+            raise RuntimeError(f"Mid-animation pacing QC failed for {problem_id}: {all_viols}")
+        return target
 
 
 ALLOWED_MASK_PREFIXES = ("proj_", "ref_", "compass_arc_", "tl_cut_arc_")

@@ -75,6 +75,25 @@ def check_tokens_and_profiles(errors: list[str]) -> dict:
         errors.append("style_tokens: layout.label_clearance_min_mm must be >= 2.0")
     if int(tokens["layout"]["scene_z_order"].get("dots", 0)) < 6:
         errors.append("style_tokens: scene_z_order.dots must be >= 6")
+    sz = tokens["layout"]["scene_z_order"]
+    if int(sz.get("cards", 0)) <= max(int(sz.get("protractor", 0)), int(sz.get("rim_compass", 0)), int(sz.get("roller", 0))):
+        errors.append("style_tokens: scene_z_order.cards must be strictly above protractor, rim_compass, and roller")
+    if int(sz.get("cards", 0)) + 1 >= int(sz.get("backdrop", 0)):
+        errors.append("style_tokens: scene_z_order.cards + 1 must be strictly below backdrop")
+    rh = tokens["timings"].get("reading_holds", {})
+    for rk, op, limit in (
+        ("intro_min_s", ">=", 4.0),
+        ("intro_wps", "<=", 2.5),
+        ("step_min_s", ">=", 2.0),
+        ("step_wps", "<=", 3.0),
+        ("slide_a_min_s", ">=", 8.0),
+        ("slide_a_wps", "<=", 4.0),
+        ("slide_b_min_s", ">=", 6.0),
+        ("slide_c_min_s", ">=", 5.0),
+    ):
+        val = float(rh.get(rk, -1.0 if op == ">=" else 999.0))
+        if (op == ">=" and val < limit) or (op == "<=" and val > limit):
+            errors.append(f"style_tokens: timings.reading_holds.{rk}={val} violates {op} {limit}")
     z = tokens["layout"]["z_order"]
     if not (z["lines_arcs"] < z["instruments"] < z["dots"] < z["halo_labels"] < z["locus_labels"] < z["cards"]):
         errors.append("style_tokens: z_order must satisfy lines < instruments < dots < halo_labels < locus_labels < cards")
@@ -269,6 +288,8 @@ def check_qc_reports(errors: list[str]) -> tuple[int, list[dict], list[dict]]:
             "point_label_association_violations",
             "segment_tag_association_violations",
             "dim_alignment_violations",
+            "mid_animation_step_overlap_violations",
+            "mid_animation_instrument_card_violations",
         ):
             vals = rep.get(key) or []
             if vals:

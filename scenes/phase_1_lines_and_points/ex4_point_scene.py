@@ -38,6 +38,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from orthoflow_engine import (  # noqa: E402
+    MidAnimationQC,
     RollerController,
     StepCardManager,
     aabb_to_segments_mm,
@@ -49,6 +50,7 @@ from orthoflow_engine import (  # noqa: E402
     draw_active_stroke,
     export_and_qc,
     extract_segments_from_mobject,
+    format_given_summary,
     load_tokens,
     make_point_dot,
     make_text,
@@ -177,9 +179,8 @@ def _build_quadrant_inset(dot_dir: list[float], highlight: list[str], tok: dict)
     Quadrants: I top-right, II top-left, III bottom-left, IV bottom-right.
     """
     col = tok["colors"]
-    # Keep inset strictly below scene_z_order.backdrop so Slide A/B cover it cleanly
-    z_backdrop = int(tok["layout"]["scene_z_order"]["backdrop"])
-    z_inset_bg = z_backdrop - 4
+    # Keep inset strictly above instruments (10..12) and below cards (16..17) / backdrop (20)
+    z_inset_bg = int(tok["layout"]["scene_z_order"].get("inset", 13))
     q_size = 0.72
     pad_x = 0.30
     pad_y = 0.24
@@ -331,7 +332,6 @@ class Ex4PointScene(Scene):
 
         extent = verified["layout"]["extent_mm"]
         vspan = float(extent["ymax"]) - float(extent["ymin"])
-        roller = RollerController(self, scale, vspan)
 
         labels_tracked: list[tuple[str, object]] = []
         strokes_tracked: dict[str, tuple[object, str | None]] = {}
@@ -341,31 +341,54 @@ class Ex4PointScene(Scene):
         hb_items: list[str] = []
         geometry_for_overlap: list[object] = []
         result_box_corner = "none"
+        result_group_ref: list[object | None] = [None]
         active_inset: VGroup | None = None
         beats: list[dict[str, object]] = []
-        t_cursor = 0.0
 
         def record_beat(beat_id: str, anim_dur: float, hold_dur: float) -> None:
-            nonlocal t_cursor
-            beats.append({
+            end_t = float(self.time)
+            start_t = max(0.0, end_t - anim_dur - hold_dur)
+            entry: dict[str, object] = {
                 "id": beat_id,
-                "start": round(t_cursor, 3),
-                "end": round(t_cursor + anim_dur + hold_dur, 3),
+                "start": round(start_t, 3),
+                "end": round(end_t, 3),
+                "anim_dur": round(anim_dur, 3),
                 "hold": round(hold_dur, 3),
-            })
-            t_cursor += anim_dur + hold_dur
+            }
+            if beat_id in mid_qc.step_mid_transition_t:
+                entry["mid_transition_t"] = mid_qc.step_mid_transition_t[beat_id]
+            if beat_id in mid_qc.step_mid_draw_t:
+                entry["mid_draw_t"] = mid_qc.step_mid_draw_t[beat_id]
+            beats.append(entry)
 
         reg_label = lambda name, mob: (labels_tracked.append((name, mob)), mob)[1]
         unreg_label = lambda name: labels_tracked.__setitem__(slice(None), [(n, obj) for n, obj in labels_tracked if n != name])
 
         title_lbl, q_card, given_intro, given_txt = build_intro_cards(verified)
-        step_mgr = StepCardManager(self, len(steps), reg_label, unreg_label)
+
+        def _ui_cards_now() -> list[tuple[str, object]]:
+            cards: list[tuple[str, object]] = [("Given", given_intro), ("STEPS", step_mgr.box)]
+            if step_mgr.content_mob is not None:
+                cards.append(("STEPS_TEXT", step_mgr.content_mob))
+            if result_group_ref[0] is not None:
+                cards.append(("RESULT", result_group_ref[0]))
+            if active_inset is not None:
+                cards.append(("INSET", active_inset))
+            return cards
+
+        mid_qc = MidAnimationQC(self, _ui_cards_now)
+        roller = RollerController(self, scale, vspan, mid_qc=mid_qc)
+        step_mgr = StepCardManager(self, len(steps), reg_label, unreg_label, mid_qc=mid_qc)
+        t_q0 = float(self.time)
+        q_hold = beat_hold("INTRO_QUESTION", text=verified["problem_text"])
         self.play(Write(title_lbl), FadeIn(q_card), run_time=1.0)
-        self.wait(beat_hold("INTRO_QUESTION"))
-        record_beat("INTRO_QUESTION", 1.0, beat_hold("INTRO_QUESTION"))
+        self.wait(q_hold)
+        record_beat("INTRO_QUESTION", float(self.time) - t_q0 - q_hold, q_hold)
+        t_g0 = float(self.time)
+        g_hold = beat_hold("INTRO_GIVEN", text=format_given_summary(verified))
         self.play(FadeIn(given_intro), run_time=0.8)
-        self.wait(beat_hold("INTRO_GIVEN"))
-        record_beat("INTRO_GIVEN", 0.8, beat_hold("INTRO_GIVEN"))
+        self.wait(g_hold)
+        record_beat("INTRO_GIVEN", float(self.time) - t_g0 - g_hold, g_hold)
         self.play(FadeOut(title_lbl, q_card), run_time=0.6)
         self.play(
             given_intro.animate.scale(float(tok["card_presets"]["given"]["scale"])).to_corner(
@@ -376,12 +399,6 @@ class Ex4PointScene(Scene):
         )
         reg_label("Given", given_txt)
         geometry_for_overlap.extend([given_intro, step_mgr.box])
-
-        def _ui_cards_now() -> list[tuple[str, object]]:
-            cards: list[tuple[str, object]] = [("Given", given_intro), ("STEPS", step_mgr.box)]
-            if active_inset is not None:
-                cards.append(("INSET", active_inset))
-            return cards
 
         def _build_actual_dots() -> dict[str, object]:
             """Include drawn XY/X1Y1 intersection point 'O' if listed in coordinates_mm_xy_relative."""
@@ -426,13 +443,15 @@ class Ex4PointScene(Scene):
             frame_id = str(step["id"])
             step_text = q_steps[frame_id]  # strict lookup, no fallback
 
+            t_step_start = float(self.time)
             # Fade out roller before B7 starts
             if frame_id == "B7" and roller.active is not None:
                 self.play(FadeOut(roller.active), run_time=0.45)
                 roller.active = None
 
-            step_mgr.show_step(step_num, step_text)
-            step_anim_t = 0.45
+            step_mgr.show_step(step_num, step_text, step_id=frame_id)
+            t_draw_start = float(self.time)
+            step_anim_t = 0.0
 
             for act in step["actions"]:
                 op = act["op"]
@@ -514,8 +533,11 @@ class Ex4PointScene(Scene):
                         roller.park(run_time=0.45)
                         step_anim_t += 0.45
                     comp = build_compass_at(piv, frm).set_z_index(int(z_ord["rim_compass"]))
+                    mid_qc.check_compass_sweep(comp, piv, sweep_rad)
+                    t_c0 = float(self.time)
                     self.play(FadeIn(comp), run_time=0.4)
                     self.play(Rotate(comp, angle=sweep_rad, about_point=piv), Create(arc_mob), run_time=0.95)
+                    mid_qc.note_instrument_draw(t_c0 + 0.4, t_c0 + 1.35)
                     self.play(arc_mob.animate.set_stroke(color=s_col, width=s_w), FadeOut(comp), run_time=0.35)
                     step_anim_t += 1.7
                     strokes_tracked[name] = (arc_mob, None)
@@ -570,13 +592,16 @@ class Ex4PointScene(Scene):
                 if active_inset is not None and bbox_clearance_units(result_group, active_inset) < 0.0:
                     result_group.to_corner(DOWN + RIGHT, buff=float(tok["card_presets"]["result"]["buff"]))
                     result_box_corner = "bottom-right"
+                result_group_ref[0] = result_group
                 reg_label("RESULT", result_txt)
                 self.play(FadeIn(result_group), run_time=0.7)
                 step_anim_t += 0.7
 
-            hold = beat_hold(frame_id)
+            t_draw_end = float(self.time)
+            mid_qc.finalize_step_mid_draw(frame_id, t_draw_start, t_draw_end)
+            hold = beat_hold(frame_id, text=step_text)
             self.wait(hold)
-            record_beat(frame_id, step_anim_t, hold)
+            record_beat(frame_id, float(self.time) - t_step_start - hold, hold)
 
             if idx == stop_idx:
                 _run_qc(stop_at)
@@ -596,6 +621,12 @@ class Ex4PointScene(Scene):
             step_mgr,
             stop_at,
             record_beat,
-            on_stop_qc=lambda tag: (_run_qc(tag), write_beat_timestamps(out_dir, verified["id"], beats)),
+            on_stop_qc=lambda tag: (
+                _run_qc(tag),
+                write_beat_timestamps(out_dir, verified["id"], beats),
+                mid_qc.write_pacing_report(out_dir, verified["id"], beats),
+            ),
             on_before_slide_c=_remove_inset_q5,
         )
+        write_beat_timestamps(out_dir, verified["id"], beats)
+        mid_qc.write_pacing_report(out_dir, verified["id"], beats)

@@ -14,6 +14,7 @@ from .tokens import (
     SUPPORTED_ROUTES,
     angle_label_text,
     beat_hold,
+    count_words,
     is_angle_given,
     load_arc_radii,
     load_profiles,
@@ -50,7 +51,7 @@ if TYPE_CHECKING:
         place_roller_along,
     )
     from .labels import check_angle_semantic, place_angle_label_smart, place_point_label_smart, place_segment_label_smart
-    from .qc import check_locus_regression, export_and_qc, write_beat_timestamps
+    from .qc import MidAnimationQC, check_locus_regression, export_and_qc, write_beat_timestamps
     from .slides import StepCardManager, build_intro_cards, build_result_card, play_ending_slides
 
 _LAZY_MAP: dict[str, tuple[str, str]] = {
@@ -85,6 +86,7 @@ _LAZY_MAP: dict[str, tuple[str, str]] = {
     "StepCardManager": (".slides", "StepCardManager"),
     "build_result_card": (".slides", "build_result_card"),
     "play_ending_slides": (".slides", "play_ending_slides"),
+    "MidAnimationQC": (".qc", "MidAnimationQC"),
     "check_locus_regression": (".qc", "check_locus_regression"),
     "write_beat_timestamps": (".qc", "write_beat_timestamps"),
     "export_and_qc": (".qc", "export_and_qc"),
@@ -104,6 +106,7 @@ __all__ = [
     "load_arc_radii",
     "validate_route",
     "beat_hold",
+    "count_words",
     *_LAZY_MAP.keys(),
 ]
 
