@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "problem_id": "ex4_q05",
+  "beats": [
+    {
+      "id": "INTRO_QUESTION",
+      "start": 0.0,
+      "end": 2.2,
+      "hold": 1.2
+    },
+    {
+      "id": "INTRO_GIVEN",
+      "start": 2.2,
+      "end": 4.2,
+      "hold": 1.2
+    },
+    {
+      "id": "B1",
+      "start": 4.2,
+      "end": 8.3,
+      "hold": 1.0
+    },
+    {
+      "id": "C1",
+      "start": 8.3,
+      "end": 18.35,
+      "hold": 0.9
+    },
+    {
+      "id": "C2",
+      "start": 18.35,
+      "end": 28.4,
+      "hold": 0.9
+    },
+    {
+      "id": "C3",
+      "start": 28.4,
+      "end": 38.45,
+      "hold": 0.9
+    },
+    {
+      "id": "B7",
+      "start": 38.45,
+      "end": 47.6,
+      "hold": 2.0
+    },
+    {
+      "id": "SLIDE_A",
+      "start": 47.6,
+      "end": 51.6,
+      "hold": 3.2
+    },
+    {
+      "id": "SLIDE_B",
+      "start": 51.6,
+      "end": 55.8,
+      "hold": 2.8
+    },
+    {
+      "id": "SLIDE_C",
+      "start": 55.8,
+      "end": 59.4,
+      "hold": 2.2
+    }
+  ]
+}
