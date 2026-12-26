@@ -470,6 +470,23 @@ class Ex4PointScene(Scene):
                     f_sz = int(fs["xy_label"]) if name in ("X", "Y", "X1", "Y1") else int(fs["point_label"])
                     t_pos = mm_pt(*act["at"])
                     t_mob = make_text(txt_str, font_size=f_sz).move_to(t_pos)
+                    if name == "X" and "XY" in strokes_tracked:
+                        t_mob.next_to(strokes_tracked["XY"][0].get_start(), LEFT, buff=max(0.14, 2.2 * scale))
+                    elif name == "Y" and "XY" in strokes_tracked:
+                        t_mob.next_to(strokes_tracked["XY"][0].get_end(), RIGHT, buff=max(0.14, 2.2 * scale))
+                    elif name == "X1" and "X1Y1" in strokes_tracked:
+                        t_mob.next_to(strokes_tracked["X1Y1"][0].get_start(), UP, buff=max(0.14, 2.2 * scale))
+                    elif name == "Y1" and "X1Y1" in strokes_tracked:
+                        t_mob.next_to(strokes_tracked["X1Y1"][0].get_end(), DOWN, buff=max(0.14, 2.2 * scale))
+                    else:
+                        all_segs = [s for sm, _ in strokes_tracked.values() for s in extract_segments_from_mobject(sm)]
+                        if all_segs and aabb_to_segments_mm(t_mob, all_segs, scale) < 2.0:
+                            base = t_pos.copy()
+                            for dx_m, dy_m in ((0, 0), (-2, 2), (2, 2), (-2, -2), (2, -2), (-4, 4), (4, 4), (0, -4), (0, 4), (-5, 0), (5, 0)):
+                                cand = base + np.array([dx_m * scale, dy_m * scale, 0.0])
+                                t_mob.move_to(cand)
+                                if aabb_to_segments_mm(t_mob, all_segs, scale) >= 2.0 and all(bbox_clearance_units(t_mob, om) / scale >= 2.0 for _, om in labels_tracked):
+                                    break
                     reg_label(name, t_mob)
                     self.play(Write(t_mob), run_time=0.4)
                     step_anim_t += 0.4
