@@ -1,5 +1,40 @@
 [
   {
+    "id": "ex4_q01",
+    "question": 1,
+    "route": "POINTS",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true
+  },
+  {
+    "id": "ex4_q02",
+    "question": 2,
+    "route": "POINTS",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true
+  },
+  {
+    "id": "ex4_q03",
+    "question": 3,
+    "route": "POINTS",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true
+  },
+  {
+    "id": "ex4_q04",
+    "question": 4,
+    "route": "POINTS",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true
+  },
+  {
+    "id": "ex4_q05",
+    "question": 5,
+    "route": "POINTS",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true
+  },
+  {
     "id": "ex4_q06",
     "question": 6,
     "route": "TL_THETA_PHI",

@@ -215,6 +215,8 @@ class TestEx4Solvers(unittest.TestCase):
         if reports:
             forbidden_re = re.compile(r"\b(a'|b'|a1'|b1'|a2'|b2'|a1|b1|a2|b2|a|b)\b|Locus of b|A:|B:")
             for rp in reports:
+                if rp.name == "qc_report_pacing.json":
+                    continue
                 rep = json.loads(rp.read_text(encoding="utf-8"))
                 self.assertIn("label_texts", rep, f"{rp.name} missing label_texts")
                 for name, txt in rep["label_texts"].items():
@@ -369,6 +371,62 @@ class TestEx4Solvers(unittest.TestCase):
         self.assertIn("def _load_svg(", src)
         self.assertIn("tempfile.TemporaryDirectory(", src)
         self.assertNotIn('SVGMobject(str(ASSETS_DIR', src)
+
+    def test_points_q03_result_lines_not_merged_and_dim_qc(self) -> None:
+        from types import SimpleNamespace
+        from orthoflow_engine.geometry import format_result_lines
+        from orthoflow_engine.qc import check_aligned_dim_labels
+
+        v3 = json.loads((PROBLEMS_DIR / "q03" / "verified.json").read_text(encoding="utf-8"))
+        lines = format_result_lines(v3)
+        self.assertEqual(lines, ["b': 25 mm above XY", "b: on XY", "B: on VP, between quadrants I and II"])
+        # Valid vertical dim (90 deg, left of line, no crossing)
+        ok_lbl = SimpleNamespace(
+            get_center=lambda: (-4.0, 10.0, 0.0),
+            _orthoflow_dim_is_vert=True,
+            _orthoflow_dim_angle_deg=90.0,
+            _orthoflow_dim_anchor=(0.0, 10.0),
+            _orthoflow_dim_name="dim_a",
+        )
+        self.assertEqual(check_aligned_dim_labels([("dim_a", ok_lbl)], {"dim_a": ([(0.0, 0.0, 0.0, 20.0)], None)}), [])
+        # Wrong rotation + wrong side + crossing stroke
+        bad_lbl = SimpleNamespace(
+            get_center=lambda: (4.0, 10.0, 0.0),
+            _orthoflow_dim_is_vert=True,
+            _orthoflow_dim_angle_deg=0.0,
+            _orthoflow_dim_anchor=(0.0, 10.0),
+            _orthoflow_dim_name="dim_a",
+        )
+        viols = check_aligned_dim_labels(
+            [("dim_a", bad_lbl)],
+            {"dim_a": ([(0.0, 0.0, 0.0, 20.0)], None), "blocker": ([(2.0, 0.0, 2.0, 20.0)], None)},
+        )
+        reasons = {v["reason"] for v in viols}
+        self.assertIn("dim_rotation_mismatch", reasons)
+        self.assertIn("vertical_dim_not_left_of_line", reasons)
+        self.assertIn("stroke_between_dim_and_label", reasons)
+
+    def test_pacing_tokens_and_beat_holds(self) -> None:
+        from orthoflow_engine.tokens import beat_hold, load_tokens
+
+        tok = load_tokens()
+        sz = tok["layout"]["scene_z_order"]
+        self.assertGreater(int(sz["cards"]), max(int(sz["protractor"]), int(sz["rim_compass"]), int(sz["roller"])))
+        self.assertLess(int(sz["cards"]) + 1, int(sz["backdrop"]))
+        self.assertEqual(beat_hold("INTRO_QUESTION", text="one two three"), 4.0)
+        self.assertAlmostEqual(beat_hold("INTRO_QUESTION", text=" ".join(["w"] * 25)), 10.0)
+        self.assertEqual(beat_hold("INTRO_QUESTION", text=" ".join(["w"] * 80)), 12.0)
+        self.assertEqual(beat_hold("INTRO_GIVEN", text="short text"), 4.0)
+        self.assertAlmostEqual(beat_hold("INTRO_GIVEN", text=" ".join(["w"] * 12)), 4.8)
+        self.assertEqual(beat_hold("INTRO_GIVEN", text=" ".join(["w"] * 30)), 5.0)
+        self.assertEqual(beat_hold("B1", text="one two"), 2.0)
+        self.assertAlmostEqual(beat_hold("B1", text=" ".join(["w"] * 12)), 4.0)
+        self.assertAlmostEqual(beat_hold("B1", text=" ".join(["w"] * 45)), 15.0)
+        self.assertEqual(beat_hold("SLIDE_A", text="short summary"), 8.0)
+        self.assertAlmostEqual(beat_hold("SLIDE_A", text=" ".join(["w"] * 48)), 12.0)
+        self.assertEqual(beat_hold("SLIDE_A", text=" ".join(["w"] * 160)), 15.0)
+        self.assertGreaterEqual(beat_hold("SLIDE_B"), 6.0)
+        self.assertGreaterEqual(beat_hold("SLIDE_C"), 5.0)
 
 
 if __name__ == "__main__":

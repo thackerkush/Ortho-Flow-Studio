@@ -20,6 +20,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from orthoflow_engine import (  # noqa: E402
+    MidAnimationQC,
     RollerController,
     StepCardManager,
     angle_label_text,
@@ -31,6 +32,7 @@ from orthoflow_engine import (  # noqa: E402
     compute_sheet_transform,
     draw_active_stroke,
     export_and_qc,
+    format_given_summary,
     is_angle_given,
     load_tokens,
     make_aligned_dim,
@@ -108,32 +110,88 @@ class Ex4LineScene(Scene):
         angle_label_fallbacks, angle_placement_violations, hb_items, two_h_items, dash_dot_items, dashed_hidden_items = [], [], [], [], [], []
         tight_cell_notes: list[dict[str, object]] = []
         geometry_for_overlap, temp_dim_mobs, result_box_corner = [], [], "none"
-        beats, t_cursor = [], 0.0
+        result_group_ref: list[object | None] = [None]
+        beats: list[dict[str, object]] = []
+        t_step_ref: dict[str, float] = {"step_start": 0.0, "draw_start": 0.0}
+
+        def _ui_cards_now() -> list[tuple[str, object]]:
+            cards: list[tuple[str, object]] = [("Given", given_intro), ("STEPS", step_mgr.box)]
+            if step_mgr.content_mob is not None:
+                cards.append(("STEPS_TEXT", step_mgr.content_mob))
+            if result_group_ref[0] is not None:
+                cards.append(("RESULT", result_group_ref[0]))
+            return cards
+
+        mid_qc = MidAnimationQC(self, _ui_cards_now)
 
         def record_beat(beat_id: str, anim_dur: float, hold_dur: float) -> None:
-            nonlocal t_cursor
-            beats.append({"id": beat_id, "start": round(t_cursor, 3), "end": round(t_cursor + anim_dur + hold_dur, 3), "hold": round(hold_dur, 3)})
-            t_cursor += anim_dur + hold_dur
+            end_t = float(self.time)
+            start_t = max(0.0, end_t - anim_dur - hold_dur)
+            entry: dict[str, object] = {
+                "id": beat_id,
+                "start": round(start_t, 3),
+                "end": round(end_t, 3),
+                "anim_dur": round(anim_dur, 3),
+                "hold": round(hold_dur, 3),
+            }
+            if beat_id in mid_qc.step_mid_transition_t:
+                entry["mid_transition_t"] = mid_qc.step_mid_transition_t[beat_id]
+            if beat_id in mid_qc.step_mid_draw_t:
+                entry["mid_draw_t"] = mid_qc.step_mid_draw_t[beat_id]
+            beats.append(entry)
 
-        roller = RollerController(self, scale, spans["ymax"] - spans["ymin"])
+        def show_step_tracked(s_num: int, fid: str) -> None:
+            roller.fade_out(run_time=0.35)
+            mid_qc.check_hold_clean(roller.active, strokes_tracked, exported_dots, labels_tracked, step_id=fid, stage="pre_step_change")
+            t_step_ref["step_start"] = float(self.time)
+            step_mgr.show_step(s_num, step_text(fid), step_id=fid)
+            t_step_ref["draw_start"] = float(self.time)
+
+        def wait_step_tracked(fid: str) -> None:
+            roller.fade_out(run_time=0.35)
+            mid_qc.check_hold_clean(roller.active, strokes_tracked, exported_dots, labels_tracked, step_id=fid, stage="hold")
+            mid_qc.finalize_step_mid_draw(fid, t_step_ref["draw_start"], float(self.time))
+            h_s = beat_hold(fid, text=step_text(fid))
+            self.wait(h_s)
+            record_beat(fid, max(0.0, float(self.time) - t_step_ref["step_start"] - h_s), h_s)
+
+        def place_roller_after_prot(prot_mob, ruler_mob, rt: float = 0.8) -> None:
+            ruler_mob.set_z_index(roller.z_roller)
+            ruler_mob._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+            ruler_mob._orthoflow_inst_name = "roller"  # type: ignore[attr-defined]
+            mid_qc.check_instrument_vs_cards(ruler_mob, "roller", stage="roller_after_prot")
+            if roller.active is None:
+                roller.active = ruler_mob
+                self.play(FadeOut(prot_mob), FadeIn(ruler_mob), run_time=rt)
+            else:
+                self.play(FadeOut(prot_mob), Transform(roller.active, ruler_mob), run_time=rt)
+
+        def check_prot_mid(prot_mob) -> None:
+            mid_qc.check_instrument_vs_cards(prot_mob, "protractor", stage="protractor")
+
+        roller = RollerController(self, scale, spans["ymax"] - spans["ymin"], mid_qc=mid_qc)
         reg_label = lambda name, mob: (labels_tracked.append((name, mob)), mob)[1]
         unreg_label = lambda name: labels_tracked.__setitem__(slice(None), [(n, obj) for n, obj in labels_tracked if n != name])
 
         title_lbl, q_card, given_intro, given_txt = build_intro_cards(verified)
-        step_mgr = StepCardManager(self, len(frame_path), reg_label, unreg_label)
+        step_mgr = StepCardManager(self, len(frame_path), reg_label, unreg_label, mid_qc=mid_qc)
+        t_q0 = float(self.time)
+        q_hold = beat_hold("INTRO_QUESTION", text=verified["problem_text"])
         self.play(Write(title_lbl), FadeIn(q_card), run_time=1.0)
-        self.wait(beat_hold("INTRO_QUESTION"))
-        record_beat("INTRO_QUESTION", 1.0, beat_hold("INTRO_QUESTION"))
+        self.wait(q_hold)
+        record_beat("INTRO_QUESTION", max(0.0, float(self.time) - t_q0 - q_hold), q_hold)
+        t_g0 = float(self.time)
+        g_hold = beat_hold("INTRO_GIVEN", text=format_given_summary(verified))
         self.play(FadeIn(given_intro), run_time=0.8)
-        self.wait(beat_hold("INTRO_GIVEN"))
-        record_beat("INTRO_GIVEN", 0.8, beat_hold("INTRO_GIVEN"))
+        self.wait(g_hold)
+        record_beat("INTRO_GIVEN", max(0.0, float(self.time) - t_g0 - g_hold), g_hold)
         self.play(FadeOut(title_lbl, q_card), run_time=0.6)
         self.play(given_intro.animate.scale(float(tok["card_presets"]["given"]["scale"])).to_corner(UP + LEFT, buff=float(lay["card_corner_buff"])), FadeIn(step_mgr.box), run_time=1.0)
         reg_label("Given", given_txt)
         geometry_for_overlap.extend([given_intro, step_mgr.box])
 
         def run_b3(step_num: int, sym: str, ang_val: float, ang_deg: float, c_ref: tuple[float, float], pt_ref: np.ndarray, k_ref: str, pt_tl: np.ndarray, c_tl: tuple[float, float], k_tl: str, has_r: bool, ref_mob: Line, ref_key: str, tl_mob: Line, tl_key: str, arc_mob: Arc, arc_key: str, dim_key: str, dim_off: float, flip_s: bool, lbl_off: np.ndarray, show_dim: bool = True) -> None:
-            step_mgr.show_step(step_num, step_text(f"B3-{sym}"))
+            show_step_tracked(step_num, f"B3-{sym}")
             dot_tl = make_point_dot(pt_tl, str(col["points"]["tl_endpoints"]), radius=0.056)
             exported_dots[k_tl] = dot_tl
             lbl_tl = reg_label(k_tl, make_text(k_tl, font_size=int(fs["point_label"])).move_to(pt_tl + lbl_off))
@@ -159,6 +217,9 @@ class Ex4LineScene(Scene):
             roller.park(run_time=0.5)
             prot_r = float(tok["radii"]["protractor_default"])
             prot = build_protractor(radius=prot_r, downward=(ang_deg < 0)).shift(pt_ref).set_z_index(int(z_ord["protractor"]))
+            prot._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+            prot._orthoflow_inst_name = "protractor"  # type: ignore[attr-defined]
+            check_prot_mid(prot)
             t_dir = np.array([math.cos(math.radians(ang_deg)), math.sin(math.radians(ang_deg)), 0.0])
             rim_pt = pt_ref + t_dir * prot_r
             rim_tick = Line(rim_pt - t_dir * 0.10, rim_pt + t_dir * 0.08, stroke_width=2.8, color=str(col["accent"])).set_z_index(int(z_ord["rim_compass"]))
@@ -166,7 +227,7 @@ class Ex4LineScene(Scene):
             self.play(FadeIn(prot), Create(arc_mob), run_time=0.85)
             self.play(Create(rim_ray), Create(rim_tick), run_time=0.6)
             ruler_tl = roller.pose(pt_ref, pt_tl, flip_side=flip_s, zero_at_start=True).set_z_index(int(z_ord["roller"]))
-            self.play(FadeOut(prot), Transform(roller.active, ruler_tl), run_time=0.8)
+            place_roller_after_prot(prot, ruler_tl, rt=0.8)
             draw_active_stroke(self, tl_mob, str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
             self.play(FadeIn(dot_tl), Write(lbl_ang), run_time=0.55)
             roller.park(run_time=0.5)
@@ -175,8 +236,7 @@ class Ex4LineScene(Scene):
                 self.play(FadeIn(dim_lbl), run_time=0.45)
             else:
                 self.play(Write(lbl_tl), run_time=0.55)
-            self.wait(beat_hold(f"B3-{sym}"))
-            record_beat(f"B3-{sym}", 6.2, beat_hold(f"B3-{sym}"))
+            wait_step_tracked(f"B3-{sym}")
 
         def run_b3_tl_from_view(
             step_num: int,
@@ -221,7 +281,7 @@ class Ex4LineScene(Scene):
             show_tl_dim: bool = True,
         ) -> None:
             tl_val = float(derived["TL"])
-            step_mgr.show_step(step_num, step_text(beat_id))
+            show_step_tracked(step_num, beat_id)
             dot_foot = make_point_dot(foot_pt, str(col["points"]["aux_feet"]), radius=0.056)
             dot_tl_end = make_point_dot(tl_end_pt, str(col["points"]["tl_endpoints"]), radius=0.056)
             exported_dots[foot_k], exported_dots[tl_end_k] = dot_foot, dot_tl_end
@@ -267,6 +327,7 @@ class Ex4LineScene(Scene):
             two_h_items.append(f"{cut_key} (1.5 continuous)")
             geometry_for_overlap.append(cut_arc)
             comp = build_compass_at(tl_ref_pt, cut_from).set_z_index(int(z_ord["rim_compass"]))
+            mid_qc.check_compass_sweep(comp, tl_ref_pt, 2.0 * cut_span_rad)
             self.play(FadeIn(comp), run_time=0.4)
             self.play(Rotate(comp, angle=2.0 * cut_span_rad, about_point=tl_ref_pt), Create(cut_arc), run_time=0.95)
             self.play(cut_arc.animate.set_stroke(color=str(col["two_h"]), width=float(sw["two_h"])), FadeOut(comp), run_time=0.4)
@@ -280,6 +341,9 @@ class Ex4LineScene(Scene):
             reg_label(sym, lbl_ang)
             prot_r = float(tok["radii"]["protractor_default"])
             prot = build_protractor(radius=prot_r, downward=(ang_deg < 0)).shift(tl_ref_pt).set_z_index(int(z_ord["protractor"]))
+            prot._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+            prot._orthoflow_inst_name = "protractor"  # type: ignore[attr-defined]
+            check_prot_mid(prot)
             t_dir = np.array([math.cos(math.radians(ang_deg)), math.sin(math.radians(ang_deg)), 0.0])
             rim_pt = tl_ref_pt + t_dir * prot_r
             rim_tick = Line(rim_pt - t_dir * 0.10, rim_pt + t_dir * 0.08, stroke_width=2.8, color=str(col["accent"])).set_z_index(int(z_ord["rim_compass"]))
@@ -287,7 +351,7 @@ class Ex4LineScene(Scene):
             self.play(FadeIn(prot), Create(arc_mob), run_time=0.85)
             self.play(Create(rim_ray), Create(rim_tick), run_time=0.6)
             ruler_tl = roller.pose(tl_ref_pt, tl_end_pt, flip_side=tl_flip, zero_at_start=True).set_z_index(int(z_ord["roller"]))
-            self.play(FadeOut(prot), Transform(roller.active, ruler_tl), run_time=0.8)
+            place_roller_after_prot(prot, ruler_tl, rt=0.8)
             draw_active_stroke(self, tl_mob, str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
             self.play(FadeIn(dot_tl_end), Write(lbl_ang), run_time=0.55)
             roller.park(run_time=0.5)
@@ -301,8 +365,7 @@ class Ex4LineScene(Scene):
                 self.play(FadeIn(dim_tl_lbl), run_time=0.45)
             else:
                 self.play(Write(lbl_tl_end), run_time=0.55)
-            self.wait(beat_hold(beat_id))
-            record_beat(beat_id, 8.8, beat_hold(beat_id))
+            wait_step_tracked(beat_id)
 
         def run_b3_derived(step_num: int, sym: str) -> None:
             """Generic post-B6 derived-angle block (reused by Q8, Q10, and later Q9/Q11/Q13/Q16/Q17)."""
@@ -336,7 +399,7 @@ class Ex4LineScene(Scene):
                 end_off = np.array([0.28, -0.26 if ang_deg <= 0 else 0.26, 0.0])
                 has_tl_ref, tl_ref_mob, tl_ref_key, tl_flip = has_ref["a"], m["ref_a"], "ref_a", False
 
-            step_mgr.show_step(step_num, step_text(beat_id))
+            show_step_tracked(step_num, beat_id)
             # Ensure target locus exists (e.g., Q10 Locus of b is drawn once b is placed)
             if not is_theta and "locus_b" not in strokes_tracked:
                 lbl_lb = reg_label(loc["b_name"], make_text(loc["b_name"], font_size=int(fs["locus_label"]), color=str(col["locus"])).next_to(mm_pt(spans["locus_max_x"] + 2.0, loc["b_y"]), RIGHT, buff=0.10))
@@ -361,6 +424,7 @@ class Ex4LineScene(Scene):
                 to_pt = foot_pt
                 sw_rad = math.atan2(to_pt[1] - piv_pt[1], to_pt[0] - piv_pt[0]) - math.atan2(frm_pt[1] - piv_pt[1], frm_pt[0] - piv_pt[0])
                 comp = build_compass_at(piv_pt, frm_pt).set_z_index(int(z_ord["rim_compass"]))
+                mid_qc.check_compass_sweep(comp, piv_pt, sw_rad)
                 # Re-build oriented swing arc starting at src_k -> foot_k (matches geometry)
                 sw_arc = Arc(radius=float(spec["radius"]) * scale, start_angle=math.atan2(frm_pt[1] - piv_pt[1], frm_pt[0] - piv_pt[0]), angle=sw_rad, arc_center=piv_pt, stroke_width=float(sw["two_h"]) + float(sw["active_highlight_delta"]), color=str(col["locus_highlight"]))
                 strokes_tracked[f"compass_arc_{arc_idx}"] = (sw_arc, None)
@@ -407,6 +471,9 @@ class Ex4LineScene(Scene):
             roller.park(run_time=0.45)
             prot_r = float(tok["radii"]["protractor_default"])
             prot = build_protractor(radius=prot_r, downward=(ang_deg < 0)).shift(tl_ref_pt).set_z_index(int(z_ord["protractor"]))
+            prot._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+            prot._orthoflow_inst_name = "protractor"  # type: ignore[attr-defined]
+            check_prot_mid(prot)
             t_dir = np.array([math.cos(math.radians(ang_deg)), math.sin(math.radians(ang_deg)), 0.0])
             rim_pt = tl_ref_pt + t_dir * prot_r
             rim_tick = Line(rim_pt - t_dir * 0.10, rim_pt + t_dir * 0.08, stroke_width=2.8, color=str(col["accent"])).set_z_index(int(z_ord["rim_compass"]))
@@ -415,7 +482,7 @@ class Ex4LineScene(Scene):
             self.play(Create(rim_ray), Create(rim_tick), run_time=0.55)
             if not tl_already:
                 ruler_tl = roller.pose(tl_ref_pt, end_pt, flip_side=tl_flip, zero_at_start=True).set_z_index(int(z_ord["roller"]))
-                self.play(FadeOut(prot), Transform(roller.active, ruler_tl), run_time=0.75)
+                place_roller_after_prot(prot, ruler_tl, rt=0.75)
                 draw_active_stroke(self, tl_mob, str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
             else:
                 self.play(FadeOut(prot), FadeOut(VGroup(rim_ray, rim_tick)), run_time=0.55)
@@ -426,13 +493,12 @@ class Ex4LineScene(Scene):
             else:
                 self.play(Write(lbl_ang), run_time=0.45)
                 roller.park(run_time=0.45)
-            self.wait(beat_hold(beat_id))
-            record_beat(beat_id, 8.2, beat_hold(beat_id))
+            wait_step_tracked(beat_id)
 
         for idx, frame_id in enumerate(frame_path):
             step_num = idx + 1
             if frame_id == "B1":
-                step_mgr.show_step(step_num, step_text("B1"))
+                show_step_tracked(step_num, "B1")
                 x_lbl, y_lbl = reg_label("X", make_text("X", font_size=int(fs["xy_label"])).next_to(m["xy_left"], LEFT, buff=0.14)), reg_label("Y", make_text("Y", font_size=int(fs["xy_label"])).next_to(m["xy_right"], RIGHT, buff=0.14))
                 strokes_tracked["xy_line"] = (m["xy_line"], None)
                 two_h_items.append("XY (2.0, #1E293B)")
@@ -440,11 +506,10 @@ class Ex4LineScene(Scene):
                 roller.move(roller.pose(m["xy_left"], m["xy_right"], flip_side=True, zero_at_start=False), run_time=0.6)
                 draw_active_stroke(self, m["xy_line"], str(col["xy"]), float(sw["xy"]), extra_after=Write(x_lbl))
                 self.play(Write(y_lbl), run_time=0.5)
-                self.wait(beat_hold("B1"))
-                record_beat("B1", 2.75, beat_hold("B1"))
+                wait_step_tracked("B1")
             elif frame_id == "B2":
                 on_xy = abs(c["ap"][1] - c["a"][1]) < 0.1
-                step_mgr.show_step(step_num, step_text("B2"))
+                show_step_tracked(step_num, "B2")
                 dot_ap, dot_a = make_point_dot(pt["ap"], str(col["points"]["a_ref"])), make_point_dot(pt["a"], str(col["points"]["a_ref"]))
                 exported_dots[k_ap], exported_dots[k_a] = dot_ap, dot_a
                 strokes_tracked["proj_a"] = (m["proj_a"], None)
@@ -583,6 +648,7 @@ class Ex4LineScene(Scene):
                     two_h_items.append("tl_cut_arc_fv (1.5 continuous)")
                     geometry_for_overlap.append(cut_arc)
                     comp = build_compass_at(pt["ap"], cut_from).set_z_index(int(z_ord["rim_compass"]))
+                    mid_qc.check_compass_sweep(comp, pt["ap"], 2.0 * cut_span_rad)
                     self.play(FadeIn(comp), run_time=0.4)
                     self.play(Rotate(comp, angle=2.0 * cut_span_rad, about_point=pt["ap"]), Create(cut_arc), run_time=0.95)
                     self.play(cut_arc.animate.set_stroke(color=str(col["two_h"]), width=float(sw["two_h"])), FadeOut(comp), run_time=0.4)
@@ -596,11 +662,10 @@ class Ex4LineScene(Scene):
                     draw_active_stroke(self, m["fv_faint"], str(col["two_h"]), float(sw["two_h"]), run_time=0.7, extra_after=FadeIn(dot_bp))
                     self.play(Write(lbl_bp), run_time=0.45)
                     roller.park(run_time=0.45)
-                self.wait(beat_hold("B2"))
-                record_beat("B2", 5.5, beat_hold("B2"))
+                wait_step_tracked("B2")
             elif frame_id == "B3-TV":
                 tv_val, th_val, th_deg = float(derived["TV"]), float(derived["theta"]), ang["theta"]
-                step_mgr.show_step(step_num, step_text("B3-TV"))
+                show_step_tracked(step_num, "B3-TV")
                 dot_b1 = make_point_dot(pt["b1"], str(col["points"]["aux_feet"]), radius=0.056)
                 dot_b1p = make_point_dot(pt["b1p"], str(col["points"]["aux_feet"]), radius=0.056)
                 exported_dots[k_b1], exported_dots[k_b1p] = dot_b1, dot_b1p
@@ -640,6 +705,9 @@ class Ex4LineScene(Scene):
                 roller.park(run_time=0.5)
                 prot_r = float(tok["radii"]["protractor_default"])
                 prot = build_protractor(radius=prot_r, downward=(th_deg < 0)).shift(pt["ap"]).set_z_index(int(z_ord["protractor"]))
+                prot._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+                prot._orthoflow_inst_name = "protractor"  # type: ignore[attr-defined]
+                check_prot_mid(prot)
                 t_dir = np.array([math.cos(math.radians(th_deg)), math.sin(math.radians(th_deg)), 0.0])
                 rim_pt = pt["ap"] + t_dir * prot_r
                 rim_tick = Line(rim_pt - t_dir * 0.10, rim_pt + t_dir * 0.08, stroke_width=2.8, color=str(col["accent"])).set_z_index(int(z_ord["rim_compass"]))
@@ -647,13 +715,12 @@ class Ex4LineScene(Scene):
                 self.play(FadeIn(prot), Create(m["arc_theta"]), run_time=0.85)
                 self.play(Create(rim_ray), Create(rim_tick), run_time=0.6)
                 ruler_ray = roller.pose(pt["ap"], pt["b1p"], flip_side=(th_deg >= 0), zero_at_start=True).set_z_index(int(z_ord["roller"]))
-                self.play(FadeOut(prot), Transform(roller.active, ruler_ray), run_time=0.8)
+                place_roller_after_prot(prot, ruler_ray, rt=0.8)
                 draw_active_stroke(self, m["tl_fv"], str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
                 self.play(FadeIn(dot_b1p), Write(lbl_theta), run_time=0.55)
                 roller.park(run_time=0.5)
                 self.play(Write(lbl_b1p), run_time=0.45)
-                self.wait(beat_hold("B3-TV"))
-                record_beat("B3-TV", 8.0, beat_hold("B3-TV"))
+                wait_step_tracked("B3-TV")
             elif frame_id == "B3-T1":
                 run_b3_tl_from_view(
                     step_num, "B3-T1", "θ", ang["theta"],
@@ -684,7 +751,7 @@ class Ex4LineScene(Scene):
                 al_deg = ang["alpha"]
                 al_val = float(derived["alpha"])
                 fv_val = float(derived["FV"])
-                step_mgr.show_step(step_num, step_text("B3-α"))
+                show_step_tracked(step_num, "B3-α")
                 if has_ref["ap"] and "ref_ap" not in strokes_tracked:
                     strokes_tracked["ref_ap"] = (m["ref_ap"], None)
                     two_h_items.append("ref_ap (1.5)")
@@ -700,6 +767,9 @@ class Ex4LineScene(Scene):
                 roller.park(run_time=0.45)
                 prot_r = float(tok["radii"]["protractor_default"])
                 prot = build_protractor(radius=prot_r, downward=(al_deg < 0)).shift(pt["ap"]).set_z_index(int(z_ord["protractor"]))
+                prot._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+                prot._orthoflow_inst_name = "protractor"  # type: ignore[attr-defined]
+                check_prot_mid(prot)
                 t_dir = np.array([math.cos(math.radians(al_deg)), math.sin(math.radians(al_deg)), 0.0])
                 rim_pt = pt["ap"] + t_dir * prot_r
                 rim_tick = Line(rim_pt - t_dir * 0.10, rim_pt + t_dir * 0.08, stroke_width=2.8, color=str(col["accent"])).set_z_index(int(z_ord["rim_compass"]))
@@ -713,7 +783,7 @@ class Ex4LineScene(Scene):
                 two_h_items.append(f"fv_faint_{k_ap}{k_bp} (1.5)")
                 geometry_for_overlap.extend([dot_bp, m["fv_faint"]])
                 ruler_fv = roller.pose(pt["ap"], pt["bp"], flip_side=(al_deg >= 0), zero_at_start=True).set_z_index(int(z_ord["roller"]))
-                self.play(FadeOut(prot), Transform(roller.active, ruler_fv), run_time=0.75)
+                place_roller_after_prot(prot, ruler_fv, rt=0.75)
                 draw_active_stroke(self, m["fv_faint"], str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
                 self.play(FadeIn(dot_bp), Write(lbl_alpha), run_time=0.55)
                 roller.park(run_time=0.45)
@@ -729,13 +799,12 @@ class Ex4LineScene(Scene):
                     self.play(FadeIn(dim_fv_lbl), run_time=0.45)
                 else:
                     self.play(Write(lbl_bp), run_time=0.45)
-                self.wait(beat_hold("B3-α"))
-                record_beat("B3-α", 7.8, beat_hold("B3-α"))
+                wait_step_tracked("B3-α")
             elif frame_id == "B3-β":
                 beta_deg = ang["beta"]
                 beta_val = float(derived["beta"])
                 from_fv_proj = verified["route"] == "ALPHA_BETA_FV"
-                step_mgr.show_step(step_num, step_text("B3-β"))
+                show_step_tracked(step_num, "B3-β")
                 if has_ref["a"] and "ref_a" not in strokes_tracked:
                     strokes_tracked["ref_a"] = (m["ref_a"], None)
                     two_h_items.append("ref_a (1.5)")
@@ -757,6 +826,9 @@ class Ex4LineScene(Scene):
                 roller.park(run_time=0.45)
                 prot_r = float(tok["radii"]["protractor_default"])
                 prot = build_protractor(radius=prot_r, downward=(beta_deg < 0)).shift(pt["a"]).set_z_index(int(z_ord["protractor"]))
+                prot._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+                prot._orthoflow_inst_name = "protractor"  # type: ignore[attr-defined]
+                check_prot_mid(prot)
                 t_dir = np.array([math.cos(math.radians(beta_deg)), math.sin(math.radians(beta_deg)), 0.0])
                 rim_pt = pt["a"] + t_dir * prot_r
                 rim_tick = Line(rim_pt - t_dir * 0.10, rim_pt + t_dir * 0.08, stroke_width=2.8, color=str(col["accent"])).set_z_index(int(z_ord["rim_compass"]))
@@ -770,6 +842,7 @@ class Ex4LineScene(Scene):
                     piv, frm, to_p = mm_pt(*coords[spec_b["centre"]]), mm_pt(*coords[spec_b["from"]]), mm_pt(*coords[spec_b["to"]])
                     sw_rad = math.atan2(to_p[1] - piv[1], to_p[0] - piv[0]) - math.atan2(frm[1] - piv[1], frm[0] - piv[0])
                     comp = build_compass_at(piv, frm).set_z_index(int(z_ord["rim_compass"]))
+                    mid_qc.check_compass_sweep(comp, piv, sw_rad)
                     c_arc_b.set_stroke(color=str(col["locus_highlight"]), width=float(sw["two_h"]) + float(sw["active_highlight_delta"]))
                     strokes_tracked["compass_arc_1"] = (c_arc_b, None)
                     two_h_items.append("unlabelled_compass_arc_1 (1.5 continuous)")
@@ -784,21 +857,20 @@ class Ex4LineScene(Scene):
                 geometry_for_overlap.extend([dot_b, m["tv_faint"]])
                 ruler_tv = roller.pose(pt["a"], pt["b"], flip_side=False, zero_at_start=True).set_z_index(int(z_ord["roller"]))
                 if from_fv_proj:
-                    self.play(FadeOut(prot), Transform(roller.active, ruler_tv), run_time=0.7)
+                    place_roller_after_prot(prot, ruler_tv, rt=0.7)
                 else:
-                    self.play(Transform(roller.active, ruler_tv), run_time=0.6)
+                    roller.move(ruler_tv, run_time=0.6)
                 draw_active_stroke(self, m["tv_faint"], str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
                 self.play(FadeIn(dot_b), Write(lbl_beta), run_time=0.55)
                 roller.park(run_time=0.45)
                 self.play(Write(lbl_b), run_time=0.45)
-                self.wait(beat_hold("B3-β"))
-                record_beat("B3-β", 8.0, beat_hold("B3-β"))
+                wait_step_tracked("B3-β")
             elif frame_id == "B3-θ":
                 if "B6" in frame_path[:idx]:
                     run_b3_derived(step_num, "θ")
                 elif verified["route"] == "ENDPROJ_FV_THETA":
                     th_val, th_deg = float(derived["theta"]), ang["theta"]
-                    step_mgr.show_step(step_num, step_text("B3-θ"))
+                    show_step_tracked(step_num, "B3-θ")
                     if temp_dim_mobs:
                         self.play(FadeOut(*[obj for _, g, _, l in temp_dim_mobs for obj in (g, l)]), run_time=0.55)
                         for lbl_k, _, strk_k, _ in temp_dim_mobs:
@@ -827,6 +899,7 @@ class Ex4LineScene(Scene):
                     roller.park(run_time=0.45)
                     prot_r = float(tok["radii"]["protractor_default"])
                     prot = build_protractor(radius=prot_r, downward=(th_deg < 0)).shift(pt["ap"]).set_z_index(int(z_ord["protractor"]))
+                    check_prot_mid(prot)
                     t_dir = np.array([math.cos(math.radians(th_deg)), math.sin(math.radians(th_deg)), 0.0])
                     rim_pt = pt["ap"] + t_dir * prot_r
                     rim_tick = Line(rim_pt - t_dir * 0.10, rim_pt + t_dir * 0.08, stroke_width=2.8, color=str(col["accent"])).set_z_index(int(z_ord["rim_compass"]))
@@ -834,7 +907,7 @@ class Ex4LineScene(Scene):
                     self.play(FadeIn(prot), Create(m["arc_theta"]), run_time=0.8)
                     self.play(Create(rim_ray), Create(rim_tick), run_time=0.55)
                     ruler_tl = roller.pose(pt["ap"], pt["b1p"], flip_side=True, zero_at_start=True).set_z_index(int(z_ord["roller"]))
-                    self.play(FadeOut(prot), Transform(roller.active, ruler_tl), run_time=0.75)
+                    place_roller_after_prot(prot, ruler_tl, rt=0.75)
                     draw_active_stroke(self, m["tl_fv"], str(col["two_h"]), float(sw["two_h"]), extra_after=FadeOut(VGroup(rim_ray, rim_tick)))
                     dot_b1p = make_point_dot(pt["b1p"], str(col["points"]["tl_endpoints"]), radius=0.056)
                     exported_dots[k_b1p] = dot_b1p
@@ -843,8 +916,7 @@ class Ex4LineScene(Scene):
                     self.play(FadeIn(dot_b1p), Write(lbl_th), run_time=0.5)
                     roller.park(run_time=0.45)
                     self.play(Write(lbl_b1p), run_time=0.45)
-                    self.wait(beat_hold("B3-θ"))
-                    record_beat("B3-θ", 8.0, beat_hold("B3-θ"))
+                    wait_step_tracked("B3-θ")
                 else:
                     run_b3(step_num, "θ", float(derived["theta"]), ang["theta"], c["ap"], pt["ap"], k_ap, pt["b1p"], c["b1p"], k_b1p, has_ref["ap"], m["ref_ap"], "ref_ap", m["tl_fv"], "tl_fv", m["arc_theta"], "arc_theta", "TL_fv_dim", -float(lay["dim_offset_tl_mm"]), True, np.array([0.26, 0.26, 0.0]))
             elif frame_id == "B3-φ":
@@ -864,7 +936,7 @@ class Ex4LineScene(Scene):
                 theta_later = "B3-θ" in frame_path[idx + 1:]
                 if verified["route"] == "ENDPROJ_FV_THETA":
                     tv_val = float(derived["TV"])
-                    step_mgr.show_step(step_num, step_text("B4"))
+                    show_step_tracked(step_num, "B4")
                     if has_ref["a"] and "ref_a" not in strokes_tracked:
                         strokes_tracked["ref_a"] = (m["ref_a"], None)
                         two_h_items.append("ref_a (1.5)")
@@ -886,6 +958,7 @@ class Ex4LineScene(Scene):
                     piv, frm, to_p = mm_pt(*coords[spec_b["centre"]]), mm_pt(*coords[spec_b["from"]]), mm_pt(*coords[spec_b["to"]])
                     sw_rad = math.atan2(to_p[1] - piv[1], to_p[0] - piv[0]) - math.atan2(frm[1] - piv[1], frm[0] - piv[0])
                     comp = build_compass_at(piv, frm).set_z_index(int(z_ord["rim_compass"]))
+                    mid_qc.check_compass_sweep(comp, piv, sw_rad)
                     c_arc_b.set_stroke(color=str(col["locus_highlight"]), width=float(sw["two_h"]) + float(sw["active_highlight_delta"]))
                     strokes_tracked["compass_arc_1"] = (c_arc_b, None)
                     two_h_items.append("unlabelled_compass_arc_1 (1.5 continuous)")
@@ -905,8 +978,7 @@ class Ex4LineScene(Scene):
                     roller.move(roller.pose(mm_pt(-5.0, loc["b_y"]), mm_pt(spans["locus_max_x"], loc["b_y"]), flip_side=True, zero_at_start=False), run_time=0.65)
                     draw_active_stroke(self, m["locus_b_line"], str(col["locus"]), float(sw["locus_dash_dot"]), hi_col=str(col["locus_highlight"]), run_time=0.75, extra_after=Write(lbl_lb))
                     roller.park(run_time=0.45)
-                    self.wait(beat_hold("B4"))
-                    record_beat("B4", 6.5, beat_hold("B4"))
+                    wait_step_tracked("B4")
                     if idx == stop_idx:
                         export_and_qc(verified, stop_at, out_dir, scale, pt_to_mm, exported_dots, labels_tracked, strokes_tracked, angle_specs, hb_items, two_h_items, dash_dot_items, dashed_hidden_items, result_box_corner, angle_label_fallbacks, roller.active, [("Given", given_intro), ("STEPS", step_mgr.box)], spans["locus_max_x"], stagger_info=stagger_info, placement_violations=angle_placement_violations, tight_cell_notes=tight_cell_notes)
                         write_beat_timestamps(out_dir, verified["id"], beats)
@@ -914,7 +986,7 @@ class Ex4LineScene(Scene):
                             return
                     continue
                 if verified["route"] in ("PHI_TV_BY", "ENDPROJ_PHI"):
-                    step_mgr.show_step(step_num, step_text("B4"))
+                    show_step_tracked(step_num, "B4")
                     if temp_dim_mobs:
                         self.play(FadeOut(*[obj for _, g, _, l in temp_dim_mobs for obj in (g, l)]), run_time=0.55)
                         for lbl_k, _, strk_k, _ in temp_dim_mobs:
@@ -934,6 +1006,7 @@ class Ex4LineScene(Scene):
                         piv, frm, to_p = mm_pt(*coords[spec_b["centre"]]), mm_pt(*coords[spec_b["from"]]), mm_pt(*coords[spec_b["to"]])
                         sw_rad = math.atan2(to_p[1] - piv[1], to_p[0] - piv[0]) - math.atan2(frm[1] - piv[1], frm[0] - piv[0])
                         comp = build_compass_at(piv, frm).set_z_index(int(z_ord["rim_compass"]))
+                        mid_qc.check_compass_sweep(comp, piv, sw_rad)
                         c_arc_b.set_stroke(color=str(col["locus_highlight"]), width=float(sw["two_h"]) + float(sw["active_highlight_delta"]))
                         strokes_tracked["compass_arc_1"] = (c_arc_b, None)
                         two_h_items.append("unlabelled_compass_arc_1 (1.5 continuous)")
@@ -951,15 +1024,14 @@ class Ex4LineScene(Scene):
                         draw_active_stroke(self, m["tv_faint"], str(col["two_h"]), float(sw["two_h"]), run_time=0.7)
                         self.play(FadeIn(dot_b), Write(lbl_b), run_time=0.5)
                         roller.park(run_time=0.45)
-                    self.wait(beat_hold("B4"))
-                    record_beat("B4", 5.2, beat_hold("B4"))
+                    wait_step_tracked("B4")
                     if idx == stop_idx:
                         export_and_qc(verified, stop_at, out_dir, scale, pt_to_mm, exported_dots, labels_tracked, strokes_tracked, angle_specs, hb_items, two_h_items, dash_dot_items, dashed_hidden_items, result_box_corner, angle_label_fallbacks, roller.active, [("Given", given_intro), ("STEPS", step_mgr.box)], spans["locus_max_x"], stagger_info=stagger_info, placement_violations=angle_placement_violations, tight_cell_notes=tight_cell_notes)
                         write_beat_timestamps(out_dir, verified["id"], beats)
                         if env_stop:
                             return
                     continue
-                step_mgr.show_step(step_num, step_text("B4"))
+                show_step_tracked(step_num, "B4")
                 if temp_dim_mobs:
                     self.play(FadeOut(*[obj for _, g, _, l in temp_dim_mobs for obj in (g, l)]), run_time=0.55)
                     for lbl_k, _, strk_k, _ in temp_dim_mobs:
@@ -993,8 +1065,7 @@ class Ex4LineScene(Scene):
                     self.play(Write(lbl_b1), run_time=0.45)
                 if verified["route"] == "ENDPROJ_POS":
                     roller.park(run_time=0.45)
-                self.wait(beat_hold("B4"))
-                record_beat("B4", 4.7, beat_hold("B4"))
+                wait_step_tracked("B4")
             elif frame_id == "B5":
                 theta_later = "B3-θ" in frame_path[idx + 1:]
                 phi_later = "B3-φ" in frame_path[idx + 1:]
@@ -1003,7 +1074,7 @@ class Ex4LineScene(Scene):
                 has_b1 = k_b1 in exported_dots and "proj_b1" in strokes_tracked
                 has_b2p = k_b2p in exported_dots and "proj_b2" in strokes_tracked
                 if both_ends_known and verified["route"] == "ENDPROJ_FV_THETA":
-                    step_mgr.show_step(step_num, step_text("B5"))
+                    show_step_tracked(step_num, "B5")
                     if "tv_faint" not in strokes_tracked:
                         strokes_tracked["tv_faint"] = (m["tv_faint"], None)
                         two_h_items.append(f"tv_faint_{k_a}{k_b} (1.5)")
@@ -1011,10 +1082,9 @@ class Ex4LineScene(Scene):
                         roller.move(roller.pose(pt["a"], pt["b"], flip_side=False, zero_at_start=True), run_time=0.6)
                         draw_active_stroke(self, m["tv_faint"], str(col["two_h"]), float(sw["two_h"]), run_time=0.7)
                     roller.park(run_time=0.45)
-                    self.wait(beat_hold("B5"))
-                    record_beat("B5", 4.0, beat_hold("B5"))
+                    wait_step_tracked("B5")
                 elif both_ends_known:
-                    step_mgr.show_step(step_num, step_text("B5"))
+                    show_step_tracked(step_num, "B5")
                     if has_ref["a"] and "ref_a" not in strokes_tracked:
                         strokes_tracked["ref_a"] = (m["ref_a"], None)
                         two_h_items.append("ref_a (1.5)")
@@ -1039,6 +1109,7 @@ class Ex4LineScene(Scene):
                         sw_rad = math.atan2(to_p[1] - piv[1], to_p[0] - piv[0]) - math.atan2(frm[1] - piv[1], frm[0] - piv[0])
                         sw_arc = Arc(radius=float(spec["radius"]) * scale, start_angle=math.atan2(frm[1] - piv[1], frm[0] - piv[0]), angle=sw_rad, arc_center=piv, stroke_width=float(sw["two_h"]) + float(sw["active_highlight_delta"]), color=str(col["locus_highlight"]))
                         comp = build_compass_at(piv, frm).set_z_index(int(z_ord["rim_compass"]))
+                        mid_qc.check_compass_sweep(comp, piv, sw_rad)
                         strokes_tracked[f"compass_arc_{a_i}"] = (sw_arc, None)
                         two_h_items.append(f"unlabelled_compass_arc_{a_i} (1.5 continuous)")
                         geometry_for_overlap.append(sw_arc)
@@ -1069,11 +1140,10 @@ class Ex4LineScene(Scene):
                             self.play(Write(lbl_f), run_time=0.45)
                         else:
                             self.play(FadeIn(dot_f), Write(lbl_f), run_time=0.5)
-                    self.wait(beat_hold("B5"))
-                    record_beat("B5", 7.8, beat_hold("B5"))
+                    wait_step_tracked("B5")
                 elif only_bp_known and has_b2p and theta_later:
                     # Q16 route: project b' vertically to Locus of b at b
-                    step_mgr.show_step(step_num, step_text("B5"))
+                    show_step_tracked(step_num, "B5")
                     dot_b = make_point_dot(pt["b"], str(col["points"]["b_solved"]))
                     exported_dots[k_b] = dot_b
                     lbl_b = reg_label(k_b, make_text(k_b, font_size=int(fs["point_label"])).move_to(pt["b"] + np.array([-0.26, 0.26 if ang["phi"] > 0 else -0.26, 0.0])))
@@ -1084,12 +1154,11 @@ class Ex4LineScene(Scene):
                     draw_active_stroke(self, m["proj_b_end"], str(col["two_h"]), float(sw["two_h"]), run_time=0.75, extra_after=FadeIn(dot_b))
                     roller.park(run_time=0.45)
                     self.play(Write(lbl_b), run_time=0.45)
-                    self.wait(beat_hold("B5"))
-                    record_beat("B5", 4.5, beat_hold("B5"))
+                    wait_step_tracked("B5")
                 elif verified["route"] in ("PHI_TV_BY", "ENDPROJ_PHI"):
                     # Q17 / Q11: project b2 -> b2' on FV baseline, swing compass a' (r = FV) to cut projector through b at b'
                     fv_val = float(derived["FV"])
-                    step_mgr.show_step(step_num, step_text("B5"))
+                    show_step_tracked(step_num, "B5")
                     if has_ref["ap"] and "ref_ap" not in strokes_tracked:
                         strokes_tracked["ref_ap"] = (m["ref_ap"], None)
                         two_h_items.append("ref_ap (1.5)")
@@ -1117,6 +1186,7 @@ class Ex4LineScene(Scene):
                     piv, frm, to_p = mm_pt(*coords[spec_a["centre"]]), mm_pt(*coords[spec_a["from"]]), mm_pt(*coords[spec_a["to"]])
                     sw_rad = math.atan2(to_p[1] - piv[1], to_p[0] - piv[0]) - math.atan2(frm[1] - piv[1], frm[0] - piv[0])
                     comp = build_compass_at(piv, frm).set_z_index(int(z_ord["rim_compass"]))
+                    mid_qc.check_compass_sweep(comp, piv, sw_rad)
                     c_arc_a.set_stroke(color=str(col["locus_highlight"]), width=float(sw["two_h"]) + float(sw["active_highlight_delta"]))
                     strokes_tracked["compass_arc_0"] = (c_arc_a, None)
                     two_h_items.append("unlabelled_compass_arc_0 (1.5 continuous)")
@@ -1129,15 +1199,14 @@ class Ex4LineScene(Scene):
                     lbl_bp = reg_label(k_bp, make_text(k_bp, font_size=int(fs["point_label"])).move_to(pt["bp"] + np.array([0.28 if verified["route"] == "ENDPROJ_PHI" else -0.26, 0.26 if ang["theta"] >= 0 else -0.26, 0.0])))
                     geometry_for_overlap.append(dot_bp)
                     self.play(FadeIn(dot_bp), Write(lbl_bp), run_time=0.5)
-                    self.wait(beat_hold("B5"))
-                    record_beat("B5", 7.8, beat_hold("B5"))
+                    wait_step_tracked("B5")
                 else:
                     missing_projs = []
                     if not has_b1 and not theta_later:
                         missing_projs.append(f"{k_b1p}→{k_b1}")
                     if not has_b2p and not phi_later:
                         missing_projs.append(f"{k_b2}→{k_b2p}")
-                    step_mgr.show_step(step_num, step_text("B5"))
+                    show_step_tracked(step_num, "B5")
                     proj_steps = []
                     if not has_b1 and not theta_later:
                         dot_b1 = make_point_dot(pt["b1"], str(col["points"]["aux_feet"]), radius=0.056)
@@ -1172,16 +1241,16 @@ class Ex4LineScene(Scene):
                         piv, frm, to_p = mm_pt(*coords[spec["centre"]]), mm_pt(*coords[spec["from"]]), mm_pt(*coords[spec["to"]])
                         sweep = math.atan2(to_p[1] - piv[1], to_p[0] - piv[0]) - math.atan2(frm[1] - piv[1], frm[0] - piv[0])
                         comp = build_compass_at(piv, frm).set_z_index(int(z_ord["rim_compass"]))
+                        mid_qc.check_compass_sweep(comp, piv, sweep)
                         c_arc.set_stroke(color=str(col["locus_highlight"]), width=float(sw["two_h"]) + float(sw["active_highlight_delta"]))
                         self.play(FadeIn(comp), run_time=0.4)
                         self.play(Rotate(comp, angle=sweep, about_point=piv), Create(c_arc), run_time=1.05)
                         self.play(c_arc.animate.set_stroke(color=str(col["two_h"]), width=float(sw["two_h"])), FadeOut(comp), run_time=0.4)
-                    self.wait(beat_hold("B5"))
-                    record_beat("B5", 9.0, beat_hold("B5"))
+                    wait_step_tracked("B5")
             elif frame_id == "B6":
                 if verified["route"] in ("ALPHA_BETA_FV", "ENDPROJ_POS"):
                     join_tl_here = verified["route"] == "ALPHA_BETA_FV"
-                    step_mgr.show_step(step_num, step_text("B6"))
+                    show_step_tracked(step_num, "B6")
                     for foot_pt, end_pt, end_k, end_off, proj_mob, proj_k, tl_ref_pt, tl_mob, tl_k, flip_t in (
                         (pt["b1"], pt["b1p"], k_b1p, np.array([0.28, 0.26 if ang["theta"] >= 0 else -0.26, 0.0]), m["proj_b1"], "proj_b1", pt["ap"], m["tl_fv"], "tl_fv", True),
                         (pt["b2p"], pt["b2"], k_b2, np.array([0.28, -0.26 if ang["phi"] <= 0 else 0.26, 0.0]), m["proj_b2"], "proj_b2", pt["a"], m["tl_tv"], "tl_tv", False),
@@ -1202,10 +1271,9 @@ class Ex4LineScene(Scene):
                             roller.move(roller.pose(tl_ref_pt, end_pt, flip_side=flip_t, zero_at_start=True), run_time=0.6)
                             draw_active_stroke(self, tl_mob, str(col["two_h"]), float(sw["two_h"]), run_time=0.7)
                     roller.park(run_time=0.45)
-                    self.wait(beat_hold("B6"))
-                    record_beat("B6", 7.2, beat_hold("B6"))
+                    wait_step_tracked("B6")
                 else:
-                    step_mgr.show_step(step_num, step_text("B6"))
+                    show_step_tracked(step_num, "B6")
                     to_play_pts = []
                     if k_bp not in exported_dots:
                         dot_bp = make_point_dot(pt["bp"], str(col["points"]["b_solved"]))
@@ -1243,10 +1311,9 @@ class Ex4LineScene(Scene):
                         roller.move(roller.pose(mm_pt(-5.0, loc["bp_y"]), mm_pt(spans["locus_max_x"], loc["bp_y"]), flip_side=True, zero_at_start=False), run_time=0.65)
                         draw_active_stroke(self, m["locus_bp_line"], str(col["locus"]), float(sw["locus_dash_dot"]), hi_col=str(col["locus_highlight"]), run_time=0.75, extra_after=Write(lbl_lbp))
                     roller.park(run_time=0.45)
-                    self.wait(beat_hold("B6"))
-                    record_beat("B6", 6.2, beat_hold("B6"))
+                    wait_step_tracked("B6")
             elif frame_id == "B7":
-                step_mgr.show_step(step_num, step_text("B7"))
+                show_step_tracked(step_num, "B7")
                 fv_hb, tv_hb = Line(pt["ap"], pt["bp"], stroke_width=float(sw["hb"]), color=str(col["hb"])), Line(pt["a"], pt["b"], stroke_width=float(sw["hb"]), color=str(col["hb"]))
                 hb_dots = VGroup(make_point_dot(pt["ap"], str(col["points"]["a_final"]), radius=0.062, stroke_width=2.4), make_point_dot(pt["bp"], str(col["points"]["b_solved"]), radius=0.062, stroke_width=2.8), make_point_dot(pt["a"], str(col["points"]["a_final"]), radius=0.062, stroke_width=2.4), make_point_dot(pt["b"], str(col["points"]["b_solved"]), radius=0.062, stroke_width=2.8)).set_z_index(int(z_ord["dots"]))
                 strokes_tracked.pop("fv_faint", None)
@@ -1288,6 +1355,7 @@ class Ex4LineScene(Scene):
                         geometry_for_overlap.append(s_ldr)
                     seg_lbls.append((sl, s_ldr, 0.5 if s_fs == 14 else 0.45))
                 result_group, result_txt, result_box_corner = build_result_card(verified, scale, [*geometry_for_overlap, *(lbl for _, lbl in labels_tracked)])
+                result_group_ref[0] = result_group
                 reg_label("RESULT", result_txt)
                 roller.move(roller.pose(pt["ap"], pt["bp"], flip_side=True, zero_at_start=True), run_time=0.6)
                 draw_active_stroke(self, fv_hb, str(col["hb"]), float(sw["hb"]), run_time=0.85)
@@ -1305,8 +1373,7 @@ class Ex4LineScene(Scene):
                 for sl, s_ldr, rt in seg_lbls:
                     self.play(*(([Create(s_ldr)] if s_ldr is not None else []) + [Write(sl)]), run_time=rt)
                 self.play(FadeIn(result_group), run_time=0.8)
-                self.wait(beat_hold("B7"))
-                record_beat("B7", 8.6, beat_hold("B7"))
+                wait_step_tracked("B7")
 
             if idx == stop_idx:
                 export_and_qc(verified, stop_at, out_dir, scale, pt_to_mm, exported_dots, labels_tracked, strokes_tracked, angle_specs, hb_items, two_h_items, dash_dot_items, dashed_hidden_items, result_box_corner, angle_label_fallbacks, roller.active, [("Given", given_intro), ("STEPS", step_mgr.box)], spans["locus_max_x"], stagger_info=stagger_info, placement_violations=angle_placement_violations, tight_cell_notes=tight_cell_notes)
@@ -1317,6 +1384,8 @@ class Ex4LineScene(Scene):
         def on_slide_stop(slide_tag: str) -> None:
             export_and_qc(verified, slide_tag, out_dir, scale, pt_to_mm, exported_dots, labels_tracked, strokes_tracked, angle_specs, hb_items, two_h_items, dash_dot_items, dashed_hidden_items, result_box_corner, angle_label_fallbacks, roller.active, [("Given", given_intro), ("STEPS", step_mgr.box)], spans["locus_max_x"], stagger_info=stagger_info, placement_violations=angle_placement_violations, tight_cell_notes=tight_cell_notes)
             write_beat_timestamps(out_dir, verified["id"], beats)
+            mid_qc.write_pacing_report(out_dir, verified["id"], beats)
 
         play_ending_slides(self, verified, step_mgr, stop_at, record_beat, on_stop_qc=on_slide_stop)
         write_beat_timestamps(out_dir, verified["id"], beats)
+        mid_qc.write_pacing_report(out_dir, verified["id"], beats)

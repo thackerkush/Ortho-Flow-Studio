@@ -219,6 +219,37 @@ def check_segment_tag_association(
     return violations
 
 
+def check_aligned_dim_labels(
+    labels_tracked: list[tuple[str, Text]],
+    stroke_segments: dict[str, tuple[list[tuple[float, float, float, float]], str | None]],
+) -> list[dict[str, object]]:
+    """Check rotation, side (LEFT for vertical, ABOVE for horizontal), and clear sightline for aligned dims."""
+    violations: list[dict[str, object]] = []
+    for name, mob in labels_tracked:
+        if not hasattr(mob, "_orthoflow_dim_is_vert"):
+            continue
+        is_vert = bool(getattr(mob, "_orthoflow_dim_is_vert"))
+        exp_deg = 90.0 if is_vert else 0.0
+        act_deg = float(getattr(mob, "_orthoflow_dim_angle_deg", 0.0))
+        if abs(act_deg - exp_deg) > 1.0:
+            violations.append({"label": name, "reason": "dim_rotation_mismatch", "expected_deg": exp_deg, "actual_deg": act_deg})
+        lc = mob.get_center()
+        lx, ly = float(lc[0]), float(lc[1])
+        ax, ay = getattr(mob, "_orthoflow_dim_anchor")
+        own_key = str(getattr(mob, "_orthoflow_dim_name", name))
+        if is_vert and lx >= ax - 1e-6:
+            violations.append({"label": name, "reason": "vertical_dim_not_left_of_line", "label_x": round(lx, 4), "line_x": round(ax, 4)})
+        if not is_vert and ly <= ay + 1e-6:
+            violations.append({"label": name, "reason": "horizontal_dim_not_above_line", "label_y": round(ly, 4), "line_y": round(ay, 4)})
+        for skey, (segs, _) in stroke_segments.items():
+            if skey == own_key:
+                continue
+            if any(_segs_strict_cross(lx, ly, ax, ay, *s) for s in segs):
+                violations.append({"label": name, "reason": "stroke_between_dim_and_label", "crossing_stroke": skey})
+                break
+    return violations
+
+
 def check_locus_regression(
     verified: dict,
     labels_tracked: list[tuple[str, Text]],
@@ -254,15 +285,181 @@ def check_locus_regression(
 
 
 def write_beat_timestamps(out_dir: Path, problem_id: str, beats: list[dict[str, object]]) -> Path:
-    """Write `beat_timestamps.json` (`schema_version`, per-beat `id`, `start`, `end`, `hold`)."""
+    """Write `beat_timestamps.json` (`schema_version`, per-beat `id`, `start`, `end`, `hold`, plus mid timestamps)."""
+    total_dur = round(float(beats[-1]["end"]), 3) if beats else 0.0
     payload = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "problem_id": problem_id,
+        "total_duration_s": total_dur,
         "beats": beats,
     }
     target = out_dir / "beat_timestamps.json"
     target.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return target
+
+
+def _mob_visible(mob) -> bool:
+    """Return True if any submobject has fill or stroke opacity > 0.01."""
+    for m in mob.get_family():
+        fo = float(getattr(m, "get_fill_opacity", lambda: 0.0)())
+        so = float(getattr(m, "get_stroke_opacity", lambda: 0.0)())
+        if fo > 0.01 or so > 0.01:
+            return True
+    return False
+
+
+class MidAnimationQC:
+    """Records mid-draw instrument-vs-card z-order checks and mid-transition step-text checks."""
+
+    def __init__(self, scene, get_cards: Callable[[], list[tuple[str, object]]]) -> None:
+        self.scene = scene
+        self.get_cards = get_cards
+        self.step_overlap_violations: list[dict[str, object]] = []
+        self.instrument_card_violations: list[dict[str, object]] = []
+        self.hold_instrument_overlap_violations: list[dict[str, object]] = []
+        self.instrument_behind_card_events: list[dict[str, object]] = []
+        self.step_checks_count = 0
+        self.instrument_checks_count = 0
+        self.hold_checks_count = 0
+        self.current_step_id: str | None = None
+        self.step_mid_transition_t: dict[str, float] = {}
+        self.step_mid_draw_t: dict[str, float] = {}
+        self._instrument_mid_t: dict[str, float] = {}
+
+    def begin_step(self, step_id: str) -> None:
+        self.current_step_id = step_id
+
+    def record_mid_transition(self, step_id: str, t_s: float) -> None:
+        self.step_mid_transition_t[step_id] = round(float(t_s), 3)
+
+    def note_instrument_draw(self, start_t: float, end_t: float) -> None:
+        if self.current_step_id and self.current_step_id not in self._instrument_mid_t:
+            self._instrument_mid_t[self.current_step_id] = round(0.5 * (start_t + end_t), 3)
+
+    def finalize_step_mid_draw(self, step_id: str, draw_start_t: float, draw_end_t: float) -> float:
+        t_val = self._instrument_mid_t.get(step_id)
+        if t_val is None:
+            t_val = round(0.5 * (draw_start_t + draw_end_t), 3)
+        self.step_mid_draw_t[step_id] = t_val
+        return t_val
+
+    def check_step_texts(self, step_mobs: list[object], stage: str) -> int:
+        """Fail if more than one step-text group is simultaneously present and visible."""
+        self.step_checks_count += 1
+        top = set(self.scene.mobjects)
+        visible_steps = [m for m in step_mobs if m in top and _mob_visible(m)]
+        if len(visible_steps) > 1:
+            self.step_overlap_violations.append({
+                "step": self.current_step_id,
+                "stage": stage,
+                "t": round(float(getattr(self.scene, "time", 0.0)), 3),
+                "visible_step_count": len(visible_steps),
+            })
+        return len(visible_steps)
+
+    def check_instrument_vs_cards(self, inst_mob, inst_name: str, stage: str = "active") -> None:
+        """Verify cards always render strictly above any overlapping instrument (roller/protractor/compass)."""
+        if inst_mob is None:
+            return
+        self.instrument_checks_count += 1
+        inst_leaves = list(inst_mob.family_members_with_points()) if hasattr(inst_mob, "family_members_with_points") else list(inst_mob.get_family())
+        inst_max_z = max((float(m.z_index) for m in inst_leaves), default=float(inst_mob.z_index))
+        for card_name, card_mob in self.get_cards():
+            if card_mob is None:
+                continue
+            if bbox_clearance_units(inst_mob, card_mob) <= 0.0:
+                card_leaves = list(card_mob.family_members_with_points()) if hasattr(card_mob, "family_members_with_points") else list(card_mob.get_family())
+                card_min_z = min((float(m.z_index) for m in card_leaves), default=float(card_mob.z_index))
+                entry = {
+                    "step": self.current_step_id,
+                    "stage": stage,
+                    "t": round(float(getattr(self.scene, "time", 0.0)), 3),
+                    "instrument": inst_name,
+                    "card": card_name,
+                    "inst_max_z": inst_max_z,
+                    "card_min_z": card_min_z,
+                }
+                if inst_max_z >= card_min_z:
+                    self.instrument_card_violations.append(entry)
+                else:
+                    self.instrument_behind_card_events.append(entry)
+
+    def check_compass_sweep(self, comp_mob, pivot: np.ndarray, sweep_rad: float) -> None:
+        """Check compass at start, midpoint, and end of its sweep against all UI cards."""
+        for frac, stg in ((0.0, "compass_start"), (0.5, "compass_mid"), (1.0, "compass_end")):
+            probe = comp_mob.copy().rotate(sweep_rad * frac, about_point=pivot)
+            self.check_instrument_vs_cards(probe, "compass", stage=stg)
+
+    def check_hold_clean(
+        self,
+        roller_active,
+        strokes_tracked: dict[str, tuple[object, str | None]],
+        exported_dots: dict[str, object],
+        labels_tracked: list[tuple[str, object]],
+        step_id: str | None = None,
+        stage: str = "hold",
+    ) -> None:
+        """During every reading hold / STEP transition, no instrument may overlap any line, dot, label, dim, or card."""
+        self.hold_checks_count += 1
+        sid = step_id or self.current_step_id
+        active_insts: list[tuple[str, object]] = []
+        if roller_active is not None:
+            active_insts.append(("roller", roller_active))
+        for m in self.scene.mobjects:
+            if getattr(m, "_orthoflow_is_instrument", False) and m is not roller_active and _mob_visible(m):
+                active_insts.append((str(getattr(m, "_orthoflow_inst_name", "instrument")), m))
+        if not active_insts:
+            return
+        targets: list[tuple[str, str, object]] = []
+        for sk, (sm, _) in strokes_tracked.items():
+            if sm is not None:
+                targets.append(("stroke", sk, sm))
+        for dk, dm in exported_dots.items():
+            if dm is not None:
+                targets.append(("dot", dk, dm))
+        for lk, lm in labels_tracked:
+            if lk in ("Given", "STEPS", "RESULT") or lm is None:
+                continue
+            targets.append(("label", lk, lm))
+        for ck, cm in self.get_cards():
+            if cm is not None:
+                targets.append(("card", ck, cm))
+        t_now = round(float(getattr(self.scene, "time", 0.0)), 3)
+        for inst_name, inst_mob in active_insts:
+            for kind, tname, tmob in targets:
+                if bbox_clearance_units(inst_mob, tmob) <= 0.0:
+                    self.hold_instrument_overlap_violations.append({
+                        "step": sid,
+                        "stage": stage,
+                        "t": t_now,
+                        "instrument": inst_name,
+                        "target_kind": kind,
+                        "target": tname,
+                    })
+
+    def write_pacing_report(self, out_dir: Path, problem_id: str, beats: list[dict[str, object]]) -> Path:
+        """Write `qc_report_pacing.json` and raise on any mid-animation violation."""
+        all_viols = self.step_overlap_violations + self.instrument_card_violations + self.hold_instrument_overlap_violations
+        total_dur = round(float(beats[-1]["end"]), 3) if beats else 0.0
+        report = {
+            "problem_id": problem_id,
+            "stop_at": "PACING",
+            "total_duration_s": total_dur,
+            "step_checks_count": self.step_checks_count,
+            "instrument_checks_count": self.instrument_checks_count,
+            "hold_checks_count": self.hold_checks_count,
+            "violations": all_viols,
+            "mid_animation_step_overlap_violations": self.step_overlap_violations,
+            "mid_animation_instrument_card_violations": self.instrument_card_violations,
+            "hold_instrument_overlap_violations": self.hold_instrument_overlap_violations,
+            "instrument_behind_card_events": self.instrument_behind_card_events,
+            "per_beat_holds_s": {str(b["id"]): b["hold"] for b in beats},
+        }
+        target = out_dir / "qc_report_pacing.json"
+        target.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        if all_viols:
+            raise RuntimeError(f"Mid-animation pacing QC failed for {problem_id}: {all_viols}")
+        return target
 
 
 ALLOWED_MASK_PREFIXES = ("proj_", "ref_", "compass_arc_", "tl_cut_arc_")
@@ -368,7 +565,7 @@ def export_and_qc(
                 k: [round(v, 3) for v in pt_to_mm(dot.get_center())]  # type: ignore[attr-defined]
                 for k, dot in exported_dots.items()
             },
-            "derived": verified["derived"],
+            "derived": verified.get("derived", {}),
         }
         (out_dir / "actual.json").write_text(json.dumps(actual, indent=2), encoding="utf-8")
 
@@ -485,6 +682,7 @@ def export_and_qc(
     locus_violations = check_locus_regression(verified, labels_tracked, pt_to_mm, locus_max_x_mm)
     point_assoc_violations = check_point_label_association(exported_dots, labels_tracked, stroke_segments, scale)
     segment_tag_violations = check_segment_tag_association(verified, labels_tracked, stroke_segments, pt_to_mm, scale)
+    dim_alignment_violations = check_aligned_dim_labels(labels_tracked, stroke_segments)
     mask_violations = validate_tight_cell_masks(list(tight_cell_notes or []))
     angle_placement_violations = list(placement_violations or [])
     arc_warnings = [
@@ -506,6 +704,7 @@ def export_and_qc(
         + locus_violations
         + point_assoc_violations
         + segment_tag_violations
+        + dim_alignment_violations
         + mask_violations
     )
     safe_tag = stop_at.replace("θ", "theta").replace("φ", "phi").replace("β", "beta").replace("α", "alpha")
@@ -531,6 +730,7 @@ def export_and_qc(
         "label_arc_distance_violations": label_arc_distance_violations,
         "point_label_association_violations": point_assoc_violations,
         "segment_tag_association_violations": segment_tag_violations,
+        "dim_alignment_violations": dim_alignment_violations,
         "tight_cell_notes": list(tight_cell_notes or []),
         "masked_pairs": masked_pairs_list,
         "arc_stagger": stagger_info or {},

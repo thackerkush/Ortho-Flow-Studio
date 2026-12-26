@@ -239,6 +239,9 @@ def build_compass_arc(spec: dict, coords: dict, mm_pt: Callable[[float, float], 
 
 def format_given_summary(verified: dict) -> str:
     """Format a compact GIVEN summary block from verified.json."""
+    if "given_lines" in verified:
+        hdr = f"GIVEN ({verified['exercise']} Q{verified['question']})"
+        return "\n".join([hdr, *[str(ln) for ln in verified["given_lines"]]])
     g = verified["given"]
     ends = verified.get("ends", ["a", "b"])
     p1_cap, p2_cap = str(ends[0]).upper(), str(ends[1]).upper()
@@ -290,6 +293,8 @@ def format_given_summary(verified: dict) -> str:
 def format_result_lines(verified: dict) -> list[str]:
     """Format RESULT lines with B's HP/VP position grouped cleanly like GIVEN."""
     raw = list(verified["result_lines"])
+    if verified.get("kind") == "points":
+        return raw
     ends = verified.get("ends", ["a", "b"])
     p2_low, p2_cap = str(ends[1]).lower(), str(ends[1]).upper()
     prefix = f"{p2_low}:"

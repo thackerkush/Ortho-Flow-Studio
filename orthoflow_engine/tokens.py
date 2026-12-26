@@ -26,6 +26,7 @@ SUPPORTED_ROUTES: dict[str, dict[str, Any]] = {
     "TL_FV_ALPHA": {"implemented": True, "problems": ["Q16"]},
     "PHI_TV_BY": {"implemented": True, "problems": ["Q17"]},
 }
+POINT_ROUTES: tuple[str, ...] = ("POINTS",)
 IMPLEMENTED_ROUTES = tuple(k for k, v in SUPPORTED_ROUTES.items() if v["implemented"])
 
 
@@ -50,6 +51,8 @@ def load_arc_radii() -> dict[str, Any]:
 
 def validate_route(route: str) -> dict[str, Any]:
     """Validate a problem route against supported routes; raise with supported list if unknown."""
+    if route in POINT_ROUTES:
+        return {"implemented": True, "kind": "points", "problems": ["Q1", "Q2", "Q3", "Q4", "Q5"]}
     if route not in SUPPORTED_ROUTES:
         supported = ", ".join(SUPPORTED_ROUTES.keys())
         raise ValueError(f"Unknown route {route!r}. Supported routes: {supported}")
@@ -63,37 +66,40 @@ def validate_route(route: str) -> dict[str, Any]:
     return info
 
 
-def beat_hold(beat_id: str, segment_length: float | None = None) -> float:
-    """Return the wait hold (seconds) for a beat.
+def count_words(text: str | None) -> int:
+    """Count whitespace-separated words for reading-hold pacing calculations."""
+    return len((text or "").split())
 
-    Today: returns fixed token holds from `style_tokens.json`.
+
+def beat_hold(beat_id: str, segment_length: float | None = None, text: str | None = None) -> float:
+    """Return the reading wait hold (seconds) for a beat from `style_tokens.json`.
+
+    Formulae (tokens -> `timings.reading_holds`, no per-question hardcodes):
+      - Question intro card: `min(intro_question_max_s, max(intro_min_s, words / intro_wps))`
+      - GIVEN intro card: `min(intro_given_max_s, max(intro_min_s, words / intro_wps))`
+      - Each step frame: `max(step_min_s, step_words / step_wps)`
+      - Step summary slide (`SLIDE_A`): `min(slide_a_max_s, max(slide_a_min_s, total_words / slide_a_wps))`
+      - GIVEN & RESULT slide (`SLIDE_B`): at least `slide_b_min_s`
+      - Final figure (`SLIDE_C`): at least `slide_c_min_s`
+
     Future (voiceover): `max(min_hold, segment_length + 0.5)` when audio sync is enabled.
     """
-    timings = load_tokens()["timings"]
-    wait_defaults = timings.get("wait_defaults", {})
-    fixed_map = {
-        "INTRO_QUESTION": 1.2,
-        "INTRO_GIVEN": 1.2,
-        "B1": 1.0,
-        "B2": 0.9,
-        "B3-θ": 0.9,
-        "B3-TV": 0.9,
-        "B3-T1": 0.9,
-        "B3-T2": 0.9,
-        "B3-β": 0.9,
-        "B3-α": 0.9,
-        "B3-φ": 0.9,
-        "B4": 0.9,
-        "B5": 0.9,
-        "B6": 0.9,
-        "B7": float(wait_defaults.get("B7", 2.0)),
-        "SLIDE_A": float(timings.get("end_slide_a_wait", 3.2)),
-        "SLIDE_B": float(timings.get("end_slide_b_wait", 2.8)),
-        "SLIDE_C": float(timings.get("end_slide_c_wait", 2.2)),
-    }
-    min_hold = fixed_map.get(beat_id, float(wait_defaults.get(beat_id, 0.9)))
+    rh = load_tokens()["timings"]["reading_holds"]
+    words = count_words(text)
+    if beat_id == "INTRO_QUESTION":
+        min_hold = min(float(rh["intro_question_max_s"]), max(float(rh["intro_min_s"]), words / float(rh["intro_wps"])))
+    elif beat_id == "INTRO_GIVEN":
+        min_hold = min(float(rh["intro_given_max_s"]), max(float(rh["intro_min_s"]), words / float(rh["intro_wps"])))
+    elif beat_id == "SLIDE_A":
+        min_hold = min(float(rh["slide_a_max_s"]), max(float(rh["slide_a_min_s"]), words / float(rh["slide_a_wps"])))
+    elif beat_id == "SLIDE_B":
+        min_hold = float(rh["slide_b_min_s"])
+    elif beat_id == "SLIDE_C":
+        min_hold = float(rh["slide_c_min_s"])
+    else:
+        min_hold = max(float(rh["step_min_s"]), words / float(rh["step_wps"]))
     _ = segment_length  # Reserved for future voiceover sync in docs/ROADMAP.md
-    return min_hold
+    return round(min_hold, 3)
 
 
 ANGLE_KEY_TO_SYMBOL: dict[str, str] = {"theta": "θ", "phi": "φ", "alpha": "α", "beta": "β"}

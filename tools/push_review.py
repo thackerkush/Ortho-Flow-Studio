@@ -227,9 +227,10 @@ def collect_review_bundle(
                 kf = prof_src_dir / f"{q_tag}_{s}.png"
                 if kf.exists():
                     shutil.copy2(kf, prof_stage / kf.name)
-            cs = prof_src_dir / f"{q_tag}_contact_sheet.png"
-            if cs.exists():
-                shutil.copy2(cs, prof_stage / cs.name)
+            for cs_name in (f"{q_tag}_contact_sheet.png", f"{q_tag}_pacing_contact_sheet.png"):
+                cs = prof_src_dir / cs_name
+                if cs.exists():
+                    shutil.copy2(cs, prof_stage / cs.name)
             for extra_pat in ("qc_report_*.json", "actual.json", "beat_timestamps.json"):
                 for fp in sorted(prof_src_dir.glob(extra_pat)):
                     shutil.copy2(fp, prof_stage / fp.name)

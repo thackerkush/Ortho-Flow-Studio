@@ -33,6 +33,7 @@ Machine-readable tokens live in `.agent/skills/orthoflow/core/style_tokens.json`
 ## 6. Route Coverage (`Ex4LineScene` vs `docs/frames_extension.md`)
 | Route | Frame Path | Scene Status |
 |---|---|---|
+| `POINTS` (Q1–Q5) | per `verified.json` `steps` | Implemented (`Ex4PointScene`, `POINT_ROUTES`) |
 | `TL_THETA_PHI` (Q6, Q12) | `B1 → B2 → B3-θ → B3-φ → B4 → B5 → B6 → B7` | Implemented (`Ex4LineScene`) |
 | `TL_TV_FV` (Q7) | `B1 → B2 → B3-T1 → B3-T2 → B4 → B5 → B6 → B7` | Implemented (`Ex4LineScene`) |
 | `TL_FV_BZ` (Q8) | `B1 → B2 → B3-T2 → B4 → B5 → B6 → B3-θ → B7` | Implemented (`Ex4LineScene`) |

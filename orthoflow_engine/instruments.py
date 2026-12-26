@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
-from manim import DOWN, FadeIn, LEFT, Scene, Transform, VGroup
+from manim import DOWN, FadeIn, FadeOut, LEFT, Scene, Transform, VGroup
 
 from scenes.assets.adtw_instruments import (
     build_compass_at,
@@ -32,10 +32,11 @@ __all__ = [
 class RollerController:
     """Stateful roller-scale wrapper managing glide, parking, and z-order."""
 
-    def __init__(self, scene: Scene, scale: float, vertical_span_mm: float) -> None:
+    def __init__(self, scene: Scene, scale: float, vertical_span_mm: float, mid_qc=None) -> None:
         tok = load_tokens()
         inst, lay = tok["instruments"], tok["layout"]
         self.scene = scene
+        self.mid_qc = mid_qc
         self.z_roller = int(lay["scene_z_order"]["roller"])
         self.edge_gap = float(lay["roller_edge_gap"])
         self.proto = build_roller_scale(
@@ -58,15 +59,32 @@ class RollerController:
 
     def move(self, target: VGroup, run_time: float = 0.65) -> None:
         target.set_z_index(self.z_roller)
+        target._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+        target._orthoflow_inst_name = "roller"  # type: ignore[attr-defined]
+        t0 = float(getattr(self.scene, "time", 0.0))
+        if self.mid_qc is not None:
+            if self.active is not None:
+                mid_probe = self.active.copy().move_to(0.5 * (self.active.get_center() + target.get_center()))
+                self.mid_qc.check_instrument_vs_cards(mid_probe, "roller", stage="roller_mid_move")
+            self.mid_qc.check_instrument_vs_cards(target, "roller", stage="roller_target")
         if self.active is None:
             self.active = target
             self.scene.play(FadeIn(self.active), run_time=run_time)
         else:
             self.scene.play(Transform(self.active, target), run_time=run_time)
+        if self.mid_qc is not None:
+            self.mid_qc.note_instrument_draw(t0, t0 + run_time)
 
-    def park(self, run_time: float = 0.55) -> None:
+    def fade_out(self, run_time: float = 0.35) -> None:
         if self.active is not None:
-            self.move(self.park_mob.copy(), run_time=run_time)
+            old = self.active
+            self.active = None
+            self.scene.play(FadeOut(old), run_time=run_time)
+            self.scene.remove(old)
+
+    def park(self, run_time: float = 0.45) -> None:
+        """Clear the roller off the drawing by fading it out so it touches nothing."""
+        self.fade_out(run_time=min(float(run_time), 0.35))
 
 
 def clamp_to_canvas(mob, margin: float = 0.05):

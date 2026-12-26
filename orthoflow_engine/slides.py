@@ -19,14 +19,15 @@ def build_intro_cards(verified: dict) -> tuple[object, VGroup, VGroup, object]:
     fs = tok["font"]["sizes"]
     q_p = tok["card_presets"]["question"]
     g_p = tok["card_presets"]["given"]
+    z_cards = int(tok["layout"]["scene_z_order"]["cards"])
 
     title_lbl = make_text(
-        f"{verified['exercise']} Q{verified['question']} — Projection of Straight Line",
+        f"{verified['exercise']} Q{verified['question']} — {verified.get('title_suffix', 'Projection of Straight Line')}",
         font_size=int(fs["title"]),
         color=str(col["accent"]),
-    ).shift(UP * 2.35)
+    ).shift(UP * 2.35).set_z_index(z_cards + 1)
     wrapped_q = "\n".join(textwrap.wrap(verified["problem_text"], width=int(q_p["wrap_width"])))
-    q_txt = make_text(wrapped_q, font_size=int(q_p["font_size"]), color=str(col["text"]), line_spacing=float(q_p["line_spacing"]))
+    q_txt = make_text(wrapped_q, font_size=int(q_p["font_size"]), color=str(col["text"]), line_spacing=float(q_p["line_spacing"])).set_z_index(z_cards + 1)
     q_box = RoundedRectangle(
         corner_radius=float(q_p["corner_radius"]),
         width=q_txt.width + float(q_p["pad_x"]),
@@ -35,8 +36,9 @@ def build_intro_cards(verified: dict) -> tuple[object, VGroup, VGroup, object]:
         stroke_color=str(q_p["stroke"]),
         fill_color=str(q_p["fill"]),
         fill_opacity=1.0,
-    )
-    q_card = VGroup(q_box, q_txt).next_to(title_lbl, DOWN, buff=0.30)
+    ).set_z_index(z_cards)
+    q_card = VGroup(q_box, q_txt).next_to(title_lbl, DOWN, buff=0.30).set_z_index(z_cards)
+    q_txt.set_z_index(z_cards + 1)
 
     given_txt = make_text(format_given_summary(verified), font_size=int(g_p["font_size"]), color=str(col["text"]), line_spacing=float(g_p["line_spacing"]))
     given_box = RoundedRectangle(
@@ -48,17 +50,21 @@ def build_intro_cards(verified: dict) -> tuple[object, VGroup, VGroup, object]:
         fill_color=str(g_p["fill"]),
         fill_opacity=1.0,
     )
-    given_intro = VGroup(given_box, given_txt).next_to(q_card, DOWN, buff=0.35)
+    given_intro = VGroup(given_box, given_txt).next_to(q_card, DOWN, buff=0.35).set_z_index(z_cards)
+    given_txt.set_z_index(z_cards + 1)
     return title_lbl, q_card, given_intro, given_txt
 
 
 class StepCardManager:
     """Manages the top-right STEP card and full step transcript for Slide A."""
 
-    def __init__(self, scene: Scene, total_steps: int, reg_label: Callable, unreg_label: Callable) -> None:
+    def __init__(self, scene: Scene, total_steps: int, reg_label: Callable, unreg_label: Callable, mid_qc=None) -> None:
         tok = load_tokens()
         sp = tok["card_presets"]["step"]
+        self.z_cards = int(tok["layout"]["scene_z_order"]["cards"])
+        self.timings = tok["timings"]
         self.scene = scene
+        self.mid_qc = mid_qc
         self.total_steps = total_steps
         self.reg_label = reg_label
         self.unreg_label = unreg_label
@@ -70,13 +76,14 @@ class StepCardManager:
             stroke_color=str(sp["stroke"]),
             fill_color=str(sp["fill"]),
             fill_opacity=1.0,
-        ).to_corner(UP + RIGHT, buff=float(sp["buff"]))
+        ).to_corner(UP + RIGHT, buff=float(sp["buff"])).set_z_index(self.z_cards)
         self.content_mob: VGroup | None = None
+        self.all_content_mobs: list[VGroup] = []
         self.records: list[tuple[int, str]] = []
         self._sp = sp
 
-    def show_step(self, step_num: int, detail_text: str) -> None:
-        """Display one step inside the fixed-size STEP box."""
+    def show_step(self, step_num: int, detail_text: str, step_id: str | None = None) -> float:
+        """Display one step inside the fixed-size STEP box; old text is fully removed before new text appears."""
         self.records.append((step_num, detail_text))
         hdr_mob = make_text(
             f"STEP {step_num} of {self.total_steps}",
@@ -99,15 +106,37 @@ class StepCardManager:
 
         hdr_mob.move_to(self.box.get_top() + DOWN * 0.25).align_to(self.box, LEFT).shift(RIGHT * 0.17)
         body_mob.next_to(hdr_mob, DOWN, buff=0.16).align_to(hdr_mob, LEFT)
-        new_content = VGroup(hdr_mob, body_mob)
+        new_content = VGroup(hdr_mob, body_mob).set_z_index(self.z_cards + 1)
+        self.all_content_mobs.append(new_content)
 
         self.unreg_label("STEPS")
         self.reg_label("STEPS", new_content)
+        if self.mid_qc is not None and step_id is not None:
+            self.mid_qc.begin_step(step_id)
         if self.content_mob is None:
-            self.scene.play(FadeIn(new_content), run_time=0.45)
+            rt = float(self.timings.get("step_first_fade_in", 0.35))
+            if self.mid_qc is not None and step_id is not None:
+                self.mid_qc.record_mid_transition(step_id, float(getattr(self.scene, "time", 0.0)) + 0.5 * rt)
+            self.scene.play(FadeIn(new_content), run_time=rt)
+            if self.mid_qc is not None:
+                self.mid_qc.check_step_texts(self.all_content_mobs, stage=f"step_{step_num}_first_shown")
+            elapsed_rt = rt
         else:
-            self.scene.play(FadeOut(self.content_mob), FadeIn(new_content), run_time=0.45)
+            rt_out = float(self.timings.get("step_fade_out", 0.25))
+            rt_in = float(self.timings.get("step_fade_in", 0.25))
+            old_mob = self.content_mob
+            self.scene.play(FadeOut(old_mob), run_time=rt_out)
+            self.scene.remove(old_mob)
+            if self.mid_qc is not None:
+                if step_id is not None:
+                    self.mid_qc.record_mid_transition(step_id, float(getattr(self.scene, "time", 0.0)))
+                self.mid_qc.check_step_texts(self.all_content_mobs, stage=f"step_{step_num}_mid_transition")
+            self.scene.play(FadeIn(new_content), run_time=rt_in)
+            if self.mid_qc is not None:
+                self.mid_qc.check_step_texts(self.all_content_mobs, stage=f"step_{step_num}_after_fade_in")
+            elapsed_rt = rt_out + rt_in
         self.content_mob = new_content
+        return elapsed_rt
 
 
 def build_result_card(
@@ -115,21 +144,25 @@ def build_result_card(
     scale: float,
     avoid_mobs: list,
 ) -> tuple[VGroup, object, str]:
-    """Build RESULT card in bottom-right (or bottom-left on overlap)."""
+    """Build RESULT card in bottom-right (or bottom-left on overlap) with consistent left padding."""
     tok = load_tokens()
     rp = tok["card_presets"]["result"]
+    z_cards = int(tok["layout"]["scene_z_order"]["cards"])
+    pad_x = float(rp["pad_x"])
     result_text_str = "RESULT\n" + "\n".join(format_result_lines(verified))
-    result_txt = make_text(result_text_str, font_size=int(rp["font_size"]), color=str(rp["text"]), line_spacing=float(rp["line_spacing"]))
+    result_txt = make_text(result_text_str, font_size=int(rp["font_size"]), color=str(rp["text"]), line_spacing=float(rp["line_spacing"])).set_z_index(z_cards + 1)
     result_box = RoundedRectangle(
         corner_radius=float(rp["corner_radius"]),
-        width=max(float(rp["min_width"]), result_txt.width + float(rp["pad_x"])),
+        width=max(float(rp["min_width"]), result_txt.width + pad_x),
         height=result_txt.height + float(rp["pad_y"]),
         stroke_width=float(rp["stroke_w"]),
         stroke_color=str(rp["stroke"]),
         fill_color=str(rp["fill"]),
         fill_opacity=1.0,
-    )
-    result_group = VGroup(result_box, result_txt).to_corner(DOWN + RIGHT, buff=float(rp["buff"]))
+    ).set_z_index(z_cards)
+    result_txt.align_to(result_box, LEFT).shift(RIGHT * (pad_x * 0.5))
+    result_group = VGroup(result_box, result_txt).to_corner(DOWN + RIGHT, buff=float(rp["buff"])).set_z_index(z_cards)
+    result_txt.set_z_index(z_cards + 1)
     margin_units = float(tok["layout"]["label_clearance_min_mm"]) * scale
     if any(bbox_clearance_units(result_group, m) < margin_units for m in avoid_mobs):
         result_group.to_corner(DOWN + LEFT, buff=float(rp["buff"]))
@@ -146,6 +179,7 @@ def play_ending_slides(
     stop_at: str,
     record_beat: Callable[[str, float, float], None],
     on_stop_qc: Callable[[str], None] | None = None,
+    on_before_slide_c: Callable[[], None] | None = None,
 ) -> None:
     """Play End Slide A, Slide B, and Slide C with optional STOP_AT capture."""
     tok = load_tokens()
@@ -209,7 +243,8 @@ def play_ending_slides(
         step_cards.add(VGroup(c_bg, c_hdr, c_body))
 
     slide_a_group = VGroup(slide_a_title, slide_a_rule, step_cards).set_z_index(int(z_order["slides"]))
-    hold_a = beat_hold("SLIDE_A")
+    total_step_text = " ".join(s_full_text for _, s_full_text in records)
+    hold_a = beat_hold("SLIDE_A", text=total_step_text)
     scene.play(FadeIn(white_backdrop), FadeIn(slide_a_group), run_time=0.8)
     scene.wait(hold_a)
     record_beat("SLIDE_A", 0.8, hold_a)
@@ -261,6 +296,8 @@ def play_ending_slides(
             on_stop_qc("SLIDE_B")
         return
     scene.play(FadeOut(slide_b_group), run_time=0.6)
+    if on_before_slide_c is not None:
+        on_before_slide_c()
 
     scene.remove(step_mgr.box)
     if step_mgr.content_mob is not None:

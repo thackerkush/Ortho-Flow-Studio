@@ -170,6 +170,39 @@ def run_proc_with_peak_ram(cmd: list[str], env: dict[str, str], check: bool = Tr
     return ret, peak_mb, includes_children
 
 
+def build_pacing_contact_sheet(mp4_path: Path, beats_path: Path, out_path: Path) -> Path:
+    """Extract real video frames (intro, per-step mid-trans & mid-draw, end slides) into a contact sheet."""
+    import tempfile
+
+    payload = json.loads(beats_path.read_text(encoding="utf-8"))
+    beats = payload.get("beats", [])
+    dur = probe_duration(mp4_path) or float(payload.get("total_duration_s", 0.0))
+    samples: list[tuple[str, float]] = []
+    for b in beats:
+        bid = str(b["id"])
+        st = float(b["start"])
+        en = float(b["end"])
+        ho = float(b["hold"])
+        if bid in ("INTRO_QUESTION", "INTRO_GIVEN", "SLIDE_A", "SLIDE_B", "SLIDE_C"):
+            samples.append((f"{bid} (h={ho:.1f}s)", min(max(0.0, dur - 0.1), max(st, en - 0.5 * ho))))
+        else:
+            if "mid_transition_t" in b:
+                samples.append((f"{bid} mid-trans", min(max(0.0, dur - 0.1), float(b["mid_transition_t"]))))
+            if "mid_draw_t" in b:
+                samples.append((f"{bid} mid-draw", min(max(0.0, dur - 0.1), float(b["mid_draw_t"]))))
+            samples.append((f"{bid} hold (h={ho:.1f}s)", min(max(0.0, dur - 0.1), max(st, en - 0.5 * ho))))
+
+    extracted: list[tuple[str, Path]] = []
+    with tempfile.TemporaryDirectory() as td:
+        for i, (lbl, t_s) in enumerate(samples):
+            frame_p = Path(td) / f"f_{i:03d}.png"
+            cmd = ["ffmpeg", "-y", "-ss", f"{t_s:.3f}", "-i", str(mp4_path), "-frames:v", "1", "-q:v", "2", str(frame_p)]
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            if res.returncode == 0 and frame_p.exists():
+                extracted.append((f"{lbl} @{t_s:.1f}s", frame_p))
+        return build_contact_sheet(extracted, out_path)
+
+
 def probe_duration(media_path: Path) -> float | None:
     """Return stream/format duration in seconds via ffprobe, or None on error."""
     res = subprocess.run(
@@ -236,7 +269,12 @@ def main() -> int:
     workers = 1 if (not args.keyframes or free_gb < args.min_free_ram_gb) else max(1, min(args.workers, max_kf_workers))
     out_dir = Path(args.out).resolve() if args.out else (REPO_ROOT / "scenes" / "phase_1_lines_and_points" / verified["id"])
     out_dir.mkdir(parents=True, exist_ok=True)
-    scene_py = REPO_ROOT / "scenes" / "phase_1_lines_and_points" / "ex4_line_scene.py"
+    if verified.get("kind") == "points":
+        scene_py = REPO_ROOT / "scenes" / "phase_1_lines_and_points" / "ex4_point_scene.py"
+        scene_cls = "Ex4PointScene"
+    else:
+        scene_py = REPO_ROOT / "scenes" / "phase_1_lines_and_points" / "ex4_line_scene.py"
+        scene_cls = "Ex4LineScene"
     q_tag = f"q{int(verified['question']):02d}"
 
     peak_mb = 0.0
@@ -247,7 +285,7 @@ def main() -> int:
         def render_one_kf(stop_id: str) -> tuple[str, Path, float, bool]:
             m_dir = REPO_ROOT / "media" / f"_kf_{verified['id']}_{prof_tag}_{stop_id}"
             env = {**os.environ, "PROBLEM_PATH": str(pack_path), "STOP_AT": stop_id, "OUT_DIR": str(out_dir)}
-            cmd = [sys.executable, "-m", "manim", "-r", f"{w},{h}", "--fps", str(fps), "-s", "--media_dir", str(m_dir), str(scene_py), "Ex4LineScene"]
+            cmd = [sys.executable, "-m", "manim", "-r", f"{w},{h}", "--fps", str(fps), "-s", "--media_dir", str(m_dir), str(scene_py), scene_cls]
             pk, inc = run_manim(cmd, env, args.dry_run)
             dest = out_dir / f"{q_tag}_{stop_id}.png"
             if not args.dry_run:
@@ -281,12 +319,12 @@ def main() -> int:
         media_dir.mkdir(parents=True, exist_ok=True)
         env = {**os.environ, "PROBLEM_PATH": str(pack_path), "OUT_DIR": str(out_dir)}
         env.pop("STOP_AT", None)
-        cmd = [sys.executable, "-m", "manim", "-r", f"{w},{h}", "--fps", str(fps), "--media_dir", str(media_dir), str(scene_py), "Ex4LineScene"]
+        cmd = [sys.executable, "-m", "manim", "-r", f"{w},{h}", "--fps", str(fps), "--media_dir", str(media_dir), str(scene_py), scene_cls]
         pk, inc = run_manim(cmd, env, args.dry_run)
         peak_mb = max(peak_mb, pk)
         ram_includes_children = ram_includes_children or inc
         if not args.dry_run:
-            mp4s = sorted((media_dir / "videos").rglob("Ex4LineScene.mp4"), key=lambda p: p.stat().st_mtime)
+            mp4s = sorted((media_dir / "videos").rglob(f"{scene_cls}.mp4"), key=lambda p: p.stat().st_mtime)
             if not mp4s:
                 raise FileNotFoundError("Rendered MP4 not found under media/videos")
             target_mp4 = renders_dir / f"{verified['id']}_{prof_tag}.mp4"
@@ -310,6 +348,16 @@ def main() -> int:
             print(f"Video: {target_mp4}")
             if probe.returncode == 0:
                 print(probe.stdout.strip())
+            beats_path = out_dir / "beat_timestamps.json"
+            if beats_path.exists():
+                bdata = json.loads(beats_path.read_text(encoding="utf-8"))
+                holds_str = ", ".join(f"{b['id']}={b['hold']}s" for b in bdata.get("beats", []))
+                vd = probe_duration(target_mp4)
+                print(f"Pacing {verified['id']}: duration={vd:.2f}s | holds: {holds_str}" if vd is not None else f"Pacing {verified['id']}: holds: {holds_str}")
+                if args.contact_sheet:
+                    pcs_path = out_dir / f"{q_tag}_pacing_contact_sheet.png"
+                    build_pacing_contact_sheet(target_mp4, beats_path, pcs_path)
+                    print(f"Pacing contact sheet: {pcs_path}")
 
     elapsed = time.perf_counter() - t0
     ram_scope = "incl_children(ffmpeg)" if ram_includes_children else "manim_proc_only(child_ffmpeg_excluded)"

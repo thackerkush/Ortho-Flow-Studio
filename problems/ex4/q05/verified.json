@@ -1,0 +1,615 @@
+{
+  "schema_version": "1.0",
+  "id": "ex4_q05",
+  "exercise": "Ex.4",
+  "question": 5,
+  "kind": "points",
+  "route": "POINTS",
+  "title": "Projections of points, Q5",
+  "title_suffix": "Projection of Points",
+  "status": "AWAITING_FACULTY_CONFIRM",
+  "projection": "first_angle",
+  "units": "mm",
+  "problem_text": "Draw and state the quadrants in which the following points are located. Assume any suitable distance: (1) Front View below XY line and top view above XY line (2) Front View and Top View are below XY line (3) Front View and top view are above XY line (4) Front View above XY line and top view below XY line",
+  "points": [
+    {
+      "name": "d",
+      "z": -20,
+      "y": -35,
+      "x": 0,
+      "quadrant": "III"
+    },
+    {
+      "name": "e",
+      "z": -35,
+      "y": 20,
+      "x": 40,
+      "quadrant": "IV"
+    },
+    {
+      "name": "f",
+      "z": 25,
+      "y": -40,
+      "x": 80,
+      "quadrant": "II"
+    },
+    {
+      "name": "g",
+      "z": 30,
+      "y": 20,
+      "x": 120,
+      "quadrant": "I"
+    }
+  ],
+  "profile": null,
+  "given_lines": [
+    "Four cases by position of views",
+    "Distances assumed"
+  ],
+  "coordinates_mm_xy_relative": {
+    "d'": [
+      0,
+      -20
+    ],
+    "d": [
+      0,
+      35
+    ],
+    "e'": [
+      40,
+      -35
+    ],
+    "e": [
+      40,
+      -20
+    ],
+    "f'": [
+      80,
+      25
+    ],
+    "f": [
+      80,
+      40
+    ],
+    "g'": [
+      120,
+      30
+    ],
+    "g": [
+      120,
+      -20
+    ]
+  },
+  "result_lines": [
+    "(1) Quadrant III",
+    "    d': 20 below XY, d: 35 above XY",
+    "(2) Quadrant IV",
+    "    e': 35 below XY, e: 20 below XY",
+    "(3) Quadrant II",
+    "    f': 25 above XY, f: 40 above XY",
+    "(4) Quadrant I",
+    "    g': 30 above XY, g: 20 below XY"
+  ],
+  "frame_path": [
+    "B1",
+    "C1",
+    "C2",
+    "C3",
+    "B7"
+  ],
+  "steps": [
+    {
+      "id": "B1",
+      "actions": [
+        {
+          "op": "line",
+          "name": "XY",
+          "from": [
+            -22,
+            0
+          ],
+          "to": [
+            136,
+            0
+          ],
+          "class": "xy",
+          "tool": "roller"
+        },
+        {
+          "op": "text",
+          "name": "X",
+          "text": "X",
+          "at": [
+            -25,
+            0
+          ]
+        },
+        {
+          "op": "text",
+          "name": "Y",
+          "text": "Y",
+          "at": [
+            139,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "actions": [
+        {
+          "op": "line",
+          "name": "proj_d",
+          "from": [
+            0,
+            43
+          ],
+          "to": [
+            0,
+            -28
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dot",
+          "name": "d'",
+          "label": "d'",
+          "at": [
+            0,
+            -20
+          ],
+          "color": "b_solved"
+        },
+        {
+          "op": "line",
+          "name": "ext_d_z",
+          "from": [
+            0,
+            -20
+          ],
+          "to": [
+            -14,
+            -20
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dim",
+          "name": "dim_d_z",
+          "from": [
+            -12,
+            0
+          ],
+          "to": [
+            -12,
+            -20
+          ],
+          "text": "20",
+          "align": "aligned"
+        },
+        {
+          "op": "dot",
+          "name": "d",
+          "label": "d",
+          "at": [
+            0,
+            35
+          ],
+          "color": "a_final"
+        },
+        {
+          "op": "line",
+          "name": "ext_d_y",
+          "from": [
+            0,
+            35
+          ],
+          "to": [
+            -14,
+            35
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dim",
+          "name": "dim_d_y",
+          "from": [
+            -12,
+            0
+          ],
+          "to": [
+            -12,
+            35
+          ],
+          "text": "35",
+          "align": "aligned"
+        },
+        {
+          "op": "text",
+          "name": "case_1",
+          "text": "(1)",
+          "at": [
+            0,
+            -52
+          ]
+        },
+        {
+          "op": "inset",
+          "dot": [
+            -1,
+            -1
+          ],
+          "highlight": [
+            "III"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "actions": [
+        {
+          "op": "line",
+          "name": "proj_e",
+          "from": [
+            40,
+            8
+          ],
+          "to": [
+            40,
+            -43
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dot",
+          "name": "e'",
+          "label": "e'",
+          "at": [
+            40,
+            -35
+          ],
+          "color": "b_solved"
+        },
+        {
+          "op": "line",
+          "name": "ext_e_z",
+          "from": [
+            40,
+            -35
+          ],
+          "to": [
+            18,
+            -35
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dim",
+          "name": "dim_e_z",
+          "from": [
+            20,
+            0
+          ],
+          "to": [
+            20,
+            -35
+          ],
+          "text": "35",
+          "align": "aligned"
+        },
+        {
+          "op": "dot",
+          "name": "e",
+          "label": "e",
+          "at": [
+            40,
+            -20
+          ],
+          "color": "a_final"
+        },
+        {
+          "op": "line",
+          "name": "ext_e_y",
+          "from": [
+            40,
+            -20
+          ],
+          "to": [
+            26,
+            -20
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dim",
+          "name": "dim_e_y",
+          "from": [
+            28,
+            0
+          ],
+          "to": [
+            28,
+            -20
+          ],
+          "text": "20",
+          "align": "aligned"
+        },
+        {
+          "op": "text",
+          "name": "case_2",
+          "text": "(2)",
+          "at": [
+            40,
+            -52
+          ]
+        },
+        {
+          "op": "inset",
+          "dot": [
+            1,
+            -1
+          ],
+          "highlight": [
+            "IV"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "actions": [
+        {
+          "op": "line",
+          "name": "proj_f",
+          "from": [
+            80,
+            48
+          ],
+          "to": [
+            80,
+            -8
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dot",
+          "name": "f'",
+          "label": "f'",
+          "at": [
+            80,
+            25
+          ],
+          "color": "b_solved"
+        },
+        {
+          "op": "line",
+          "name": "ext_f_z",
+          "from": [
+            80,
+            25
+          ],
+          "to": [
+            66,
+            25
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dim",
+          "name": "dim_f_z",
+          "from": [
+            68,
+            0
+          ],
+          "to": [
+            68,
+            25
+          ],
+          "text": "25",
+          "align": "aligned"
+        },
+        {
+          "op": "dot",
+          "name": "f",
+          "label": "f",
+          "at": [
+            80,
+            40
+          ],
+          "color": "a_final"
+        },
+        {
+          "op": "line",
+          "name": "ext_f_y",
+          "from": [
+            80,
+            40
+          ],
+          "to": [
+            58,
+            40
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dim",
+          "name": "dim_f_y",
+          "from": [
+            60,
+            0
+          ],
+          "to": [
+            60,
+            40
+          ],
+          "text": "40",
+          "align": "aligned"
+        },
+        {
+          "op": "text",
+          "name": "case_3",
+          "text": "(3)",
+          "at": [
+            80,
+            -52
+          ]
+        },
+        {
+          "op": "inset",
+          "dot": [
+            -1,
+            1
+          ],
+          "highlight": [
+            "II"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B7",
+      "actions": [
+        {
+          "op": "line",
+          "name": "proj_g",
+          "from": [
+            120,
+            38
+          ],
+          "to": [
+            120,
+            -28
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dot",
+          "name": "g'",
+          "label": "g'",
+          "at": [
+            120,
+            30
+          ],
+          "color": "b_solved"
+        },
+        {
+          "op": "line",
+          "name": "ext_g_z",
+          "from": [
+            120,
+            30
+          ],
+          "to": [
+            106,
+            30
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dim",
+          "name": "dim_g_z",
+          "from": [
+            108,
+            0
+          ],
+          "to": [
+            108,
+            30
+          ],
+          "text": "30",
+          "align": "aligned"
+        },
+        {
+          "op": "dot",
+          "name": "g",
+          "label": "g",
+          "at": [
+            120,
+            -20
+          ],
+          "color": "a_final"
+        },
+        {
+          "op": "line",
+          "name": "ext_g_y",
+          "from": [
+            120,
+            -20
+          ],
+          "to": [
+            106,
+            -20
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dim",
+          "name": "dim_g_y",
+          "from": [
+            108,
+            0
+          ],
+          "to": [
+            108,
+            -20
+          ],
+          "text": "20",
+          "align": "aligned"
+        },
+        {
+          "op": "text",
+          "name": "case_4",
+          "text": "(4)",
+          "at": [
+            120,
+            -52
+          ]
+        },
+        {
+          "op": "inset",
+          "dot": [
+            1,
+            1
+          ],
+          "highlight": [
+            "I"
+          ]
+        }
+      ]
+    }
+  ],
+  "layout": {
+    "scale_units_per_mm_max": 0.042,
+    "origin_units": [
+      -2.494,
+      0.084
+    ],
+    "extent_mm": {
+      "xmin": -25,
+      "xmax": 139,
+      "ymin": -52,
+      "ymax": 48
+    }
+  },
+  "tolerance": {
+    "mm": 0.1,
+    "deg": 0.1
+  },
+  "checks": {
+    "pass": true
+  }
+}
