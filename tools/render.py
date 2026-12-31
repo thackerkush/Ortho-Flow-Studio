@@ -188,7 +188,7 @@ def build_pacing_contact_sheet(mp4_path: Path, beats_path: Path, out_path: Path)
         st = float(b["start"])
         en = float(b["end"])
         ho = float(b["hold"])
-        if bid in ("INTRO_QUESTION", "INTRO_GIVEN", "SLIDE_A", "SLIDE_B", "SLIDE_C"):
+        if bid in ("INTRO_QUESTION", "INTRO_GIVEN", "SLIDE_B", "SLIDE_C") or bid.startswith("SLIDE_A"):
             samples.append((f"{bid} (h={ho:.1f}s)", min(max(0.0, dur - 0.1), max(st, en - 0.5 * ho))))
         else:
             if "mid_transition_t" in b:

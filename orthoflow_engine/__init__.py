@@ -22,6 +22,7 @@ from .tokens import (
     load_profiles,
     load_tokens,
     paginate_summary_records,
+    summary_page_max_for_exercise,
     summary_page_stop_name,
     validate_route,
 )
@@ -114,6 +115,7 @@ __all__ = [
     "count_words",
     "fitted_roller_length_mm",
     "paginate_summary_records",
+    "summary_page_max_for_exercise",
     "summary_page_stop_name",
     *_LAZY_MAP.keys(),
 ]

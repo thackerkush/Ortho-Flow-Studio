@@ -199,8 +199,7 @@ def play_ending_slides(
 
     records = step_mgr.records
     total_steps = step_mgr.total_steps
-    page_max = int(sc_p.get("summary_page_max", 12))
-    pages = paginate_summary_records(records, page_max=page_max)
+    pages = paginate_summary_records(records, exercise=verified.get("exercise"))
     n_pages = len(pages)
     card_w = float(sc_p["card_w"])
     col_x = tuple(float(x) for x in sc_p["col_x"])
@@ -255,10 +254,19 @@ def play_ending_slides(
                 c_bg.get_top() + DOWN * hdr_drop
             ).align_to(c_bg, LEFT).shift(RIGHT * 0.20)
             c_body = make_text("\n".join(textwrap.wrap(s_full_text, width=wrap_w)), font_size=card_fs, color=str(col["text"]), line_spacing=float(sc_p["line_spacing"]))
-            if c_body.width > card_w - 0.42:
-                c_body.scale_to_fit_width(card_w - 0.42)
-            if c_body.height > card_h - body_pad_h:
-                c_body.scale_to_fit_height(card_h - body_pad_h)
+            max_body_w = card_w - 0.42
+            max_body_h = card_h - body_pad_h
+            if n_pages > 1:
+                if c_body.width > max_body_w or c_body.height > max_body_h:
+                    raise ValueError(
+                        f"Paged summary card STEP {s_num} overflowed without scaling: "
+                        f"size=({c_body.width:.3f}x{c_body.height:.3f}) > max=({max_body_w:.3f}x{max_body_h:.3f})"
+                    )
+            else:
+                if c_body.width > max_body_w:
+                    c_body.scale_to_fit_width(max_body_w)
+                if c_body.height > max_body_h:
+                    c_body.scale_to_fit_height(max_body_h)
             c_body.next_to(c_hdr, DOWN, buff=body_buff).align_to(c_hdr, LEFT)
             step_cards.add(VGroup(c_bg, c_hdr, c_body))
 

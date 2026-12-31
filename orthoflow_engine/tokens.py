@@ -126,10 +126,23 @@ def angle_label_text(verified: dict[str, Any], angle: str) -> str:
     return sym
 
 
-def paginate_summary_records(records: list[tuple[int, str]], page_max: int | None = None) -> list[list[tuple[int, str]]]:
+def summary_page_max_for_exercise(exercise: str | None = None) -> int:
+    """Return configured summary_page_max for an exercise (default 12, Ex.5 = 8)."""
+    sc = load_tokens()["card_presets"]["summary_card"]
+    by_ex = sc.get("summary_page_max_by_exercise") or {}
+    if exercise and exercise in by_ex:
+        return int(by_ex[exercise])
+    return int(sc.get("summary_page_max", 12))
+
+
+def paginate_summary_records(
+    records: list[tuple[int, str]],
+    page_max: int | None = None,
+    exercise: str | None = None,
+) -> list[list[tuple[int, str]]]:
     """Split summary step records into `ceil(n / page_max)` pages as evenly as possible."""
     if page_max is None:
-        page_max = int(load_tokens()["card_presets"]["summary_card"].get("summary_page_max", 12))
+        page_max = summary_page_max_for_exercise(exercise)
     n = len(records)
     if n <= page_max:
         return [list(records)]

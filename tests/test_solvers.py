@@ -462,10 +462,18 @@ class TestEx4Solvers(unittest.TestCase):
             self.assertTrue(steps5["q01"][fid].strip())
 
     def test_summary_pagination_and_stops(self) -> None:
-        from orthoflow_engine.tokens import load_tokens, paginate_summary_records, summary_page_stop_name
+        from orthoflow_engine.tokens import (
+            load_tokens,
+            paginate_summary_records,
+            summary_page_max_for_exercise,
+            summary_page_stop_name,
+        )
 
         tok = load_tokens()
         self.assertEqual(int(tok["card_presets"]["summary_card"]["summary_page_max"]), 12)
+        self.assertEqual(summary_page_max_for_exercise(None), 12)
+        self.assertEqual(summary_page_max_for_exercise("Ex.4"), 12)
+        self.assertEqual(summary_page_max_for_exercise("Ex.5"), 8)
 
         expected = {
             8: [8],
@@ -477,7 +485,7 @@ class TestEx4Solvers(unittest.TestCase):
         }
         for n, exp_sizes in expected.items():
             recs = [(i + 1, f"Step {i + 1} description.") for i in range(n)]
-            pages = paginate_summary_records(recs)
+            pages = paginate_summary_records(recs, exercise="Ex.4")
             self.assertEqual([len(p) for p in pages], exp_sizes, msg=f"n={n}")
             # Step numbers continue cleanly with no gaps or duplicates
             flat_nums = [num for p in pages for num, _ in p]
@@ -486,6 +494,60 @@ class TestEx4Solvers(unittest.TestCase):
             self.assertEqual(stops[0], "SLIDE_A")
             for idx in range(1, len(pages)):
                 self.assertEqual(stops[idx], f"SLIDE_A{idx + 1}")
+
+        # Ex.5 Q1 (11 steps) -> SLIDE_A (1-6), SLIDE_A2 (7-11)
+        v5 = json.loads((REPO_ROOT / "problems" / "ex5" / "q01" / "verified.json").read_text(encoding="utf-8"))
+        st5 = json.loads((REPO_ROOT / "tools" / "step_text" / "ex5_steps.json").read_text(encoding="utf-8"))["q01"]
+        ex5_recs = [(i + 1, st5[str(s["id"])]) for i, s in enumerate(v5["steps"])]
+        ex5_pages = paginate_summary_records(ex5_recs, exercise=v5.get("exercise"))
+        self.assertEqual([len(p) for p in ex5_pages], [6, 5])
+        self.assertEqual([num for num, _ in ex5_pages[0]], [1, 2, 3, 4, 5, 6])
+        self.assertEqual([num for num, _ in ex5_pages[1]], [7, 8, 9, 10, 11])
+        self.assertEqual([summary_page_stop_name(i) for i in range(len(ex5_pages))], ["SLIDE_A", "SLIDE_A2"])
+
+    def test_paged_summary_cards_never_scale_below_one(self) -> None:
+        from unittest.mock import patch
+
+        from orthoflow_engine.geometry import register_bundled_fonts
+        from orthoflow_engine.slides import play_ending_slides
+
+        register_bundled_fonts()
+
+        class _StubScene:
+            def __init__(self) -> None:
+                self.beats: list[str] = []
+
+            def play(self, *args, **kwargs) -> None:
+                pass
+
+            def wait(self, *args, **kwargs) -> None:
+                pass
+
+            def remove(self, *args, **kwargs) -> None:
+                pass
+
+        class _StubMgr:
+            def __init__(self, records: list[tuple[int, str]]) -> None:
+                self.records = records
+                self.total_steps = len(records)
+                self.box = None
+                self.content_mob = None
+
+        v5 = json.loads((REPO_ROOT / "problems" / "ex5" / "q01" / "verified.json").read_text(encoding="utf-8"))
+        st5 = json.loads((REPO_ROOT / "tools" / "step_text" / "ex5_steps.json").read_text(encoding="utf-8"))["q01"]
+        ex5_recs = [(i + 1, st5[str(s["id"])]) for i, s in enumerate(v5["steps"])]
+        sc = _StubScene()
+        mgr = _StubMgr(ex5_recs)
+        beats: list[str] = []
+        # Verify real Ex.5 Q1 paged slides succeed without any text scaling below 1.0
+        with patch("orthoflow_engine.slides.make_text", wraps=__import__("orthoflow_engine.geometry", fromlist=["make_text"]).make_text):
+            play_ending_slides(sc, v5, mgr, "SLIDE_A2", lambda name, *a: beats.append(name))
+        self.assertEqual(beats, ["SLIDE_A", "SLIDE_A2"])
+
+        # Verify overflowing text on a paged slide raises instead of silently scaling below 1.0
+        bad_recs = [(1, " ".join(["overflow"] * 40)), *ex5_recs[1:]]
+        with self.assertRaisesRegex(ValueError, "overflowed without scaling"):
+            play_ending_slides(_StubScene(), v5, _StubMgr(bad_recs), "SLIDE_A2", lambda *a: None)
 
     def test_fitted_roller_length_and_compass_transfer_pack(self) -> None:
         import math

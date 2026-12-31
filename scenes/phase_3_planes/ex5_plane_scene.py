@@ -307,8 +307,7 @@ class Ex5PlaneScene(Scene):
 
         steps: list[dict] = list(verified["steps"])
         frame_path = [str(s["id"]) for s in steps]
-        page_max = int(tok["card_presets"]["summary_card"].get("summary_page_max", 12))
-        n_pages = len(paginate_summary_records([(i + 1, "") for i in range(len(steps))], page_max=page_max))
+        n_pages = len(paginate_summary_records([(i + 1, "") for i in range(len(steps))], exercise=verified.get("exercise")))
         slide_a_stops = [summary_page_stop_name(i) for i in range(n_pages)]
         valid_stops = frame_path + slide_a_stops + ["SLIDE_B", "SLIDE_C"]
         env_stop = os.environ.get("STOP_AT", "").strip()
