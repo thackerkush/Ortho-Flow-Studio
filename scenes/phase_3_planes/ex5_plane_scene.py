@@ -19,6 +19,7 @@ from manim import (
     Create,
     FadeIn,
     FadeOut,
+    LEFT,
     Line,
     Rotate,
     Scene,
