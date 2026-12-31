@@ -1,0 +1,12 @@
+exit_code=1
+QC reports scanned: 136 | angle_label_fallbacks: 3 [{'problem_id': 'ex4_q14', 'label': 'φ', 'report': 'scenes\\phase_1_lines_and_points\\ex4_q14\\qc_report_B5.json'}, {'problem_id': 'ex4_q14', 'label': 'φ', 'report': 'scenes\\phase_1_lines_and_points\\ex4_q14\\qc_report_B7.json'}, {'problem_id': 'ex4_q14', 'label': 'φ', 'report': 'scenes\\phase_1_lines_and_points\\ex4_q14\\qc_report_SLIDE_C.json'}] | warnings: 12
+CONSTRAINTS FAIL:
+  - scenes\phase_3_planes\ex5_q01\qc_report_B7.json: violations non-empty (2): [{'pair': ['X', 'XY'], 'clearance_mm': 1.605}, {'pair': ['Y', 'XY'], 'clearance_mm': 1.612}]
+  - scenes\phase_3_planes\ex5_q01\qc_report_P3.json: violations non-empty (2): [{'pair': ['X', 'XY'], 'clearance_mm': 1.605}, {'pair': ['Y', 'XY'], 'clearance_mm': 1.612}]
+  - scenes\phase_3_planes\ex5_q01\qc_report_P4.json: violations non-empty (2): [{'pair': ['X', 'XY'], 'clearance_mm': 1.605}, {'pair': ['Y', 'XY'], 'clearance_mm': 1.612}]
+  - scenes\phase_3_planes\ex5_q01\qc_report_P5.json: violations non-empty (2): [{'pair': ['X', 'XY'], 'clearance_mm': 1.605}, {'pair': ['Y', 'XY'], 'clearance_mm': 1.612}]
+  - scenes\phase_3_planes\ex5_q01\qc_report_P6.json: violations non-empty (2): [{'pair': ['X', 'XY'], 'clearance_mm': 1.605}, {'pair': ['Y', 'XY'], 'clearance_mm': 1.612}]
+  - scenes\phase_3_planes\ex5_q01\qc_report_P8.json: violations non-empty (2): [{'pair': ['X', 'XY'], 'clearance_mm': 1.605}, {'pair': ['Y', 'XY'], 'clearance_mm': 1.612}]
+  - scenes\phase_3_planes\ex5_q01\qc_report_SLIDE_A.json: violations non-empty (2): [{'pair': ['X', 'XY'], 'clearance_mm': 1.605}, {'pair': ['Y', 'XY'], 'clearance_mm': 1.612}]
+  - scenes\phase_3_planes\ex5_q01\qc_report_SLIDE_B.json: violations non-empty (2): [{'pair': ['X', 'XY'], 'clearance_mm': 1.605}, {'pair': ['Y', 'XY'], 'clearance_mm': 1.612}]
+  - scenes\phase_3_planes\ex5_q01\qc_report_SLIDE_C.json: violations non-empty (2): [{'pair': ['X', 'XY'], 'clearance_mm': 1.605}, {'pair': ['Y', 'XY'], 'clearance_mm': 1.612}]
