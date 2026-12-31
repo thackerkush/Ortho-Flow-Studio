@@ -1,0 +1,7 @@
+{
+ "problems": [
+  {"q": 1, "route": "PLANE_SIDE_HP", "sides": 5, "side": 30, "theta": 45, "phi": 60,
+   "stage1_a_y": 25, "stage_x": [0, 70, 130], "stage3_min_front": 15,
+   "sheet_note": "Shape, stage order and labels compared by eye with page 1 of the faculty scan. The scan has no dimensions; distance from VP is assumed."}
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "q01": {
+  "B1": "Draw the reference line XY and mark X and Y.",
+  "P1": "Assume the plane flat on HP with ae perpendicular to VP. Below XY, draw ae = 30 mm.",
+  "P2": "At a and e, set 108° with the protractor. Mark b and d, 30 mm away.",
+  "P3": "From b and d, cut 30 mm arcs to locate c. Join and darken the true shape abcde.",
+  "P4": "Project up to XY to get a'e', b'd' and c'. This front view lies on XY; darken it.",
+  "P5": "Stage 2: mark a1'e1' on XY and draw a 45° line. Cut off b1'd1' and c1', then darken.",
+  "P6": "Drop projectors from stage 2 and draw horizontals from stage 1. Join and darken a1b1c1d1e1.",
+  "P7": "Stage 3: from point O on XY, draw a line at 60° to XY. Mark a2 and e2 on it, 30 mm apart.",
+  "P8": "From a2 and e2, cut arcs equal to the stage 2 top view distances. Join and darken a2b2c2d2e2.",
+  "P9": "Project up from stage 3 and across from stage 2 to mark a2' to e2'.",
+  "B7": "Join and darken a2'b2'c2'd2'e2'. Edge a2'e2' lies on XY because side ae is in HP."
+ }
+}
