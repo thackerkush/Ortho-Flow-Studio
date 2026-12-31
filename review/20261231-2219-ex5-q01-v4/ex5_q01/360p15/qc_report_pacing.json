@@ -1,0 +1,32 @@
+{
+  "problem_id": "ex5_q01",
+  "stop_at": "PACING",
+  "total_duration_s": 236.067,
+  "step_checks_count": 21,
+  "instrument_checks_count": 76,
+  "hold_checks_count": 22,
+  "violations": [],
+  "mid_animation_step_overlap_violations": [],
+  "mid_animation_instrument_card_violations": [],
+  "hold_instrument_overlap_violations": [],
+  "instrument_behind_card_events": [],
+  "per_beat_holds_s": {
+    "INTRO_QUESTION": 12.0,
+    "INTRO_GIVEN": 5.0,
+    "B1": 3.333,
+    "P1": 6.0,
+    "P2": 5.333,
+    "P3": 6.0,
+    "P4": 6.0,
+    "P5": 7.667,
+    "P6": 5.0,
+    "P7": 7.667,
+    "P8": 6.0,
+    "P9": 5.0,
+    "B7": 5.0,
+    "SLIDE_A": 15.0,
+    "SLIDE_A2": 15.0,
+    "SLIDE_B": 6.0,
+    "SLIDE_C": 5.0
+  }
+}
