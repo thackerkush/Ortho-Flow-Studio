@@ -428,6 +428,39 @@ class TestEx4Solvers(unittest.TestCase):
         self.assertGreaterEqual(beat_hold("SLIDE_B"), 6.0)
         self.assertGreaterEqual(beat_hold("SLIDE_C"), 5.0)
 
+    def test_ex5_q01_routing_and_pack(self) -> None:
+        from orthoflow_engine.tokens import PLANE_ROUTES, validate_route
+        from tools.push_review import resolve_pack_id
+        from tools.render import resolve_pack
+        from tools.verify_constraints import check_pack
+
+        self.assertIn("PLANE_SIDE_HP", PLANE_ROUTES)
+        info = validate_route("PLANE_SIDE_HP")
+        self.assertEqual(info["kind"], "planes")
+        self.assertTrue(info["implemented"])
+
+        # ex5_q01 resolves to Ex.5; q01 alone stays Ex.4
+        p_ex5 = resolve_pack("ex5_q01")
+        p_ex4 = resolve_pack("q01")
+        self.assertEqual(p_ex5, (REPO_ROOT / "problems" / "ex5" / "q01" / "verified.json").resolve())
+        self.assertEqual(p_ex4, (REPO_ROOT / "problems" / "ex4" / "q01" / "verified.json").resolve())
+
+        id5, tag5, vp5 = resolve_pack_id(REPO_ROOT, "ex5_q01")
+        id4, tag4, vp4 = resolve_pack_id(REPO_ROOT, "q01")
+        self.assertEqual((id5, tag5, vp5), ("ex5_q01", "q01", p_ex5))
+        self.assertEqual((id4, tag4, vp4), ("ex4_q01", "q01", p_ex4))
+
+        errs: list[str] = []
+        check_pack(p_ex5, errs)
+        self.assertEqual(errs, [])
+
+        v5 = json.loads(p_ex5.read_text(encoding="utf-8"))
+        steps5 = json.loads((REPO_ROOT / "tools" / "step_text" / "ex5_steps.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(v5["coordinates_mm_xy_relative"]), 27)
+        for fid in v5["frame_path"]:
+            self.assertIn(fid, steps5["q01"])
+            self.assertTrue(steps5["q01"][fid].strip())
+
 
 if __name__ == "__main__":
     unittest.main()

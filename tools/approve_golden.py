@@ -71,10 +71,24 @@ def main() -> int:
     ap.add_argument("--note", default="", help="Optional approval note to record in MANIFEST.sha256")
     args = ap.parse_args()
 
-    norm = args.pack.lower().replace("ex4_", "")
-    prob_id = f"ex4_{norm}"
-    q_tag = norm
-    src_dir = REPO_ROOT / "scenes" / "phase_1_lines_and_points" / prob_id
+    import re as _re
+
+    m_ex = _re.match(r"^(ex\d+)_(q\d+)$", args.pack.strip().lower())
+    if m_ex:
+        ex_tag, q_tag = m_ex.group(1), m_ex.group(2)
+        prob_id = f"{ex_tag}_{q_tag}"
+        vp = REPO_ROOT / "problems" / ex_tag / q_tag / "verified.json"
+    else:
+        norm = args.pack.lower().replace("ex4_", "")
+        prob_id = f"ex4_{norm}"
+        q_tag = norm
+        vp = REPO_ROOT / "problems" / "ex4" / norm / "verified.json"
+    phase_folder = "phase_1_lines_and_points"
+    if vp.exists():
+        v_data = json.loads(vp.read_text(encoding="utf-8"))
+        if v_data.get("kind") == "planes":
+            phase_folder = "phase_3_planes"
+    src_dir = REPO_ROOT / "scenes" / phase_folder / prob_id
     dst_dir = GOLDENS_ROOT / prob_id
     dst_dir.mkdir(parents=True, exist_ok=True)
 

@@ -40,14 +40,20 @@ def run_git(args: list[str], cwd: Path, check: bool = True) -> subprocess.Comple
 
 
 def resolve_pack_id(repo_root: Path, pack_arg: str) -> tuple[str, str, Path]:
-    """Return `(prob_id, q_tag, verified_path)` for e.g. `q06` or `ex4_q06`."""
-    norm = pack_arg.lower().replace("ex4_", "")
+    """Return `(prob_id, q_tag, verified_path)` for e.g. `q06`, `ex4_q06`, or `ex5_q01`."""
+    import re as _re
+
     if Path(pack_arg).is_file():
         vp = Path(pack_arg).resolve()
         data = json.loads(vp.read_text(encoding="utf-8"))
         q_tag = f"q{int(data['question']):02d}"
         return data["id"], q_tag, vp
-    vp = repo_root / "problems" / "ex4" / norm / "verified.json"
+    m_ex = _re.match(r"^(ex\d+)_(q\d+)$", pack_arg.strip().lower())
+    if m_ex:
+        vp = repo_root / "problems" / m_ex.group(1) / m_ex.group(2) / "verified.json"
+    else:
+        norm = pack_arg.lower().replace("ex4_", "")
+        vp = repo_root / "problems" / "ex4" / norm / "verified.json"
     if not vp.exists():
         raise FileNotFoundError(f"Pack not found for {pack_arg!r}: {vp}")
     data = json.loads(vp.read_text(encoding="utf-8"))
@@ -60,6 +66,8 @@ def newest_source_mtime(repo_root: Path, verified_path: Path) -> float:
     candidates = [
         verified_path,
         repo_root / "scenes" / "phase_1_lines_and_points" / "ex4_line_scene.py",
+        repo_root / "scenes" / "phase_1_lines_and_points" / "ex4_point_scene.py",
+        repo_root / "scenes" / "phase_3_planes" / "ex5_plane_scene.py",
         repo_root / ".agent" / "skills" / "orthoflow" / "core" / "style_tokens.json",
     ]
     for folder in (repo_root / "orthoflow_engine", repo_root / "scenes" / "assets"):
@@ -186,7 +194,9 @@ def collect_review_bundle(
     for pack_arg in packs:
         prob_id, q_tag, verified_path = resolve_pack_id(repo_root, pack_arg)
         src_mtime = newest_source_mtime(repo_root, verified_path)
-        scene_out_dir = repo_root / "scenes" / "phase_1_lines_and_points" / prob_id
+        v_data = json.loads(verified_path.read_text(encoding="utf-8"))
+        phase_folder = "phase_3_planes" if v_data.get("kind") == "planes" else "phase_1_lines_and_points"
+        scene_out_dir = repo_root / "scenes" / phase_folder / prob_id
         pack_stage = stage_dir / prob_id
         pack_stage.mkdir(parents=True, exist_ok=True)
 

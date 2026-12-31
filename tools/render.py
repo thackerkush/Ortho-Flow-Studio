@@ -60,12 +60,17 @@ def get_peak_ram_mb(proc_handle: int | None = None) -> float:
 
 
 def resolve_pack(pack_arg: str) -> Path:
-    """Resolve `--pack` from problem id (q06 / ex4_q06), folder, or verified.json path."""
+    """Resolve `--pack` from problem id (q06 / ex4_q06 / ex5_q01), folder, or verified.json path."""
     p = Path(pack_arg)
     if p.is_file():
         return p.resolve()
     if p.is_dir() and (p / "verified.json").exists():
         return (p / "verified.json").resolve()
+    m_ex = re.match(r"^(ex\d+)_(q\d+)$", pack_arg.strip().lower())
+    if m_ex:
+        candidate_ex = REPO_ROOT / "problems" / m_ex.group(1) / m_ex.group(2) / "verified.json"
+        if candidate_ex.exists():
+            return candidate_ex.resolve()
     norm = pack_arg.lower().replace("ex4_", "")
     candidate = REPO_ROOT / "problems" / "ex4" / norm / "verified.json"
     if candidate.exists():
@@ -267,14 +272,21 @@ def main() -> int:
     free_gb = get_free_ram_gb()
     max_kf_workers = 4 if sys.platform.startswith("linux") else 2
     workers = 1 if (not args.keyframes or free_gb < args.min_free_ram_gb) else max(1, min(args.workers, max_kf_workers))
-    out_dir = Path(args.out).resolve() if args.out else (REPO_ROOT / "scenes" / "phase_1_lines_and_points" / verified["id"])
-    out_dir.mkdir(parents=True, exist_ok=True)
-    if verified.get("kind") == "points":
-        scene_py = REPO_ROOT / "scenes" / "phase_1_lines_and_points" / "ex4_point_scene.py"
+    kind = verified.get("kind")
+    if kind == "planes":
+        phase_dir = REPO_ROOT / "scenes" / "phase_3_planes"
+        scene_py = phase_dir / "ex5_plane_scene.py"
+        scene_cls = "Ex5PlaneScene"
+    elif kind == "points":
+        phase_dir = REPO_ROOT / "scenes" / "phase_1_lines_and_points"
+        scene_py = phase_dir / "ex4_point_scene.py"
         scene_cls = "Ex4PointScene"
     else:
-        scene_py = REPO_ROOT / "scenes" / "phase_1_lines_and_points" / "ex4_line_scene.py"
+        phase_dir = REPO_ROOT / "scenes" / "phase_1_lines_and_points"
+        scene_py = phase_dir / "ex4_line_scene.py"
         scene_cls = "Ex4LineScene"
+    out_dir = Path(args.out).resolve() if args.out else (phase_dir / verified["id"])
+    out_dir.mkdir(parents=True, exist_ok=True)
     q_tag = f"q{int(verified['question']):02d}"
 
     peak_mb = 0.0

@@ -43,6 +43,7 @@ SUPPORTED_ROUTES = {
     "TL_FV_ALPHA", "PHI_TV_BY",
 }
 POINT_ROUTES = ("POINTS",)
+PLANE_ROUTES = ("PLANE_SIDE_HP",)
 
 
 def check_tokens_and_profiles(errors: list[str]) -> dict:
@@ -315,8 +316,8 @@ def check_pack(pack_path: Path, errors: list[str]) -> None:
     if not v.get("checks", {}).get("pass"):
         errors.append(f"{pack_path}: checks.pass is not True")
     route = v.get("route")
-    if route not in SUPPORTED_ROUTES and route not in POINT_ROUTES:
-        errors.append(f"{pack_path}: unknown route {route!r}; supported: {sorted(SUPPORTED_ROUTES) + list(POINT_ROUTES)}")
+    if route not in SUPPORTED_ROUTES and route not in POINT_ROUTES and route not in PLANE_ROUTES:
+        errors.append(f"{pack_path}: unknown route {route!r}; supported: {sorted(SUPPORTED_ROUTES) + list(POINT_ROUTES) + list(PLANE_ROUTES)}")
     if v.get("projection") != "first_angle":
         errors.append(f"{pack_path}: projection must be 'first_angle'")
 
@@ -380,8 +381,12 @@ def main() -> int:
         if not p.is_absolute():
             cand = REPO_ROOT / p
             if not cand.exists():
-                norm = args.pack.lower().replace("ex4_", "")
-                cand = REPO_ROOT / "problems" / "ex4" / norm / "verified.json"
+                m_ex = re.match(r"^(ex\d+)_(q\d+)$", args.pack.lower())
+                if m_ex:
+                    cand = REPO_ROOT / "problems" / m_ex.group(1) / m_ex.group(2) / "verified.json"
+                else:
+                    norm = args.pack.lower().replace("ex4_", "")
+                    cand = REPO_ROOT / "problems" / "ex4" / norm / "verified.json"
             p = cand
         if p.is_dir():
             p = p / "verified.json"
