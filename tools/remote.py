@@ -456,7 +456,7 @@ touch "$JOB_DIR/.start_marker"
 RC=0
 nice -n 10 bash -lc {shlex.quote(inner_cmd)} > "$JOB_DIR/log.txt" 2>&1 || RC=$?
 LIST=""
-for f in $(find scenes renders -type f -newer "$JOB_DIR/.start_marker" \\( -name '*.png' -o -name '*.mp4' -o -name 'qc_report_*.json' -o -name 'actual.json' -o -name 'beat_timestamps.json' \\) 2>/dev/null | grep -v partial_movie_files || true); do
+for f in $(find scenes renders -type f -newer "$JOB_DIR/.start_marker" \\( -name '*.png' -o -name '*.mp4' -o -name 'qc_report_*.json' -o -name 'actual.json' -o -name 'beat_timestamps.json' -o -name 'transfer_timestamps.json' \\) 2>/dev/null | grep -v partial_movie_files || true); do
   LIST="$LIST $f"
 done
 {arc_line}

@@ -16,10 +16,13 @@ from .tokens import (
     angle_label_text,
     beat_hold,
     count_words,
+    fitted_roller_length_mm,
     is_angle_given,
     load_arc_radii,
     load_profiles,
     load_tokens,
+    paginate_summary_records,
+    summary_page_stop_name,
     validate_route,
 )
 
@@ -109,6 +112,9 @@ __all__ = [
     "validate_route",
     "beat_hold",
     "count_words",
+    "fitted_roller_length_mm",
+    "paginate_summary_records",
+    "summary_page_stop_name",
     *_LAZY_MAP.keys(),
 ]
 

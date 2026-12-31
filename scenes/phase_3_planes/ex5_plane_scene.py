@@ -23,8 +23,10 @@ from manim import (
     Line,
     Rotate,
     Scene,
+    Transform,
     Triangle,
     UP,
+    UpdateFromAlphaFunc,
     VGroup,
     Write,
     config,
@@ -37,20 +39,25 @@ if str(REPO_ROOT) not in sys.path:
 from orthoflow_engine import (  # noqa: E402
     ANGLE_KEY_TO_SYMBOL,
     MidAnimationQC,
-    RollerController,
     StepCardManager,
+    bbox_clearance_units,
     beat_hold,
     build_compass_at,
     build_intro_cards,
     build_protractor,
     build_result_card,
+    build_roller_scale,
     draw_active_stroke,
     export_and_qc,
+    fitted_roller_length_mm,
     format_given_summary,
     load_tokens,
     make_point_dot,
     make_text,
+    paginate_summary_records,
+    place_roller_along,
     play_ending_slides,
+    summary_page_stop_name,
     validate_route,
     write_beat_timestamps,
 )
@@ -72,6 +79,147 @@ def _are_parallel(p1: tuple[float, float], p2: tuple[float, float], q1: tuple[fl
     if l1 < 1e-9 or l2 < 1e-9:
         return False
     return abs((dx1 * dy2 - dy1 * dx2) / (l1 * l2)) < 1e-3
+
+
+class FittedRollerController:
+    """Ex.5 fitted roller scale: cached per rounded length, card-avoiding slide, no size Transform."""
+
+    def __init__(self, scene: Scene, scale: float, get_cards, mid_qc=None) -> None:
+        tok = load_tokens()
+        inst, lay = tok["instruments"], tok["layout"]
+        self.scene = scene
+        self.scale = float(scale)
+        self.get_cards = get_cards
+        self.mid_qc = mid_qc
+        self.width = float(inst["roller_width"])
+        self.edge_gap = float(lay["roller_edge_gap"])
+        self.z_roller = int(lay["scene_z_order"]["roller"])
+        self.canvas_bounds = (
+            float(lay["canvas_x_min"]),
+            float(lay["canvas_x_max"]),
+            float(lay["canvas_y_min"]),
+            float(lay["canvas_y_max"]),
+        )
+        self.proto_cache: dict[float, VGroup] = {}
+        self.active: VGroup | None = None
+        self.active_length_mm: float | None = None
+
+    def _get_proto(self, length_mm: float) -> VGroup:
+        if length_mm not in self.proto_cache:
+            self.proto_cache[length_mm] = build_roller_scale(
+                scale_units_per_mm=self.scale,
+                length_mm=length_mm,
+                width=self.width,
+            )
+        return self.proto_cache[length_mm]
+
+    def _hits_any_card(self, mob) -> bool:
+        for _, card in self.get_cards():
+            if card is not None and bbox_clearance_units(mob, card) <= 0.0:
+                return True
+        return False
+
+    def _in_canvas(self, mob) -> bool:
+        xmin, xmax, ymin, ymax = self.canvas_bounds
+        return (
+            float(mob.get_left()[0]) >= xmin - 1e-3
+            and float(mob.get_right()[0]) <= xmax + 1e-3
+            and float(mob.get_bottom()[1]) >= ymin - 1e-3
+            and float(mob.get_top()[1]) <= ymax + 1e-3
+        )
+
+    def _best_pose(
+        self,
+        proto: VGroup,
+        length_mm: float,
+        p_start: np.ndarray,
+        p_end: np.ndarray,
+        line_len_mm: float,
+        default_flip: bool,
+    ) -> VGroup | None:
+        vec = p_end - p_start
+        norm = float(np.linalg.norm(vec[:2]))
+        u = vec / norm if norm > 1e-9 else np.array([1.0, 0.0, 0.0])
+        max_slide_mm = max(0.0, (length_mm - line_len_mm) * 0.5 + 5.0)
+        offsets_mm: list[float] = [0.0]
+        step = 2.0
+        cur = step
+        while cur < max_slide_mm - 1e-6:
+            offsets_mm.extend([cur, -cur])
+            cur += step
+        if max_slide_mm > 1e-6:
+            offsets_mm.extend([max_slide_mm, -max_slide_mm])
+
+        first_clear_oob: VGroup | None = None
+        for flip in (default_flip, not default_flip):
+            for s_mm in offsets_mm:
+                shift = u * (s_mm * self.scale)
+                cand = place_roller_along(
+                    proto,
+                    p_start + shift,
+                    p_end + shift,
+                    flip_side=flip,
+                    zero_at_start=False,
+                    edge_gap=self.edge_gap,
+                )
+                if not self._hits_any_card(cand):
+                    if self._in_canvas(cand):
+                        return cand
+                    if first_clear_oob is None:
+                        first_clear_oob = cand
+        return first_clear_oob
+
+    def move_along(
+        self,
+        p_start: np.ndarray,
+        p_end: np.ndarray,
+        line_len_mm: float,
+        flip_side: bool,
+        run_time: float = 0.50,
+    ) -> None:
+        req_len = fitted_roller_length_mm(line_len_mm)
+        proto = self._get_proto(req_len)
+        target = self._best_pose(proto, req_len, p_start, p_end, line_len_mm, flip_side)
+        if target is None:
+            self.fade_out(run_time=0.25)
+            return
+        target.set_z_index(self.z_roller)
+        target._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+        target._orthoflow_inst_name = "roller"  # type: ignore[attr-defined]
+
+        # Length change -> ALWAYS fade out and fade in (never Transform between sizes)
+        if self.active is not None and self.active_length_mm != req_len:
+            self.fade_out(run_time=0.25)
+
+        t0 = float(getattr(self.scene, "time", 0.0))
+        if self.active is not None:
+            mid_probe = self.active.copy().move_to(0.5 * (self.active.get_center() + target.get_center()))
+            if self._hits_any_card(mid_probe):
+                self.fade_out(run_time=0.25)
+            else:
+                if self.mid_qc is not None:
+                    self.mid_qc.check_instrument_vs_cards(mid_probe, "roller", stage="roller_mid_move")
+                    self.mid_qc.check_instrument_vs_cards(target, "roller", stage="roller_target")
+                self.scene.play(Transform(self.active, target), run_time=run_time)
+                if self.mid_qc is not None:
+                    self.mid_qc.note_instrument_draw(t0, t0 + run_time)
+                return
+
+        if self.mid_qc is not None:
+            self.mid_qc.check_instrument_vs_cards(target, "roller", stage="roller_target")
+        self.active = target
+        self.active_length_mm = req_len
+        self.scene.play(FadeIn(self.active), run_time=run_time)
+        if self.mid_qc is not None:
+            self.mid_qc.note_instrument_draw(t0, t0 + run_time)
+
+    def fade_out(self, run_time: float = 0.35) -> None:
+        if self.active is not None:
+            old = self.active
+            self.active = None
+            self.active_length_mm = None
+            self.scene.play(FadeOut(old), run_time=run_time)
+            self.scene.remove(old)
 
 
 def _build_dim_at(
@@ -159,7 +307,10 @@ class Ex5PlaneScene(Scene):
 
         steps: list[dict] = list(verified["steps"])
         frame_path = [str(s["id"]) for s in steps]
-        valid_stops = frame_path + ["SLIDE_A", "SLIDE_B", "SLIDE_C"]
+        page_max = int(tok["card_presets"]["summary_card"].get("summary_page_max", 12))
+        n_pages = len(paginate_summary_records([(i + 1, "") for i in range(len(steps))], page_max=page_max))
+        slide_a_stops = [summary_page_stop_name(i) for i in range(n_pages)]
+        valid_stops = frame_path + slide_a_stops + ["SLIDE_B", "SLIDE_C"]
         env_stop = os.environ.get("STOP_AT", "").strip()
         stop_at = env_stop or frame_path[-1]
         if stop_at not in valid_stops:
@@ -168,12 +319,6 @@ class Ex5PlaneScene(Scene):
 
         out_dir = Path(os.environ.get("OUT_DIR") or (REPO_ROOT / "scenes" / "phase_3_planes" / verified["id"]))
         out_dir.mkdir(parents=True, exist_ok=True)
-
-        extent = verified["layout"]["extent_mm"]
-        span_max = max(
-            float(extent["xmax"]) - float(extent["xmin"]),
-            float(extent["ymax"]) - float(extent["ymin"]),
-        )
 
         labels_tracked: list[tuple[str, object]] = []
         strokes_tracked: dict[str, tuple[object, str | None]] = {}
@@ -185,6 +330,8 @@ class Ex5PlaneScene(Scene):
         result_box_corner = "none"
         result_group_ref: list[object | None] = [None]
         beats: list[dict[str, object]] = []
+        transfer_events: list[dict[str, object]] = []
+        open_comp: dict[str, object] | None = None
 
         reg_label = lambda name, mob: (labels_tracked.append((name, mob)), mob)[1]
         unreg_label = lambda name: labels_tracked.__setitem__(slice(None), [(n, obj) for n, obj in labels_tracked if n != name])
@@ -200,8 +347,23 @@ class Ex5PlaneScene(Scene):
             return cards
 
         mid_qc = MidAnimationQC(self, _ui_cards_now)
-        roller = RollerController(self, scale, span_max, mid_qc=mid_qc)
+        roller = FittedRollerController(self, scale, _ui_cards_now, mid_qc=mid_qc)
         step_mgr = StepCardManager(self, len(steps), reg_label, unreg_label, mid_qc=mid_qc)
+
+        def _close_open_compass() -> None:
+            nonlocal open_comp
+            if open_comp is not None:
+                mob = open_comp["mob"]
+                open_comp = None
+                self.play(FadeOut(mob), run_time=0.30)
+                self.remove(mob)
+
+        def _write_transfers() -> None:
+            if transfer_events:
+                (out_dir / "transfer_timestamps.json").write_text(
+                    json.dumps({"problem_id": verified["id"], "events": transfer_events}, indent=2),
+                    encoding="utf-8",
+                )
 
         def record_beat(beat_id: str, anim_dur: float, hold_dur: float) -> None:
             end_t = float(self.time)
@@ -265,6 +427,8 @@ class Ex5PlaneScene(Scene):
 
             for a_idx, act in enumerate(actions):
                 op = act["op"]
+                if op != "arc":
+                    _close_open_compass()
                 if op == "line":
                     name = str(act["name"])
                     cls = str(act.get("class", "two_h"))
@@ -276,20 +440,25 @@ class Ex5PlaneScene(Scene):
                         raise ValueError(f"Unsupported line class {cls!r} in Ex5PlaneScene ({name})")
                     p1_mm = (float(act["from"][0]), float(act["from"][1]))
                     p2_mm = (float(act["to"][0]), float(act["to"][1]))
+                    line_len_mm = math.hypot(p2_mm[0] - p1_mm[0], p2_mm[1] - p1_mm[1])
                     p_start, p_end = mm_pt(*p1_mm), mm_pt(*p2_mm)
                     line_mob = Line(p_start, p_end, stroke_width=s_w, color=s_col)
                     if act.get("tool") == "roller" and frame_id != "B7":
                         is_vert = abs(p_end[1] - p_start[1]) > abs(p_end[0] - p_start[0])
-                        roller.move(roller.pose(p_start, p_end, flip_side=not is_vert, zero_at_start=False), run_time=0.50)
+                        roller.move_along(p_start, p_end, line_len_mm, flip_side=not is_vert, run_time=0.50)
                     draw_active_stroke(self, line_mob, s_col, s_w, run_time=0.55, settle_time=0.25)
-                    # Keep roller only if the very next action is a parallel roller line
+                    # Keep roller only if next action is a parallel roller line of the same fitted length
                     keep_roller = False
                     if act.get("tool") == "roller" and a_idx + 1 < len(actions):
                         nxt = actions[a_idx + 1]
                         if nxt.get("op") == "line" and nxt.get("tool") == "roller":
                             np1 = (float(nxt["from"][0]), float(nxt["from"][1]))
                             np2 = (float(nxt["to"][0]), float(nxt["to"][1]))
-                            keep_roller = _are_parallel(p1_mm, p2_mm, np1, np2)
+                            nxt_len_mm = math.hypot(np2[0] - np1[0], np2[1] - np1[1])
+                            keep_roller = (
+                                _are_parallel(p1_mm, p2_mm, np1, np2)
+                                and fitted_roller_length_mm(nxt_len_mm) == fitted_roller_length_mm(line_len_mm)
+                            )
                     if not keep_roller:
                         roller.fade_out(run_time=0.35)
                     strokes_tracked[name] = (line_mob, None)
@@ -358,26 +527,99 @@ class Ex5PlaneScene(Scene):
                     roller.fade_out(run_time=0.35)
                     name = str(act["name"])
                     piv = mm_pt(float(act["centre"][0]), float(act["centre"][1]))
-                    r_u = float(act["radius"]) * scale
+                    radius_mm = float(act["radius"])
+                    r_u = radius_mm * scale
                     start_rad = math.radians(float(act["start_deg"]))
                     sweep_rad = math.radians(float(act["end_deg"]) - float(act["start_deg"]))
+                    keep_open = bool(act.get("keep_open", False))
+                    measure = act.get("measure")
                     s_col, s_w = str(col["two_h"]), float(sw["two_h"])
                     arc_mob = Arc(
                         radius=r_u, start_angle=start_rad, angle=sweep_rad,
                         arc_center=piv, stroke_width=s_w + float(sw["active_highlight_delta"]),
                         color=str(col["locus_highlight"]),
                     )
-                    frm = piv + r_u * np.array([math.cos(start_rad), math.sin(start_rad), 0.0])
-                    comp = build_compass_at(piv, frm).set_z_index(int(z_ord["rim_compass"]))
-                    comp._orthoflow_is_instrument = True  # type: ignore[attr-defined]
-                    comp._orthoflow_inst_name = "compass"  # type: ignore[attr-defined]
+                    if measure is not None:
+                        m_from_mm = (float(measure["from"][0]), float(measure["from"][1]))
+                        m_to_mm = (float(measure["to"][0]), float(measure["to"][1]))
+                        opening_mm = math.hypot(m_to_mm[0] - m_from_mm[0], m_to_mm[1] - m_from_mm[1])
+                        assert abs(opening_mm - radius_mm) <= 0.05, (
+                            f"Compass opening mismatch for {name}: measured {opening_mm:.4f} mm != radius {radius_mm:.4f} mm"
+                        )
+
+                    ev: dict[str, object] = {"step": frame_id, "arc": name, "radius_mm": radius_mm, "reused_open": False}
+                    if open_comp is not None:
+                        assert abs(float(open_comp["opening_mm"]) - radius_mm) <= 0.05, (
+                            f"Kept-open compass mismatch for {name}: open={open_comp['opening_mm']} != radius={radius_mm}"
+                        )
+                        comp = open_comp["mob"]
+                        src_piv = np.array(open_comp["needle"], dtype=float)
+                        src_ang = float(open_comp["angle_rad"])
+                        ev["reused_open"] = True
+                        d_ang = (start_rad - src_ang + math.pi) % (2.0 * math.pi) - math.pi
+                        delta = piv - src_piv
+                        base_comp = comp.copy()
+                        def _carry_kept(mob, alpha, _b=base_comp, _d=delta, _p=src_piv, _da=d_ang):
+                            mob.become(_b)
+                            mob.shift(_d * alpha)
+                            mob.rotate(_da * alpha, about_point=_p + _d * alpha)
+                        t_tr0 = float(self.time)
+                        self.play(UpdateFromAlphaFunc(comp, _carry_kept), run_time=0.65)
+                        ev["travel_t"] = round(t_tr0 + 0.325, 3)
+                    elif measure is not None:
+                        m_p1 = mm_pt(float(measure["from"][0]), float(measure["from"][1]))
+                        m_p2 = mm_pt(float(measure["to"][0]), float(measure["to"][1]))
+                        m_ang = math.atan2(float(m_p2[1] - m_p1[1]), float(m_p2[0] - m_p1[0]))
+                        comp = build_compass_at(m_p1, m_p2).set_z_index(int(z_ord["rim_compass"]))
+                        comp._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+                        comp._orthoflow_inst_name = "compass"  # type: ignore[attr-defined]
+                        hl = Line(
+                            m_p1, m_p2,
+                            stroke_width=s_w + float(sw["active_highlight_delta"]),
+                            color=str(col["locus_highlight"]),
+                        ).set_z_index(int(z_ord["dots"]) + 1)
+                        mid_qc.check_instrument_vs_cards(comp, "compass", stage=f"compass_measure_{name}")
+                        self.play(FadeIn(comp), FadeIn(hl), run_time=0.35)
+                        ev["measure_t"] = round(float(self.time), 3)
+                        self.wait(0.25)
+                        self.play(FadeOut(hl), run_time=0.20)
+                        self.remove(hl)
+                        d_ang = (start_rad - m_ang + math.pi) % (2.0 * math.pi) - math.pi
+                        delta = piv - m_p1
+                        base_comp = comp.copy()
+                        def _carry_meas(mob, alpha, _b=base_comp, _d=delta, _p=m_p1, _da=d_ang):
+                            mob.become(_b)
+                            mob.shift(_d * alpha)
+                            mob.rotate(_da * alpha, about_point=_p + _d * alpha)
+                        t_tr0 = float(self.time)
+                        self.play(UpdateFromAlphaFunc(comp, _carry_meas), run_time=0.65)
+                        ev["travel_t"] = round(t_tr0 + 0.325, 3)
+                    else:
+                        frm = piv + r_u * np.array([math.cos(start_rad), math.sin(start_rad), 0.0])
+                        comp = build_compass_at(piv, frm).set_z_index(int(z_ord["rim_compass"]))
+                        comp._orthoflow_is_instrument = True  # type: ignore[attr-defined]
+                        comp._orthoflow_inst_name = "compass"  # type: ignore[attr-defined]
+                        self.play(FadeIn(comp), run_time=0.35)
+
                     mid_qc.check_compass_sweep(comp, piv, sweep_rad)
                     t_c0 = float(self.time)
-                    self.play(FadeIn(comp), run_time=0.35)
-                    self.play(Rotate(comp, angle=sweep_rad, about_point=piv), Create(arc_mob), run_time=0.80)
-                    mid_qc.note_instrument_draw(t_c0 + 0.35, t_c0 + 1.15)
-                    self.play(arc_mob.animate.set_stroke(color=s_col, width=s_w), FadeOut(comp), run_time=0.30)
-                    self.remove(comp)
+                    self.play(Rotate(comp, angle=sweep_rad, about_point=piv), Create(arc_mob), run_time=0.75)
+                    ev["cut_t"] = round(t_c0 + 0.375, 3)
+                    mid_qc.note_instrument_draw(t_c0, t_c0 + 0.75)
+                    transfer_events.append(ev)
+
+                    if keep_open:
+                        self.play(arc_mob.animate.set_stroke(color=s_col, width=s_w), run_time=0.25)
+                        open_comp = {
+                            "mob": comp,
+                            "needle": piv.copy(),
+                            "angle_rad": start_rad + sweep_rad,
+                            "opening_mm": radius_mm,
+                        }
+                    else:
+                        self.play(arc_mob.animate.set_stroke(color=s_col, width=s_w), FadeOut(comp), run_time=0.30)
+                        self.remove(comp)
+                        open_comp = None
                     strokes_tracked[name] = (arc_mob, None)
                     two_h_items.append(f"{name} (arc 2H)")
                     geometry_for_overlap.append(arc_mob)
@@ -451,6 +693,7 @@ class Ex5PlaneScene(Scene):
                 reg_label("RESULT", result_txt)
                 self.play(FadeIn(result_group), run_time=0.65)
 
+            _close_open_compass()
             roller.fade_out(run_time=0.35)
             mid_qc.check_hold_clean(roller.active, strokes_tracked, exported_dots, labels_tracked, step_id=frame_id, stage="hold")
             t_draw_end = float(self.time)
@@ -462,6 +705,7 @@ class Ex5PlaneScene(Scene):
             if idx == stop_idx:
                 _run_qc(stop_at)
                 write_beat_timestamps(out_dir, verified["id"], beats)
+                _write_transfers()
                 mid_qc.write_pacing_report(out_dir, verified["id"], beats)
                 if env_stop:
                     return
@@ -475,8 +719,10 @@ class Ex5PlaneScene(Scene):
             on_stop_qc=lambda tag: (
                 _run_qc(tag),
                 write_beat_timestamps(out_dir, verified["id"], beats),
+                _write_transfers(),
                 mid_qc.write_pacing_report(out_dir, verified["id"], beats),
             ),
         )
         write_beat_timestamps(out_dir, verified["id"], beats)
+        _write_transfers()
         mid_qc.write_pacing_report(out_dir, verified["id"], beats)

@@ -136,7 +136,8 @@
       "stroke": "#7C3AED",
       "fill": "#F5F3FF",
       "font_size": 13,
-      "line_spacing": 1.20
+      "line_spacing": 1.20,
+      "summary_page_max": 12
     },
     "slide_b": {
       "width": 11.60,

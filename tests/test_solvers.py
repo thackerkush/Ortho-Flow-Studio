@@ -461,6 +461,65 @@ class TestEx4Solvers(unittest.TestCase):
             self.assertIn(fid, steps5["q01"])
             self.assertTrue(steps5["q01"][fid].strip())
 
+    def test_summary_pagination_and_stops(self) -> None:
+        from orthoflow_engine.tokens import load_tokens, paginate_summary_records, summary_page_stop_name
+
+        tok = load_tokens()
+        self.assertEqual(int(tok["card_presets"]["summary_card"]["summary_page_max"]), 12)
+
+        expected = {
+            8: [8],
+            12: [12],
+            13: [7, 6],
+            14: [7, 7],
+            24: [12, 12],
+            25: [9, 8, 8],
+        }
+        for n, exp_sizes in expected.items():
+            recs = [(i + 1, f"Step {i + 1} description.") for i in range(n)]
+            pages = paginate_summary_records(recs)
+            self.assertEqual([len(p) for p in pages], exp_sizes, msg=f"n={n}")
+            # Step numbers continue cleanly with no gaps or duplicates
+            flat_nums = [num for p in pages for num, _ in p]
+            self.assertEqual(flat_nums, list(range(1, n + 1)), msg=f"n={n}")
+            stops = [summary_page_stop_name(i) for i in range(len(pages))]
+            self.assertEqual(stops[0], "SLIDE_A")
+            for idx in range(1, len(pages)):
+                self.assertEqual(stops[idx], f"SLIDE_A{idx + 1}")
+
+    def test_fitted_roller_length_and_compass_transfer_pack(self) -> None:
+        import math
+        from orthoflow_engine.tokens import fitted_roller_length_mm
+
+        self.assertEqual(fitted_roller_length_mm(9.0), 60.0)
+        self.assertEqual(fitted_roller_length_mm(30.0), 60.0)
+        self.assertEqual(fitted_roller_length_mm(46.0), 60.0)
+        self.assertEqual(fitted_roller_length_mm(46.17), 70.0)
+        self.assertEqual(fitted_roller_length_mm(70.0), 90.0)
+        self.assertEqual(fitted_roller_length_mm(183.0), 200.0)
+
+        v5 = json.loads((REPO_ROOT / "problems" / "ex5" / "q01" / "verified.json").read_text(encoding="utf-8"))
+        prev_keep_radius = None
+        measured_count = 0
+        kept_reuse_count = 0
+        for s in v5["steps"]:
+            for a in s["actions"]:
+                if a["op"] != "arc":
+                    prev_keep_radius = None
+                    continue
+                r = float(a["radius"])
+                m = a.get("measure")
+                if m is not None:
+                    opening = math.hypot(float(m["to"][0]) - float(m["from"][0]), float(m["to"][1]) - float(m["from"][1]))
+                    self.assertLessEqual(abs(opening - r), 0.05, msg=f"{s['id']} {a['name']}")
+                    measured_count += 1
+                if prev_keep_radius is not None:
+                    self.assertLessEqual(abs(prev_keep_radius - r), 0.05, msg=f"{s['id']} {a['name']} keep_open mismatch")
+                    kept_reuse_count += 1
+                prev_keep_radius = r if a.get("keep_open") else None
+        self.assertGreater(measured_count, 0)
+        self.assertGreater(kept_reuse_count, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

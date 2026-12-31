@@ -9,7 +9,7 @@ import numpy as np
 from manim import DOWN, FadeIn, FadeOut, LEFT, Line, RIGHT, Rectangle, RoundedRectangle, Scene, UP, VGroup, Write
 
 from .geometry import bbox_clearance_units, format_given_summary, format_result_lines, make_text
-from .tokens import beat_hold, load_tokens
+from .tokens import beat_hold, load_tokens, paginate_summary_records, summary_page_stop_name
 
 
 def build_intro_cards(verified: dict) -> tuple[object, VGroup, VGroup, object]:
@@ -197,62 +197,87 @@ def play_ending_slides(
         fill_opacity=1.0,
     ).set_z_index(int(z_order["backdrop"]))
 
-    slide_a_title = make_text(
-        f"{verified['exercise']} Q{verified['question']} — CONSTRUCTION STEPS SUMMARY",
-        font_size=int(fs["slide_a_title"]),
-        color=str(col["accent"]),
-    ).move_to(np.array([0.0, 3.40, 0.0]))
-    slide_a_rule = Line(np.array([-5.8, 3.12, 0.0]), np.array([5.8, 3.12, 0.0]), stroke_width=1.6, color=str(col["accent"]))
-
     records = step_mgr.records
     total_steps = step_mgr.total_steps
-    n_steps = len(records)
-    rows = (n_steps + 1) // 2
-    split_idx = rows
+    page_max = int(sc_p.get("summary_page_max", 12))
+    pages = paginate_summary_records(records, page_max=page_max)
+    n_pages = len(pages)
     card_w = float(sc_p["card_w"])
     col_x = tuple(float(x) for x in sc_p["col_x"])
-    row_pitch = min(1.5, 6.88 / max(1, rows))
-    card_h = row_pitch - 0.16
-    top_y = 2.92 - card_h * 0.5
-    hdr_drop = 0.22 if rows <= 4 else 0.18
-    body_pad_h = 0.52 if rows <= 4 else 0.44
-    body_buff = 0.11 if rows <= 4 else 0.08
-    step_cards = VGroup()
 
-    for rec_i, (s_num, s_full_text) in enumerate(records):
-        col_i = 0 if rec_i < split_idx else 1
-        row_i = rec_i if rec_i < split_idx else (rec_i - split_idx)
-        c_bg = RoundedRectangle(
-            corner_radius=float(sc_p["corner_radius"]),
-            width=card_w,
-            height=card_h,
-            stroke_width=float(sc_p["stroke_w"]),
-            stroke_color=str(sc_p["stroke"]),
-            fill_color=str(sc_p["fill"]),
-            fill_opacity=1.0,
-        ).move_to(np.array([col_x[col_i], top_y - row_i * row_pitch, 0.0]))
-        c_hdr = make_text(f"STEP {s_num} of {total_steps}", font_size=int(sc_p["font_size"]), color=str(col["angle"])).move_to(
-            c_bg.get_top() + DOWN * hdr_drop
-        ).align_to(c_bg, LEFT).shift(RIGHT * 0.20)
-        c_body = make_text("\n".join(textwrap.wrap(s_full_text, width=52)), font_size=int(sc_p["font_size"]), color=str(col["text"]), line_spacing=float(sc_p["line_spacing"]))
-        if c_body.width > card_w - 0.42:
-            c_body.scale_to_fit_width(card_w - 0.42)
-        if c_body.height > card_h - body_pad_h:
-            c_body.scale_to_fit_height(card_h - body_pad_h)
-        c_body.next_to(c_hdr, DOWN, buff=body_buff).align_to(c_hdr, LEFT)
-        step_cards.add(VGroup(c_bg, c_hdr, c_body))
+    for page_i, page_records in enumerate(pages):
+        stop_name = summary_page_stop_name(page_i)
+        title_str = f"{verified['exercise']} Q{verified['question']} — CONSTRUCTION STEPS SUMMARY"
+        if n_pages > 1:
+            title_str = f"{title_str} ({page_i + 1}/{n_pages})"
+        slide_a_title = make_text(
+            title_str,
+            font_size=int(fs["slide_a_title"]),
+            color=str(col["accent"]),
+        ).move_to(np.array([0.0, 3.40, 0.0]))
+        slide_a_rule = Line(np.array([-5.8, 3.12, 0.0]), np.array([5.8, 3.12, 0.0]), stroke_width=1.6, color=str(col["accent"]))
 
-    slide_a_group = VGroup(slide_a_title, slide_a_rule, step_cards).set_z_index(int(z_order["slides"]))
-    total_step_text = " ".join(s_full_text for _, s_full_text in records)
-    hold_a = beat_hold("SLIDE_A", text=total_step_text)
-    scene.play(FadeIn(white_backdrop), FadeIn(slide_a_group), run_time=0.8)
-    scene.wait(hold_a)
-    record_beat("SLIDE_A", 0.8, hold_a)
-    if stop_at == "SLIDE_A":
-        if on_stop_qc:
-            on_stop_qc("SLIDE_A")
-        return
-    scene.play(FadeOut(slide_a_group), run_time=0.6)
+        n_page = len(page_records)
+        rows = (n_page + 1) // 2
+        split_idx = rows
+        if n_pages > 1 and n_page <= 8:
+            card_fs = 16
+            wrap_w = 52
+            card_h = 1.56
+            row_pitch = 1.72
+            hdr_drop = 0.24
+            body_pad_h = 0.56
+            body_buff = 0.12
+        else:
+            card_fs = int(sc_p["font_size"])
+            wrap_w = 52
+            row_pitch = min(1.5, 6.88 / max(1, rows))
+            card_h = row_pitch - 0.16
+            hdr_drop = 0.22 if rows <= 4 else 0.18
+            body_pad_h = 0.52 if rows <= 4 else 0.44
+            body_buff = 0.11 if rows <= 4 else 0.08
+        top_y = 2.92 - card_h * 0.5
+        step_cards = VGroup()
+
+        for rec_i, (s_num, s_full_text) in enumerate(page_records):
+            col_i = 0 if rec_i < split_idx else 1
+            row_i = rec_i if rec_i < split_idx else (rec_i - split_idx)
+            c_bg = RoundedRectangle(
+                corner_radius=float(sc_p["corner_radius"]),
+                width=card_w,
+                height=card_h,
+                stroke_width=float(sc_p["stroke_w"]),
+                stroke_color=str(sc_p["stroke"]),
+                fill_color=str(sc_p["fill"]),
+                fill_opacity=1.0,
+            ).move_to(np.array([col_x[col_i], top_y - row_i * row_pitch, 0.0]))
+            c_hdr = make_text(f"STEP {s_num} of {total_steps}", font_size=card_fs, color=str(col["angle"])).move_to(
+                c_bg.get_top() + DOWN * hdr_drop
+            ).align_to(c_bg, LEFT).shift(RIGHT * 0.20)
+            c_body = make_text("\n".join(textwrap.wrap(s_full_text, width=wrap_w)), font_size=card_fs, color=str(col["text"]), line_spacing=float(sc_p["line_spacing"]))
+            if c_body.width > card_w - 0.42:
+                c_body.scale_to_fit_width(card_w - 0.42)
+            if c_body.height > card_h - body_pad_h:
+                c_body.scale_to_fit_height(card_h - body_pad_h)
+            c_body.next_to(c_hdr, DOWN, buff=body_buff).align_to(c_hdr, LEFT)
+            step_cards.add(VGroup(c_bg, c_hdr, c_body))
+
+        slide_a_group = VGroup(slide_a_title, slide_a_rule, step_cards).set_z_index(int(z_order["slides"]))
+        total_step_text = " ".join(s_full_text for _, s_full_text in page_records)
+        hold_a = beat_hold("SLIDE_A", text=total_step_text)
+        if page_i == 0:
+            fade_rt = 0.8
+            scene.play(FadeIn(white_backdrop), FadeIn(slide_a_group), run_time=fade_rt)
+        else:
+            fade_rt = 0.6
+            scene.play(FadeIn(slide_a_group), run_time=fade_rt)
+        scene.wait(hold_a)
+        record_beat(stop_name, fade_rt, hold_a)
+        if stop_at == stop_name:
+            if on_stop_qc:
+                on_stop_qc(stop_name)
+            return
+        scene.play(FadeOut(slide_a_group), run_time=0.6)
 
     slide_b_title = make_text(f"{verified['exercise']} Q{verified['question']} — GIVEN & RESULT", font_size=int(fs["slide_b_title"]), color=str(col["hb"])).move_to(np.array([0.0, 3.05, 0.0]))
     panel_w, panel_h = float(sb_p["width"]), float(sb_p["height"])

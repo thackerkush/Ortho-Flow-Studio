@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -123,3 +124,32 @@ def angle_label_text(verified: dict[str, Any], angle: str) -> str:
         val = float(verified["derived"][key])
         return f"{sym}={val:g}°"
     return sym
+
+
+def paginate_summary_records(records: list[tuple[int, str]], page_max: int | None = None) -> list[list[tuple[int, str]]]:
+    """Split summary step records into `ceil(n / page_max)` pages as evenly as possible."""
+    if page_max is None:
+        page_max = int(load_tokens()["card_presets"]["summary_card"].get("summary_page_max", 12))
+    n = len(records)
+    if n <= page_max:
+        return [list(records)]
+    n_pages = math.ceil(n / page_max)
+    base, rem = divmod(n, n_pages)
+    pages: list[list[tuple[int, str]]] = []
+    idx = 0
+    for p_i in range(n_pages):
+        sz = base + (1 if p_i < rem else 0)
+        pages.append(list(records[idx : idx + sz]))
+        idx += sz
+    return pages
+
+
+def summary_page_stop_name(page_index: int) -> str:
+    """Return stop id for 0-indexed summary page: SLIDE_A, SLIDE_A2, SLIDE_A3, ..."""
+    return "SLIDE_A" if page_index == 0 else f"SLIDE_A{page_index + 1}"
+
+
+def fitted_roller_length_mm(line_len_mm: float) -> float:
+    """Fitted roller length: max(60, ceil((line_len + 14) / 10) * 10) mm."""
+    raw = math.ceil((float(line_len_mm) + 14.0 - 1e-9) / 10.0) * 10
+    return float(max(60, int(raw)))
