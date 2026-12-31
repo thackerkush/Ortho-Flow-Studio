@@ -421,8 +421,8 @@ class Ex5PlaneScene(Scene):
                         mm_pt(float(act["label_at"][0]), float(act["label_at"][1]))
                     )
                     angle_specs[sym] = {
-                        "vertex": v_mm,
-                        "base_deg": start_deg,
+                        "vertex_mm": v_mm,
+                        "start_deg": start_deg,
                         "sweep_deg": sweep_deg,
                         "r_mm": r_mm,
                     }
