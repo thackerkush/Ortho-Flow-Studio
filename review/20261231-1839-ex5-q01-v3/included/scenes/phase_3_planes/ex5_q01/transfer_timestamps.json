@@ -1,0 +1,100 @@
+{
+  "problem_id": "ex5_q01",
+  "events": [
+    {
+      "step": "P3",
+      "arc": "s1_arc_b",
+      "radius_mm": 30.0,
+      "reused_open": false,
+      "measure_t": 53.8,
+      "travel_t": 54.525,
+      "cut_t": 55.242
+    },
+    {
+      "step": "P3",
+      "arc": "s1_arc_d",
+      "radius_mm": 30.0,
+      "reused_open": true,
+      "travel_t": 56.258,
+      "cut_t": 56.975
+    },
+    {
+      "step": "P5",
+      "arc": "s2_arc_b",
+      "radius_mm": 28.53,
+      "reused_open": false,
+      "measure_t": 87.733,
+      "travel_t": 88.458,
+      "cut_t": 89.175
+    },
+    {
+      "step": "P5",
+      "arc": "s2_arc_c",
+      "radius_mm": 46.17,
+      "reused_open": false,
+      "measure_t": 90.333,
+      "travel_t": 91.058,
+      "cut_t": 91.775
+    },
+    {
+      "step": "P7",
+      "arc": "s3_arc_e",
+      "radius_mm": 30.0,
+      "reused_open": false,
+      "measure_t": 130.2,
+      "travel_t": 130.925,
+      "cut_t": 131.642
+    },
+    {
+      "step": "P8",
+      "arc": "s3_arc_b_a",
+      "radius_mm": 22.2,
+      "reused_open": false,
+      "measure_t": 142.0,
+      "travel_t": 142.725,
+      "cut_t": 143.442
+    },
+    {
+      "step": "P8",
+      "arc": "s3_arc_d_e",
+      "radius_mm": 22.2,
+      "reused_open": true,
+      "travel_t": 144.458,
+      "cut_t": 145.175
+    },
+    {
+      "step": "P8",
+      "arc": "s3_arc_d_a",
+      "radius_mm": 44.15,
+      "reused_open": false,
+      "measure_t": 146.333,
+      "travel_t": 147.058,
+      "cut_t": 147.775
+    },
+    {
+      "step": "P8",
+      "arc": "s3_arc_b_e",
+      "radius_mm": 44.15,
+      "reused_open": true,
+      "travel_t": 148.792,
+      "cut_t": 149.508
+    },
+    {
+      "step": "P8",
+      "arc": "s3_arc_c_a",
+      "radius_mm": 35.93,
+      "reused_open": false,
+      "measure_t": 151.6,
+      "travel_t": 152.325,
+      "cut_t": 153.042
+    },
+    {
+      "step": "P8",
+      "arc": "s3_arc_c_e",
+      "radius_mm": 35.93,
+      "reused_open": true,
+      "travel_t": 154.058,
+      "cut_t": 154.775
+    }
+  ]
+}
