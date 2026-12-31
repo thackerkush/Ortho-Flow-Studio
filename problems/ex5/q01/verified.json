@@ -121,13 +121,13 @@
       142.84,
       -15.0
     ],
-    "c2": [
-      165.77,
-      -29.78
-    ],
     "d2": [
       167.11,
       -57.04
+    ],
+    "c2": [
+      165.77,
+      -29.78
     ],
     "a2'": [
       130.0,
@@ -385,6 +385,17 @@
       "id": "P3",
       "actions": [
         {
+          "measure": {
+            "from": [
+              0.0,
+              -25.0
+            ],
+            "to": [
+              0.0,
+              -55.0
+            ]
+          },
+          "keep_open": true,
           "op": "arc",
           "name": "s1_arc_b",
           "centre": [
@@ -398,6 +409,17 @@
           "tool": "compass"
         },
         {
+          "measure": {
+            "from": [
+              0.0,
+              -25.0
+            ],
+            "to": [
+              0.0,
+              -55.0
+            ]
+          },
+          "keep_open": false,
           "op": "arc",
           "name": "s1_arc_d",
           "centre": [
@@ -627,6 +649,17 @@
           "tool": "roller"
         },
         {
+          "measure": {
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              28.53,
+              0.0
+            ]
+          },
+          "keep_open": false,
           "op": "arc",
           "name": "s2_arc_b",
           "centre": [
@@ -640,6 +673,17 @@
           "tool": "compass"
         },
         {
+          "measure": {
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              46.17,
+              0.0
+            ]
+          },
+          "keep_open": false,
           "op": "arc",
           "name": "s2_arc_c",
           "centre": [
@@ -983,6 +1027,17 @@
           ]
         },
         {
+          "measure": {
+            "from": [
+              70.0,
+              -25.0
+            ],
+            "to": [
+              70.0,
+              -55.0
+            ]
+          },
+          "keep_open": false,
           "op": "arc",
           "name": "s3_arc_e",
           "centre": [
@@ -1031,6 +1086,17 @@
       "id": "P8",
       "actions": [
         {
+          "measure": {
+            "from": [
+              70.0,
+              -25.0
+            ],
+            "to": [
+              90.17,
+              -15.73
+            ]
+          },
+          "keep_open": true,
           "op": "arc",
           "name": "s3_arc_b_a",
           "centre": [
@@ -1044,6 +1110,65 @@
           "tool": "compass"
         },
         {
+          "measure": {
+            "from": [
+              70.0,
+              -25.0
+            ],
+            "to": [
+              90.17,
+              -15.73
+            ]
+          },
+          "keep_open": false,
+          "op": "arc",
+          "name": "s3_arc_d_e",
+          "centre": [
+            145.0,
+            -59.1
+          ],
+          "radius": 22.2,
+          "start_deg": -1.68,
+          "end_deg": 12.32,
+          "class": "two_h",
+          "tool": "compass"
+        },
+        {
+          "measure": {
+            "from": [
+              70.0,
+              -25.0
+            ],
+            "to": [
+              90.17,
+              -64.27
+            ]
+          },
+          "keep_open": true,
+          "op": "arc",
+          "name": "s3_arc_d_a",
+          "centre": [
+            130.0,
+            -33.12
+          ],
+          "radius": 44.15,
+          "start_deg": -39.81,
+          "end_deg": -25.81,
+          "class": "two_h",
+          "tool": "compass"
+        },
+        {
+          "measure": {
+            "from": [
+              70.0,
+              -25.0
+            ],
+            "to": [
+              90.17,
+              -64.27
+            ]
+          },
+          "keep_open": false,
           "op": "arc",
           "name": "s3_arc_b_e",
           "centre": [
@@ -1071,6 +1196,31 @@
           ]
         },
         {
+          "op": "dot",
+          "name": "d2",
+          "label": "d2",
+          "at": [
+            167.11,
+            -57.04
+          ],
+          "color": "#D97706",
+          "label_at": [
+            173.11,
+            -57.04
+          ]
+        },
+        {
+          "measure": {
+            "from": [
+              70.0,
+              -25.0
+            ],
+            "to": [
+              102.64,
+              -40.0
+            ]
+          },
+          "keep_open": true,
           "op": "arc",
           "name": "s3_arc_c_a",
           "centre": [
@@ -1084,6 +1234,17 @@
           "tool": "compass"
         },
         {
+          "measure": {
+            "from": [
+              70.0,
+              -25.0
+            ],
+            "to": [
+              102.64,
+              -40.0
+            ]
+          },
+          "keep_open": false,
           "op": "arc",
           "name": "s3_arc_c_e",
           "centre": [
@@ -1108,46 +1269,6 @@
           "label_at": [
             160.13,
             -31.83
-          ]
-        },
-        {
-          "op": "arc",
-          "name": "s3_arc_d_a",
-          "centre": [
-            130.0,
-            -33.12
-          ],
-          "radius": 44.15,
-          "start_deg": -39.81,
-          "end_deg": -25.81,
-          "class": "two_h",
-          "tool": "compass"
-        },
-        {
-          "op": "arc",
-          "name": "s3_arc_d_e",
-          "centre": [
-            145.0,
-            -59.1
-          ],
-          "radius": 22.2,
-          "start_deg": -1.68,
-          "end_deg": 12.32,
-          "class": "two_h",
-          "tool": "compass"
-        },
-        {
-          "op": "dot",
-          "name": "d2",
-          "label": "d2",
-          "at": [
-            167.11,
-            -57.04
-          ],
-          "color": "#D97706",
-          "label_at": [
-            173.11,
-            -57.04
           ]
         },
         {

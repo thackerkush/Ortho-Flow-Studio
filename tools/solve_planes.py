@@ -18,8 +18,10 @@ def ang(a, b): return math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
 def line(name, a, b, cls="two_h", tool="roller"):
     return {"op": "line", "name": name, "from": R2(a), "to": R2(b), "class": cls, "tool": tool}
 def dot(name, at): return {"op": "dot", "name": name, "label": name, "at": R2(at), "color": COL[name[0]]}
-def arc(name, c, r, mid, half=7):
-    return {"op": "arc", "name": name, "centre": R2(c), "radius": round(r, 2),
+def arc(name, c, r, mid, half=7, measure=None, keep_open=False):
+    assert measure is None or abs(dist(*measure) - r) < 1e-6, f"{name}: measured length differs from radius"
+    extra = {} if measure is None else {"measure": {"from": R2(measure[0]), "to": R2(measure[1])}, "keep_open": keep_open}
+    return {**extra, "op": "arc", "name": name, "centre": R2(c), "radius": round(r, 2),
             "start_deg": round(mid - half, 2), "end_deg": round(mid + half, 2), "class": "two_h", "tool": "compass"}
 def protractor(name, v, s, e): return {"op": "protractor", "name": name, "vertex": R2(v), "start_deg": s, "end_deg": e}
 def angle(key, v, s, e, r, text):
@@ -63,16 +65,17 @@ def build(g, qtext):
         [protractor("p_a", a, -90, 18), line("s1_ab", a, b), dot("b", b),
          protractor("p_e", e, 90, -18), line("s1_ed", e, d), dot("d", d)]))
     steps.append(("P3", "From b and d, cut 30 mm arcs to locate c. Join and darken the true shape abcde.",
-        [arc("s1_arc_b", b, s, -54), arc("s1_arc_d", d, s, 54), dot("c", c),
+        [arc("s1_arc_b", b, s, -54, measure=(a, e), keep_open=True), arc("s1_arc_d", d, s, 54, measure=(a, e)), dot("c", c),
          line("s1_bc", b, c), line("s1_dc", d, c), darken("s1_tv", [a, b, c, d, e])]))
     steps.append(("P4", "Project up to XY to get a'e', b'd' and c'. This front view lies on XY; darken it.",
         [line("p1_ae", e, [x1, 7]), line("p1_bd", d, [b[0], 7]), line("p1_c", c, [c[0], 7]),
          dot("a'e'", [a[0], 0]), dot("b'd'", [b[0], 0]), dot("c'", [c[0], 0]),
          darken("s1_fv", [[x1, 0], [c[0], 0]], False)]))
     ab, ac = dist(A1, B1), dist(A1, C1)
-    steps.append(("P5", "Stage 2: mark a1'e1' on XY and draw a 45° line. Cut off b1'd1' and c1', then darken.",
+    steps.append(("P5", "Stage 2: mark a1'e1' on XY and draw a 45° line. Cut a'b' and a'c' from stage 1 to get b1'd1', c1'. Darken.",
         [dot("a1'e1'", A1), protractor("p_theta", A1, 0, th), line("s2_tilt", A1, polar(A1, ac + 5, th)),
-         arc("s2_arc_b", A1, ab, th), arc("s2_arc_c", A1, ac, th),
+         arc("s2_arc_b", A1, ab, th, measure=([a[0], 0], [b[0], 0])),
+         arc("s2_arc_c", A1, ac, th, measure=([a[0], 0], [c[0], 0])),
          dot("b1'd1'", B1), dot("c1'", C1), darken("s2_fv", [A1, C1], False),
          angle("theta", A1, 0, th, 6, f"θ={th}°")]))
     steps.append(("P6", "Drop projectors from stage 2 and draw horizontals from stage 1. Join and darken a1b1c1d1e1.",
@@ -81,15 +84,17 @@ def build(g, qtext):
         [dot(k + "1", T2[k]) for k in "abcde"] + [darken("s2_tv", [T2[k] for k in "abcde"])]))
     steps.append(("P7", "Stage 3: from point O on XY, draw a line at 60° to XY. Mark a2 and e2 on it, 30 mm apart.",
         [dot("O", O), protractor("p_phi", O, 0, -ph), line("s3_ref", O, polar(O, dist(O, T3["e"]) + 6, -ph)),
-         dot("a2", T3["a"]), arc("s3_arc_e", T3["a"], s, -ph), dot("e2", T3["e"]),
+         dot("a2", T3["a"]), arc("s3_arc_e", T3["a"], s, -ph, measure=(T2["a"], T2["e"])), dot("e2", T3["e"]),
          angle("phi", O, -ph, 0, 6, f"φ={ph}°")]))
-    acts, radii = [], {}
-    for k in "bcd":
-        radii[k + "2"] = {}
-        for base in "ae":
-            r = dist(T2[base], T2[k]); radii[k + "2"][base + "2"] = round(r, 2)
-            acts.append(arc(f"s3_arc_{k}_{base}", T3[base], r, ang(T3[base], T3[k])))
-        acts.append(dot(k + "2", T3[k]))
+    acts, radii = [], {k + "2": {b + "2": round(dist(T2[b], T2[k]), 2) for b in "ae"} for k in "bcd"}
+    def cut(k, base, src, keep):   # arc for k2 from base2, opening measured on stage 2 TV a1-src
+        return arc(f"s3_arc_{k}_{base}", T3[base], dist(T2[base], T2[k]), ang(T3[base], T3[k]),
+                   measure=(T2["a"], T2[src]), keep_open=keep)
+    acts = [cut("b", "a", "b", True), cut("d", "e", "b", False),        # opening a1b1
+            cut("d", "a", "d", True), cut("b", "e", "d", False),        # opening a1d1
+            dot("b2", T3["b"]), dot("d2", T3["d"]),
+            cut("c", "a", "c", True), cut("c", "e", "c", False),        # opening a1c1
+            dot("c2", T3["c"])]
     acts.append(darken("s3_tv", [T3[k] for k in "abcde"]))
     steps.append(("P8", "From a2 and e2, cut arcs equal to the stage 2 top view distances. Join and darken a2b2c2d2e2.", acts))
     steps.append(("P9", "Project up from stage 3 and across from stage 2 to mark a2' to e2'.",
@@ -273,7 +278,9 @@ RESULT: {"; ".join(v['result_lines'])}
 - `dot` at, label, color (hex), label_at (label centre, mm). Do not move labels.
 - `dim` from, to, text, label_at: aligned, vertical number rotated, left of the line.
 - `protractor` vertex, start_deg, end_deg: show protractor, mark end_deg, fade it out.
-- `arc` compass arc: centre, radius, start_deg, end_deg.
+- `arc` compass arc: centre, radius, start_deg, end_deg. If it has `measure` {{from, to}}: open the compass
+  on those two points (highlight that edge briefly), carry it to `centre` without changing the opening, then cut.
+  `keep_open: true`: the next arc uses the same opening, so carry it straight there and do not measure again.
 - `darken` HB over the listed points (closed or open), at the end of its stage.
 - `angle` vertex, start_deg, end_deg, radius, text, label_at: angle colour, no leader.
 - `text` at.

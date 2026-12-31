@@ -35,8 +35,8 @@ Required: front view and top view. Distance from VP is not given; it is assumed.
 | a2 | 130.0 | -33.12 |
 | e2 | 145.0 | -59.1 |
 | b2 | 142.84 | -15.0 |
-| c2 | 165.77 | -29.78 |
 | d2 | 167.11 | -57.04 |
+| c2 | 165.77 | -29.78 |
 | a2' | 130.0 | 0.0 |
 | b2' | 142.84 | 20.17 |
 | c2' | 165.77 | 32.64 |
@@ -53,10 +53,10 @@ Stage 3 compass radii: b2: R22.2 from a2, R44.15 from e2; c2: R35.93 from a2, R3
 | P2 | At a and e, set 108° with the protractor. Mark b and d, 30 mm away. | p_a, s1_ab, b, p_e, s1_ed, d |
 | P3 | From b and d, cut 30 mm arcs to locate c. Join and darken the true shape abcde. | s1_arc_b, s1_arc_d, c, s1_bc, s1_dc, s1_tv |
 | P4 | Project up to XY to get a'e', b'd' and c'. This front view lies on XY; darken it. | p1_ae, p1_bd, p1_c, a'e', b'd', c', s1_fv |
-| P5 | Stage 2: mark a1'e1' on XY and draw a 45° line. Cut off b1'd1' and c1', then darken. | a1'e1', p_theta, s2_tilt, s2_arc_b, s2_arc_c, b1'd1', c1', s2_fv, theta |
+| P5 | Stage 2: mark a1'e1' on XY and draw a 45° line. Cut a'b' and a'c' from stage 1 to get b1'd1', c1'. Darken. | a1'e1', p_theta, s2_tilt, s2_arc_b, s2_arc_c, b1'd1', c1', s2_fv, theta |
 | P6 | Drop projectors from stage 2 and draw horizontals from stage 1. Join and darken a1b1c1d1e1. | p2_ae, p2_bd, p2_c, h12_a, h12_b, h12_c, h12_d, h12_e, a1, b1, c1, d1, e1, s2_tv |
 | P7 | Stage 3: from point O on XY, draw a line at 60° to XY. Mark a2 and e2 on it, 30 mm apart. | O, p_phi, s3_ref, a2, s3_arc_e, e2, phi |
-| P8 | From a2 and e2, cut arcs equal to the stage 2 top view distances. Join and darken a2b2c2d2e2. | s3_arc_b_a, s3_arc_b_e, b2, s3_arc_c_a, s3_arc_c_e, c2, s3_arc_d_a, s3_arc_d_e, d2, s3_tv |
+| P8 | From a2 and e2, cut arcs equal to the stage 2 top view distances. Join and darken a2b2c2d2e2. | s3_arc_b_a, s3_arc_d_e, s3_arc_d_a, s3_arc_b_e, b2, d2, s3_arc_c_a, s3_arc_c_e, c2, s3_tv |
 | P9 | Project up from stage 3 and across from stage 2 to mark a2' to e2'. | p3_a, p3_b, p3_c, p3_d, p3_e, h23_bd, h23_c, a2', b2', c2', d2', e2' |
 | B7 | Join and darken a2'b2'c2'd2'e2'. Edge a2'e2' lies on XY because side ae is in HP. | s3_fv |
 
@@ -67,7 +67,9 @@ RESULT: FV: a2'b2'c2'd2'e2'; TV: a2b2c2d2e2; AE in HP, 60° to VP; Plane 45° to
 - `dot` at, label, color (hex), label_at (label centre, mm). Do not move labels.
 - `dim` from, to, text, label_at: aligned, vertical number rotated, left of the line.
 - `protractor` vertex, start_deg, end_deg: show protractor, mark end_deg, fade it out.
-- `arc` compass arc: centre, radius, start_deg, end_deg.
+- `arc` compass arc: centre, radius, start_deg, end_deg. If it has `measure` {from, to}: open the compass
+  on those two points (highlight that edge briefly), carry it to `centre` without changing the opening, then cut.
+  `keep_open: true`: the next arc uses the same opening, so carry it straight there and do not measure again.
 - `darken` HB over the listed points (closed or open), at the end of its stage.
 - `angle` vertex, start_deg, end_deg, radius, text, label_at: angle colour, no leader.
 - `text` at.

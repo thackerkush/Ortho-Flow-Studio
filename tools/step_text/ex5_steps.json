@@ -5,7 +5,7 @@
   "P2": "At a and e, set 108° with the protractor. Mark b and d, 30 mm away.",
   "P3": "From b and d, cut 30 mm arcs to locate c. Join and darken the true shape abcde.",
   "P4": "Project up to XY to get a'e', b'd' and c'. This front view lies on XY; darken it.",
-  "P5": "Stage 2: mark a1'e1' on XY and draw a 45° line. Cut off b1'd1' and c1', then darken.",
+  "P5": "Stage 2: mark a1'e1' on XY and draw a 45° line. Cut a'b' and a'c' from stage 1 to get b1'd1', c1'. Darken.",
   "P6": "Drop projectors from stage 2 and draw horizontals from stage 1. Join and darken a1b1c1d1e1.",
   "P7": "Stage 3: from point O on XY, draw a line at 60° to XY. Mark a2 and e2 on it, 30 mm apart.",
   "P8": "From a2 and e2, cut arcs equal to the stage 2 top view distances. Join and darken a2b2c2d2e2.",
