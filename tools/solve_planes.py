@@ -50,7 +50,7 @@ def build(g, qtext):
     O = [x3 + ay / math.tan(math.radians(ph)), 0]
 
     A1, B1, C1 = F2["a"], F2["b"], F2["c"]
-    xyl, xyr = [-10, 0], [174, 0]
+    xyl, xyr = [-9.5, 0], [173.5, 0]
     steps = []
     steps.append(("B1", "Draw the reference line XY and mark X and Y.",
         [line("XY", xyl, xyr, "xy"), {"op": "text", "name": "X", "text": "X", "at": [-13, 0]},
@@ -179,6 +179,12 @@ def place_labels(steps):
             if anchor is not None and p_box(anchor, bx) > 9.5: continue
             if ok(bx, c, anchor): placed.append(bx); return R2(c)
         raise SystemExit(f"no clear label position for {label}")
+    # fixed-position texts must clear every stroke too (X, Y)
+    for o in acts:
+        if o["op"] == "text":
+            bx = box(o["at"], 2.8, 3.1)
+            gap = min(seg_box(p, q, bx) for p, q in segs)
+            if gap < 2.05: raise SystemExit(f"text {o['name']} is {gap:.3f} mm from a stroke")
     # fixed-position texts first
     for o in acts:
         if o["op"] == "text": placed.append(box(o["at"], CH_W, LBL_H))
