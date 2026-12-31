@@ -1,0 +1,140 @@
+{
+  "problem_id": "ex5_q01",
+  "stop_at": "PACING",
+  "total_duration_s": 205.933,
+  "step_checks_count": 21,
+  "instrument_checks_count": 79,
+  "hold_checks_count": 22,
+  "violations": [],
+  "mid_animation_step_overlap_violations": [],
+  "mid_animation_instrument_card_violations": [],
+  "hold_instrument_overlap_violations": [],
+  "instrument_behind_card_events": [
+    {
+      "step": "P1",
+      "stage": "roller_target",
+      "t": 27.2,
+      "instrument": "roller",
+      "card": "Given",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "P3",
+      "stage": "roller_target",
+      "t": 56.933,
+      "instrument": "roller",
+      "card": "Given",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "P3",
+      "stage": "roller_target",
+      "t": 58.733,
+      "instrument": "roller",
+      "card": "Given",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "P4",
+      "stage": "roller_target",
+      "t": 68.067,
+      "instrument": "roller",
+      "card": "Given",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "P4",
+      "stage": "roller_mid_move",
+      "t": 69.467,
+      "instrument": "roller",
+      "card": "Given",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "P4",
+      "stage": "roller_target",
+      "t": 69.467,
+      "instrument": "roller",
+      "card": "Given",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "P4",
+      "stage": "roller_mid_move",
+      "t": 70.867,
+      "instrument": "roller",
+      "card": "Given",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "P4",
+      "stage": "roller_target",
+      "t": 70.867,
+      "instrument": "roller",
+      "card": "Given",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "P5",
+      "stage": "roller_target",
+      "t": 83.467,
+      "instrument": "roller",
+      "card": "Given",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "P7",
+      "stage": "roller_target",
+      "t": 120.067,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    },
+    {
+      "step": "P7",
+      "stage": "roller_target",
+      "t": 120.067,
+      "instrument": "roller",
+      "card": "STEPS_TEXT",
+      "inst_max_z": 12.0,
+      "card_min_z": 17.0
+    },
+    {
+      "step": "P9",
+      "stage": "roller_target",
+      "t": 160.0,
+      "instrument": "roller",
+      "card": "STEPS",
+      "inst_max_z": 12.0,
+      "card_min_z": 16.0
+    }
+  ],
+  "per_beat_holds_s": {
+    "INTRO_QUESTION": 12.0,
+    "INTRO_GIVEN": 5.0,
+    "B1": 3.333,
+    "P1": 6.0,
+    "P2": 5.333,
+    "P3": 6.0,
+    "P4": 6.0,
+    "P5": 6.0,
+    "P6": 5.0,
+    "P7": 7.667,
+    "P8": 6.0,
+    "P9": 5.0,
+    "B7": 5.0,
+    "SLIDE_A": 15.0,
+    "SLIDE_B": 6.0,
+    "SLIDE_C": 5.0
+  }
+}
