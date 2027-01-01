@@ -50,5 +50,19 @@
   "P8": "From a2, c2 cut arcs of radius a1b1 for b2, d2. Darken rhombus.",
   "P9": "Project up from stage 3 and across from stage 2 for a2' to d2'.",
   "B7": "Join and darken a2'b2'c2'd2'. Corner a2' lies on XY (ground)."
+ },
+ "q07": {
+  "B1": "Draw the reference line XY and mark X and Y.",
+  "P1": "Assume plate flat on HP, ab perpendicular to VP. Draw ab = 30 mm below XY.",
+  "P2": "At a and b, set 108° with the protractor. Mark e and c, 30 mm away.",
+  "P3": "From e and c, cut 30 mm arcs to locate d. Join and darken abcde.",
+  "P4": "Project up to XY to get a'b', c'e' and d'. Darken the front view on XY.",
+  "P5": "Stage 2: draw Locus of d1' parallel to XY, 30 mm above it.",
+  "P6": "Mark a1'b1' on XY, cut a'd' onto Locus of d1' for d1'. Measure θ; mark c1'e1'.",
+  "P7": "Drop projectors from stage 2, draw horizontals from stage 1. Darken a1b1c1d1e1.",
+  "P8": "Stage 3: from O on XY, draw a 30° line. Mark a2 and b2, 30 mm apart.",
+  "P9": "From a2 and b2, cut Stage 2 TV arc distances to locate c2, d2, e2. Darken.",
+  "P10": "Project up from Stage 3 and across from Stage 2 to mark a2' to e2'.",
+  "B7": "Join and darken a2'b2'c2'd2'e2'. Edge a2'b2' lies on XY as AB is in HP."
  }
 }
