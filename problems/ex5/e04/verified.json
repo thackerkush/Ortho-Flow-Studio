@@ -25,6 +25,7 @@
     "Corner A on HP"
   ],
   "derived": {
+    "theta": 45.0,
     "tv_width_across_corners_mm": 80.0,
     "tv_height_across_flats_mm": 69.28,
     "true_shape_length_a1d1_mm": 113.14,

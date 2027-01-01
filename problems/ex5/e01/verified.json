@@ -24,6 +24,7 @@
     "Find 3 views & true shape"
   ],
   "derived": {
+    "theta": 60.0,
     "true_shape_major": 120.0,
     "true_shape_minor": 60.0,
     "sv_height": 103.92,
@@ -612,7 +613,7 @@
           "color": "#0891B2",
           "label_at": [
             46.76,
-            -33.01
+            -30.5
           ]
         },
         {
