@@ -209,5 +209,69 @@
   "P11": "Join and darken a2'b2'c2'd2'e2'f2'. This is the final front view.",
   "P12": "Project down from stage 3 and across from stage 2 to get a2 to f2.",
   "B7": "Join and darken a2b2c2d2e2f2. This is the required top view."
+ },
+ "e01": {
+  "B1": "Draw the reference line XY and mark X and Y.",
+  "P1": "Below XY, draw the top view Ø60 circle with diameters ae, cg.",
+  "P2": "Divide circle into 8 equal parts (a-h) with 45° diameters bf, dh. Darken.",
+  "P3": "Project up to XY. Draw edge-view front view a'e' at 60° to XY. Darken.",
+  "P4": "Draw vertical line X1Y1 right of FV and a 45° mitre line below XY.",
+  "P5": "Carry horizontals from TV to mitre, up to FV projectors, to mark a''-h''.",
+  "P6": "Join and darken the smooth elliptical side view a''b''c''d''e''f''g''h''.",
+  "P7": "Draw X2Y2 parallel to a'e' and project perpendiculars from FV points.",
+  "P8": "Transfer TV distances from centerline ae with compass to mark a1-h1.",
+  "B7": "Join and darken the smooth elliptical true shape a1b1c1d1e1f1g1h1."
+ },
+ "e02": {
+  "B1": "Draw the reference line XY and mark X and Y.",
+  "P1": "Assume lamina flat on HP. Draw bc = 30 mm parallel to XY.",
+  "P2": "At b and c, set 120° with protractor. Cut 30 mm arcs for a and d.",
+  "P3": "Mark f and e at 30 mm from a and d. Join diagonal ad and darken.",
+  "P4": "Project up to XY to get a', b'f', c'e' and d'. Darken front view.",
+  "P5": "Stage 2: draw a 30° line above XY from a1'. Cut stage 1 distances.",
+  "P6": "Project down from stage 2 and across from stage 1 to mark a1 to f1.",
+  "P7": "Join and darken a1b1c1d1e1f1. Diagonal a1d1 = 51.96 mm.",
+  "P8": "Stage 3: draw true diagonal 60 mm at 30° to VP and Locus of d2.",
+  "P9": "Cut a1d1 from a2 onto Locus of d2 for d2. Measure angle β.",
+  "P10": "From a2 and d2, cut arcs from stage 2 TV to mark b2, c2, e2, f2.",
+  "P11": "Join and darken a2b2c2d2e2f2. This is the final top view.",
+  "P12": "Project up from stage 3 and across from stage 2 for a2' to f2'.",
+  "B7": "Join and darken a2'b2'c2'd2'e2'f2'. This is the final front view."
+ },
+ "e03": {
+  "B1": "Draw the reference line XY and mark X and Y.",
+  "P1": "Assume plate flat on HP, cd perp to VP. Draw ab, ae = 40 mm at ±54° from axis.",
+  "P2": "At b and e, set 108° and mark c, d at 40 mm. Darken true shape abcde.",
+  "P3": "Project up to XY to get a', b'e' and c'd'. Darken this front view on XY.",
+  "P4": "Stage 2: mark a1 and draw loci from b, e. Cut R=35 mm arcs from a1 for b1, e1.",
+  "P5": "Project b1, e1 up. From a1' on XY, cut R=a'b' arc to locate b1'e1'.",
+  "P6": "Extend a1'-b1'e1' and cut R=a'c' for c1'd1'. Darken FV and measure θ.",
+  "P7": "Drop projector from c1'd1' to meet loci from c, d at c1, d1. Darken TV.",
+  "P8": "Stage 3: rotate TV 90° so c2d2 is parallel to XY using compass arcs. Darken.",
+  "P9": "Project up from Stage 3 and across from Stage 2 to mark a2' to e2'.",
+  "B7": "Join and darken a2'b2'c2'd2'e2'. Corner a2' lies on XY; c2'd2' is parallel to both planes."
+ },
+ "e04": {
+  "B1": "Draw the reference line XY and mark X and Y.",
+  "P1": "Below XY, draw horizontal side bc = 40 mm and mark b and c.",
+  "P2": "At b and c, set 120° outward. Cut 40 mm arcs to mark a and d.",
+  "P3": "At a and d, set 120°. Mark f and e 40 mm away; darken abcdef.",
+  "P4": "Project up from a, bf, ce, d. From a' on XY draw a 45° line.",
+  "P5": "Mark b'f', c'e', d' on the 45° line and darken the edge view.",
+  "P6": "Mark a1' on XY. Transfer a'b'f', a'c'e', a'd' onto XY with arcs.",
+  "P7": "Project across from a to f and drop verticals from a1' to d1'.",
+  "P8": "Mark intersections a1, b1, c1, d1, e1, f1.",
+  "B7": "Join and darken a1b1c1d1e1f1 for the true shape."
+ },
+ "e05": {
+  "B1": "Draw XY and vertical profile line X1Y1 intersecting at O.",
+  "P1": "From O, draw the 45° mitre line into the lower-right quadrant.",
+  "P2": "Draw edge view a''b'' = 75 mm at 30° to XY and 60° to X1Y1 (a'' on XY, b'' on X1Y1).",
+  "P3": "On a''b'', draw auxiliary semicircle (R=37.5) and divide into 4 equal parts.",
+  "P4": "Project a''..b'' left for FV; step off semicircle chord widths across center axis.",
+  "P5": "Darken the smooth elliptical Front View (75 × 37.5 mm).",
+  "P6": "Project a''..b'' down to 45° mitre line and across left into the TV zone.",
+  "P7": "Drop vertical projectors from FV to meet depth lines; mark a, 1–6, b.",
+  "B7": "Draw and darken the smooth elliptical Top View (75 × 64.95 mm)."
  }
 }

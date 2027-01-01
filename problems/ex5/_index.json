@@ -122,5 +122,50 @@
     "status": "AWAITING_FACULTY_CONFIRM",
     "qc_pass": true,
     "faculty_sheet": "MATCH"
+  },
+  {
+    "id": "ex5_e01",
+    "question": "Extra 1",
+    "tag": "e01",
+    "route": "PLANE_EXTRA_TRUE_SHAPE",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "DERIVED"
+  },
+  {
+    "id": "ex5_e02",
+    "question": "Extra 2",
+    "tag": "e02",
+    "route": "PLANE_EXTRA_HEX_DIAG",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "DERIVED"
+  },
+  {
+    "id": "ex5_e03",
+    "question": "Extra 3",
+    "tag": "e03",
+    "route": "PLANE_EXTRA_PENT_CORNER",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "DERIVED"
+  },
+  {
+    "id": "ex5_e04",
+    "question": "Extra 4",
+    "tag": "e04",
+    "route": "PLANE_EXTRA_TRUE_SHAPE",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "DERIVED"
+  },
+  {
+    "id": "ex5_e05",
+    "question": "Extra 5",
+    "tag": "e05",
+    "route": "PLANE_EXTRA_CIRCLE_AB",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "DERIVED"
   }
 ]
