@@ -89,7 +89,18 @@
 # tol: ex4_q17/q17_B6.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q17/q17_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q17/q17_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q01/q01_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q01/q01_P3.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q01/q01_P4.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q01/q01_P5.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q01/q01_P6.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q01/q01_P8.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q01/q01_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q01/q01_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q01/q01_SLIDE_B.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q01/q01_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # note: v1.9-points-pacing Linux-canonical VPS goldens (job 20261226-100116-capture-goldens, wip/pacing 4e2a44d)
+# note: Ex.5 Q1 v4 (4c6f58f) approved from VPS job 20261231-164232-ex5-q01-v4
 782ee3a0daa097ab20f886b8c8282cba501617ce1fe0777c26dcb60e927d5474  ex4_q01/q01_B7.png
 8600e8b71c95281ca4379f18a1e9d6cee2d5b1eacece5f78d472d6fddcf04da4  ex4_q01/q01_P3.png
 3f3c035fbcb5954e2c8d7105ddac3b217c07afb4b904767419586f2c873757e3  ex4_q01/q01_P4.png
@@ -180,3 +191,13 @@ dcdb4bc11179a685023abcb12e8b33258b313626821578cf6a82bd65837b411a  ex4_q17/q17_B3
 cecc37d6fda7f60efa2df42f78d59f5a1ffd0590899024d74ab834fea5f4a42b  ex4_q17/q17_B6.png
 d33510dc0211c90e6d70e5a6347f01b7c32fb207e2d69ff6535f5868880d3158  ex4_q17/q17_B7.png
 69fd67656769b23dab81cdff60f2156fb20d4b8fd6dbbfe90ad4c6332afc1095  ex4_q17/q17_SLIDE_C.png
+f2bcaa9b418fcc83630852a15337f95a6cc2b49bfe6251c22d9508eabbb2ad77  ex5_q01/q01_B7.png
+1e2be9dc0e59975f05544c1c08a73512453fe86780da28d6cfd139e84e7e45fc  ex5_q01/q01_P3.png
+25887032e777011195b69e907f62b8d95e6d2d0d1e990e5376bfa94df7da162f  ex5_q01/q01_P4.png
+30b782b0d658a614b11c306450d36ec4d95e1795a2500d8690801f0a3d055aed  ex5_q01/q01_P5.png
+3f2913dbc1202cf9ef79a5e6c8efddb504da6d3d8a27b7bcbbd0ae653c299975  ex5_q01/q01_P6.png
+08fd5925d5e80968afddd4b1587075bc41339d860158ca6f314d621591eff68b  ex5_q01/q01_P8.png
+d6287ddaeffd6768867ed79e79a00d2b5ecafd3d64becdc0213ef4573e9dccb8  ex5_q01/q01_SLIDE_A.png
+f71a71c58ffdc8b32df386abefbc607b2834e1cf06b46fb490903af26120fd40  ex5_q01/q01_SLIDE_A2.png
+133403c4d97e9f546ff7480996ff1f2314248c7424ae005268363476b5995067  ex5_q01/q01_SLIDE_B.png
+4cdd6c2ba3e4a2e55f345f363ed8b390dd94b6621dfd8b8d53be491c93cb12a1  ex5_q01/q01_SLIDE_C.png

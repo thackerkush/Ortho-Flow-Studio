@@ -109,7 +109,7 @@ def main() -> int:
         shutil.copy2(src_png, dst_png)
         rel = f"{prob_id}/{src_png.name}"
         hashes[rel] = sha256_file(dst_png)
-        tols[rel] = (0.05, 0.05) if s in ("SLIDE_A", "SLIDE_B") else (args.max_mean_abs, args.max_pct_diff)
+        tols[rel] = (0.05, 0.05) if s in ("SLIDE_A", "SLIDE_B") or s.startswith("SLIDE_A") else (args.max_mean_abs, args.max_pct_diff)
         print(f"Approved {rel} ({hashes[rel][:12]}...)")
 
     if args.note and args.note not in notes:

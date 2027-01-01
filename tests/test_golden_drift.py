@@ -21,23 +21,24 @@ MANIFEST_PATH = GOLDENS_DIR / "MANIFEST.sha256"
 DIFF_MASK_DIR = REPO_ROOT / "media" / "diff_masks"
 STOPS = ("B5", "B7", "SLIDE_A", "SLIDE_B", "SLIDE_C")
 GOLDEN_SPECS: dict[str, tuple[str, tuple[str, ...]]] = {
-    "q01": ("ex4_q01", ("P3", "P4", "B7", "SLIDE_A", "SLIDE_B", "SLIDE_C")),
-    "q02": ("ex4_q02", ("P4", "S1", "S2", "B7", "SLIDE_C")),
-    "q03": ("ex4_q03", ("P3", "P4", "B7", "SLIDE_C")),
-    "q04": ("ex4_q04", ("P4", "S1", "S2", "S3", "B7", "SLIDE_C")),
-    "q05": ("ex4_q05", ("C1", "C2", "C3", "B7", "SLIDE_C")),
-    "q06": ("ex4_q06", ("B5", "B7", "SLIDE_A", "SLIDE_B", "SLIDE_C")),
-    "q07": ("ex4_q07", ("B3-T1", "B3-T2", "B5", "B7", "SLIDE_C")),
-    "q08": ("ex4_q08", ("B3-T2", "B6", "B3-θ", "B7", "SLIDE_C")),
-    "q09": ("ex4_q09", ("B2", "B4", "B6", "B3-θ", "B3-φ", "B7", "SLIDE_A", "SLIDE_C")),
-    "q10": ("ex4_q10", ("B3-θ", "B3-β", "B3-φ", "B7", "SLIDE_C")),
-    "q11": ("ex4_q11", ("B2", "B3-φ", "B6", "B3-θ", "B7", "SLIDE_C")),
-    "q12": ("ex4_q12", ("B5", "B7")),
-    "q13": ("ex4_q13", ("B3-α", "B3-β", "B6", "B3-φ", "B7", "SLIDE_C")),
-    "q14": ("ex4_q14", ("B3-TV", "B5", "B7", "SLIDE_C")),
-    "q15": ("ex4_q15", ("B2", "B3-θ", "B4", "B3-φ", "B7", "SLIDE_C")),
-    "q16": ("ex4_q16", ("B3-α", "B3-T2", "B6", "B3-θ", "B7", "SLIDE_C")),
-    "q17": ("ex4_q17", ("B3-φ", "B4", "B6", "B3-θ", "B7", "SLIDE_C")),
+    "ex4_q01": ("q01", ("P3", "P4", "B7", "SLIDE_A", "SLIDE_B", "SLIDE_C")),
+    "ex4_q02": ("q02", ("P4", "S1", "S2", "B7", "SLIDE_C")),
+    "ex4_q03": ("q03", ("P3", "P4", "B7", "SLIDE_C")),
+    "ex4_q04": ("q04", ("P4", "S1", "S2", "S3", "B7", "SLIDE_C")),
+    "ex4_q05": ("q05", ("C1", "C2", "C3", "B7", "SLIDE_C")),
+    "ex4_q06": ("q06", ("B5", "B7", "SLIDE_A", "SLIDE_B", "SLIDE_C")),
+    "ex4_q07": ("q07", ("B3-T1", "B3-T2", "B5", "B7", "SLIDE_C")),
+    "ex4_q08": ("q08", ("B3-T2", "B6", "B3-θ", "B7", "SLIDE_C")),
+    "ex4_q09": ("q09", ("B2", "B4", "B6", "B3-θ", "B3-φ", "B7", "SLIDE_A", "SLIDE_C")),
+    "ex4_q10": ("q10", ("B3-θ", "B3-β", "B3-φ", "B7", "SLIDE_C")),
+    "ex4_q11": ("q11", ("B2", "B3-φ", "B6", "B3-θ", "B7", "SLIDE_C")),
+    "ex4_q12": ("q12", ("B5", "B7")),
+    "ex4_q13": ("q13", ("B3-α", "B3-β", "B6", "B3-φ", "B7", "SLIDE_C")),
+    "ex4_q14": ("q14", ("B3-TV", "B5", "B7", "SLIDE_C")),
+    "ex4_q15": ("q15", ("B2", "B3-θ", "B4", "B3-φ", "B7", "SLIDE_C")),
+    "ex4_q16": ("q16", ("B3-α", "B3-T2", "B6", "B3-θ", "B7", "SLIDE_C")),
+    "ex4_q17": ("q17", ("B3-φ", "B4", "B6", "B3-θ", "B7", "SLIDE_C")),
+    "ex5_q01": ("q01", ("P3", "P4", "P5", "P6", "P8", "B7", "SLIDE_A", "SLIDE_A2", "SLIDE_B", "SLIDE_C")),
 }
 
 
@@ -102,7 +103,7 @@ class TestGoldensUnit(unittest.TestCase):
     def test_manifest_and_goldens_match(self) -> None:
         self.assertTrue(MANIFEST_PATH.exists(), f"Missing {MANIFEST_PATH}")
         tols, hashes = _parse_manifest(MANIFEST_PATH)
-        for q_tag, (prob_id, stops) in GOLDEN_SPECS.items():
+        for prob_id, (q_tag, stops) in GOLDEN_SPECS.items():
             for s in stops:
                 rel = f"{prob_id}/{q_tag}_{s}.png"
                 with self.subTest(golden=rel):
@@ -120,17 +121,17 @@ class TestGoldensUnit(unittest.TestCase):
     "Golden drift integration tests run only on Linux VPS (set ORTHOFLOW_INTEGRATION=1); skipped on Windows",
 )
 class TestGoldensIntegration(unittest.TestCase):
-    """Integration test: render Q6, Q12, Q14 keyframes into temp dirs and compare against goldens/."""
+    """Integration test: render all golden keyframes into temp dirs and compare against goldens/."""
 
     def test_render_keyframes_no_drift(self) -> None:
         tols, _ = _parse_manifest(MANIFEST_PATH)
-        for q_tag, (prob_id, stops) in GOLDEN_SPECS.items():
-            with self.subTest(problem=q_tag), tempfile.TemporaryDirectory() as tmp:
+        for prob_id, (q_tag, stops) in GOLDEN_SPECS.items():
+            with self.subTest(problem=prob_id), tempfile.TemporaryDirectory() as tmp:
                 tmp_dir = Path(tmp)
                 cmd = [
                     sys.executable,
                     str(REPO_ROOT / "tools" / "render.py"),
-                    "--pack", q_tag,
+                    "--pack", prob_id,
                     "--keyframes",
                     "--stop-at", *stops,
                     "--parallel", "1",
@@ -147,7 +148,7 @@ class TestGoldensIntegration(unittest.TestCase):
                         tmp_dir / f"{q_tag}_{s}.png",
                         max_ma,
                         max_pct,
-                        diff_mask_out=DIFF_MASK_DIR / f"{q_tag}_{s}_diff.png",
+                        diff_mask_out=DIFF_MASK_DIR / f"{prob_id}_{s}_diff.png",
                     )
                     if not ok:
                         drifts.append(f"{rel}: {metrics}")
