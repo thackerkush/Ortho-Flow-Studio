@@ -28,7 +28,7 @@ SUPPORTED_ROUTES: dict[str, dict[str, Any]] = {
     "PHI_TV_BY": {"implemented": True, "problems": ["Q17"]},
 }
 POINT_ROUTES: tuple[str, ...] = ("POINTS",)
-PLANE_ROUTES: tuple[str, ...] = ("PLANE_SIDE_HP",)
+PLANE_ROUTES: tuple[str, ...] = ("PLANE_SIDE_HP", "PLANE_BASE_PARALLEL_VP")
 IMPLEMENTED_ROUTES = tuple(k for k, v in SUPPORTED_ROUTES.items() if v["implemented"])
 
 

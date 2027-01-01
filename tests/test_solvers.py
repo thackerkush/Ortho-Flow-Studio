@@ -582,6 +582,58 @@ class TestEx4Solvers(unittest.TestCase):
         self.assertGreater(measured_count, 0)
         self.assertGreater(kept_reuse_count, 0)
 
+    def test_ex5_q02_routing_and_pack(self) -> None:
+        import math
+        from orthoflow_engine.tokens import PLANE_ROUTES, paginate_summary_records, summary_page_stop_name, validate_route
+        from tools.push_review import resolve_pack_id
+        from tools.render import resolve_pack
+        from tools.verify_constraints import check_pack
+
+        self.assertIn("PLANE_BASE_PARALLEL_VP", PLANE_ROUTES)
+        info = validate_route("PLANE_BASE_PARALLEL_VP")
+        self.assertEqual(info["kind"], "planes")
+        self.assertTrue(info["implemented"])
+
+        p_ex5 = resolve_pack("ex5_q02")
+        p_ex4 = resolve_pack("q02")
+        self.assertEqual(p_ex5, (REPO_ROOT / "problems" / "ex5" / "q02" / "verified.json").resolve())
+        self.assertEqual(p_ex4, (REPO_ROOT / "problems" / "ex4" / "q02" / "verified.json").resolve())
+        self.assertEqual(resolve_pack_id(REPO_ROOT, "ex5_q02"), ("ex5_q02", "q02", p_ex5))
+        self.assertEqual(resolve_pack_id(REPO_ROOT, "q02"), ("ex4_q02", "q02", p_ex4))
+
+        errs: list[str] = []
+        check_pack(p_ex5, errs)
+        self.assertEqual(errs, [])
+
+        v = json.loads(p_ex5.read_text(encoding="utf-8"))
+        steps_all = json.loads((REPO_ROOT / "tools" / "step_text" / "ex5_steps.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(v["coordinates_mm_xy_relative"]), 16)
+        for fid in v["frame_path"]:
+            self.assertIn(fid, steps_all["q02"])
+            self.assertTrue(steps_all["q02"][fid].strip())
+
+        # Verify 11 steps paginate into SLIDE_A (1-6) and SLIDE_A2 (7-11)
+        recs = [(i + 1, steps_all["q02"][str(s["id"])]) for i, s in enumerate(v["steps"])]
+        pages = paginate_summary_records(recs, exercise=v.get("exercise"))
+        self.assertEqual([len(p) for p in pages], [6, 5])
+        self.assertEqual([summary_page_stop_name(i) for i in range(len(pages))], ["SLIDE_A", "SLIDE_A2"])
+
+        # Verify all compass transfer arcs match opening == radius (<= 0.05 mm)
+        prev_keep_radius = None
+        for s in v["steps"]:
+            for a in s["actions"]:
+                if a["op"] != "arc":
+                    prev_keep_radius = None
+                    continue
+                r = float(a["radius"])
+                m = a.get("measure")
+                if m is not None:
+                    opening = math.hypot(float(m["to"][0]) - float(m["from"][0]), float(m["to"][1]) - float(m["from"][1]))
+                    self.assertLessEqual(abs(opening - r), 0.05, msg=f"{s['id']} {a['name']}")
+                if prev_keep_radius is not None:
+                    self.assertLessEqual(abs(prev_keep_radius - r), 0.05, msg=f"{s['id']} {a['name']}")
+                prev_keep_radius = r if a.get("keep_open") else None
+
 
 if __name__ == "__main__":
     unittest.main()

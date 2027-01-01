@@ -43,7 +43,7 @@ SUPPORTED_ROUTES = {
     "TL_FV_ALPHA", "PHI_TV_BY",
 }
 POINT_ROUTES = ("POINTS",)
-PLANE_ROUTES = ("PLANE_SIDE_HP",)
+PLANE_ROUTES = ("PLANE_SIDE_HP", "PLANE_BASE_PARALLEL_VP")
 
 
 def check_tokens_and_profiles(errors: list[str]) -> dict:
