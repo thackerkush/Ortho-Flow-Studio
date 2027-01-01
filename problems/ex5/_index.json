@@ -96,5 +96,13 @@
     "status": "AWAITING_FACULTY_CONFIRM",
     "qc_pass": true,
     "faculty_sheet": "MATCH"
+  },
+  {
+    "id": "ex5_q09",
+    "question": 9,
+    "route": "PLANE_CIRCLE_ELLIPSE",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "MATCH"
   }
 ]

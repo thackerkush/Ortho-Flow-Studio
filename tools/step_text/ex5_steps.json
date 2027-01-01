@@ -164,5 +164,19 @@
   "P10": "From a2, c2 cut R = a1b1 arcs to mark b2. Darken a2b2c2.",
   "P11": "Project up from stage 3 and across from stage 2 for FV.",
   "B7": "Join and darken a2'b2'c2'. Side a2'b2' lies on XY (HP)."
+ },
+ "q09": {
+  "B1": "Draw the reference line XY and mark X and Y.",
+  "P1": "Assume plate flat on HP. Below XY, draw Ø50 circle (diameters ae, cg).",
+  "P2": "Divide circle into 8 equal parts (a-h) with 45° diameters bf, dh. Darken.",
+  "P3": "Project up to XY to get a', b'h', c'g', d'f', e'. Darken FV on XY.",
+  "P4": "Stage 2: mark a1' on XY, a1 below it, and minor axis e1 = 30 mm right.",
+  "P5": "Project e1 up. Cut R=50 mm arc (a'e') from a1' to get e1'. Darken FV.",
+  "P6": "Measure θ with protractor. Cut a'b', a'c', a'd' onto a1'e1' for FV points.",
+  "P7": "Drop projectors and carry horizontals to mark a1-h1. Darken TV ellipse.",
+  "P8": "Stage 3: from O on XY, draw 60° line. Mark g2c2=50 and perp a2e2=30.",
+  "P9": "Mark chord feet on g2c2; cut arcs to get b2,d2,f2,h2. Darken TV ellipse.",
+  "P10": "Project up from Stage 3 and across from Stage 2 to mark a2' to h2'.",
+  "B7": "Draw and darken the smooth elliptical FV a2'b2'c2'd2'e2'f2'g2'h2'."
  }
 }
