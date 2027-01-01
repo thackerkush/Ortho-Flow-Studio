@@ -536,9 +536,9 @@ def build():
             line("h12_ae", T1["e"], [T2["e"][0] + 3.0, cy]),
             dot("a1", T2["a"]),
             dot("e1", T2["e"]),
-            line("ext_a1", T2["a"], [T2["a"][0], T2["c"][1] - 9.5]),
-            line("ext_e1", T2["e"], [T2["e"][0], T2["c"][1] - 9.5]),
-            {"op": "dim", "name": "dim_minor", "from": R2([T2["a"][0], T2["c"][1] - 7.5]), "to": R2([T2["e"][0], T2["c"][1] - 7.5]), "text": "30", "align": "aligned"},
+            line("ext_a1", T2["a"], [T2["a"][0], T2["c"][1] - 15.5]),
+            line("ext_e1", T2["e"], [T2["e"][0], T2["c"][1] - 15.5]),
+            {"op": "dim", "name": "dim_minor", "from": R2([T2["a"][0], T2["c"][1] - 13.5]), "to": R2([T2["e"][0], T2["c"][1] - 13.5]), "text": "30", "align": "aligned"},
         ],
     ))
 
