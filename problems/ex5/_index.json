@@ -8,9 +8,51 @@
     "faculty_sheet": "MATCH"
   },
   {
+    "id": "ex5_q10",
+    "question": 10,
+    "route": "PLANE_SETSQUARE_VP",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "MATCH"
+  },
+  {
+    "id": "ex5_q11",
+    "question": 11,
+    "route": "PLANE_CORNER_HP_ANGLE",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "MATCH"
+  },
+  {
     "id": "ex5_q02",
     "question": 2,
     "route": "PLANE_BASE_PARALLEL_VP",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "MATCH"
+  },
+  {
+    "id": "ex5_q04",
+    "question": 4,
+    "route": "PLANE_EDGE_VP",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "MATCH"
+  },
+  {
+    "id": "ex5_q05a",
+    "question": "5(a)",
+    "tag": "q05a",
+    "route": "PLANE_RHOMBUS_VP",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "MATCH"
+  },
+  {
+    "id": "ex5_q05b",
+    "question": "5(b)",
+    "tag": "q05b",
+    "route": "PLANE_RHOMBUS_VP",
     "status": "AWAITING_FACULTY_CONFIRM",
     "qc_pass": true,
     "faculty_sheet": "MATCH"
