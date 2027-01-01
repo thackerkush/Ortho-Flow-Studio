@@ -42,6 +42,8 @@ def run_git(args: list[str], cwd: Path, check: bool = True) -> subprocess.Comple
 def resolve_pack_id(repo_root: Path, pack_arg: str) -> tuple[str, str, Path]:
     """Return `(prob_id, q_tag, verified_path)` for e.g. `q06`, `ex4_q06`, `ex5_q03a`, or `ex5_e01`."""
     import re as _re
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
     from orthoflow_engine.tokens import problem_tag
 
     if Path(pack_arg).is_file():
