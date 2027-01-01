@@ -956,7 +956,7 @@
           ],
           "start_deg": 0,
           "end_deg": 60.0,
-          "radius": 19.0,
+          "radius": 32.0,
           "text": "θ=60°",
           "label_at": [
             40.11,
