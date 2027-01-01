@@ -229,7 +229,11 @@ def check_aligned_dim_labels(
         if not hasattr(mob, "_orthoflow_dim_is_vert"):
             continue
         is_vert = bool(getattr(mob, "_orthoflow_dim_is_vert"))
-        exp_deg = 90.0 if is_vert else 0.0
+        is_horiz = bool(getattr(mob, "_orthoflow_dim_is_horiz", not is_vert))
+        if hasattr(mob, "_orthoflow_dim_expected_deg"):
+            exp_deg = float(getattr(mob, "_orthoflow_dim_expected_deg"))
+        else:
+            exp_deg = 90.0 if is_vert else 0.0
         act_deg = float(getattr(mob, "_orthoflow_dim_angle_deg", 0.0))
         if abs(act_deg - exp_deg) > 1.0:
             violations.append({"label": name, "reason": "dim_rotation_mismatch", "expected_deg": exp_deg, "actual_deg": act_deg})
@@ -239,7 +243,7 @@ def check_aligned_dim_labels(
         own_key = str(getattr(mob, "_orthoflow_dim_name", name))
         if is_vert and lx >= ax - 1e-6:
             violations.append({"label": name, "reason": "vertical_dim_not_left_of_line", "label_x": round(lx, 4), "line_x": round(ax, 4)})
-        if not is_vert and ly <= ay + 1e-6:
+        if is_horiz and ly <= ay + 1e-6:
             violations.append({"label": name, "reason": "horizontal_dim_not_above_line", "label_y": round(ly, 4), "line_y": round(ay, 4)})
         for skey, (segs, _) in stroke_segments.items():
             if skey == own_key:

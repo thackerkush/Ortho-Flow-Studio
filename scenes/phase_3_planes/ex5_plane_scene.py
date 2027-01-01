@@ -258,7 +258,8 @@ def _build_dim_at(
         angle -= math.pi
     elif angle <= -math.pi / 2:
         angle += math.pi
-    is_vert = abs(unit[1]) >= abs(unit[0])
+    is_vert = abs(unit[1]) > 0.999
+    is_horiz = abs(unit[0]) > 0.999
 
     lpos = mm_pt(*label_at_mm)
     lbl = make_text(label_text, font_size=fs, color=text_col)
@@ -272,7 +273,9 @@ def _build_dim_at(
     else:
         anchor = a
     lbl._orthoflow_dim_is_vert = is_vert  # type: ignore[attr-defined]
+    lbl._orthoflow_dim_is_horiz = is_horiz  # type: ignore[attr-defined]
     lbl._orthoflow_dim_angle_deg = round(math.degrees(angle), 2)  # type: ignore[attr-defined]
+    lbl._orthoflow_dim_expected_deg = round(math.degrees(angle), 2)  # type: ignore[attr-defined]
     lbl._orthoflow_dim_anchor = (float(anchor[0]), float(anchor[1]))  # type: ignore[attr-defined]
     lbl._orthoflow_dim_name = dim_name  # type: ignore[attr-defined]
     return dim_g, lbl
@@ -697,7 +700,7 @@ class Ex5PlaneScene(Scene):
                         dot_len=float(tok["locus"]["dot_len"]),
                         gap_len=float(tok["locus"]["gap_len"]),
                     )
-                    draw_active_stroke(self, l_mob, l_col, l_w, run_time=0.55, settle_time=0.20, highlight_color=str(col["locus_highlight"]))
+                    draw_active_stroke(self, l_mob, l_col, l_w, hi_col=str(col["locus_highlight"]), run_time=0.55, settle_time=0.20)
                     strokes_tracked[name] = (l_mob, None)
                     two_h_items.append(f"{name} (locus)")
                     geometry_for_overlap.append(l_mob)
