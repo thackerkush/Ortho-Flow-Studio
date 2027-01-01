@@ -209,7 +209,7 @@ def place_labels(steps):
                 o["label_at"] = R2([o["from"][0] - 4.0 * K, (o["from"][1] + o["to"][1]) / 2])
                 bx = box(o["label_at"], 2.7 * K, 3.9 * K)
             else:
-                o["label_at"] = R2([(o["from"][0] + o["to"][0]) / 2, o["from"][1] - 3.6 * K])
+                o["label_at"] = R2([(o["from"][0] + o["to"][0]) / 2, o["from"][1] + 3.6 * K])
                 bx = box(o["label_at"], 4.7 * K, 3.3 * K)
             gap = min(seg_box(p, q, bx) for p, q in segs)
             if gap < 2.05:
@@ -566,8 +566,15 @@ def build():
             if box_box(bx, cb) < 0.01:
                 card_hits.append((cname, f"lbl:{ln}"))
 
-    # Check only given dims and angle text rules
+    # Check only given dims, BIS SP-46 aligned dim side, and angle text rules
     dim_texts = [o["text"] for o in acts if o["op"] == "dim"]
+    dim_aligned_ok = all(
+        (o["label_at"][0] < o["from"][0])
+        if abs(o["to"][0] - o["from"][0]) < 1e-9
+        else (o["label_at"][1] > o["from"][1])
+        for o in acts
+        if o["op"] == "dim"
+    )
     angle_texts = {o["name"]: o["text"] for o in acts if o["op"] == "angle"}
     compass_ok = all(
         abs(dist(o["measure"]["from"], o["measure"]["to"]) - o["radius"]) <= 0.05
@@ -606,6 +613,7 @@ def build():
         "all_in_first_quadrant": all(p[1] > 0 and p[2] > -1e-9 for p in P.values()),
         "compass_measures_ok": compass_ok,
         "only_given_dims": set(dim_texts) <= {"60", "30"},
+        "dim_aligned_ok": dim_aligned_ok,
         "angle_labels_ok": angle_texts == {"theta": "θ", "phi": "φ=30°"} and angle_arc_dist_ok,
         "step_count_ok": len(steps) <= 12,
         "in_canvas": in_canvas,
@@ -720,7 +728,7 @@ def write_spec(v, st):
         "### Action schema (draw in list order; compute no geometry)\n"
         "- `line` from, to, class (`xy` | `two_h`), tool `roller`.\n"
         "- `dot` at, label, color (hex), label_at (label centre, mm). Do not move labels.\n"
-        "- `dim` from, to, text, label_at: aligned, vertical number rotated left of line, horizontal centered below line.\n"
+        "- `dim` from, to, text, label_at: aligned, vertical number rotated left of line, horizontal centered above line.\n"
         "- `protractor` vertex, start_deg, end_deg: show protractor, mark end_deg, fade it out.\n"
         "- `arc` compass arc: centre, radius, start_deg, end_deg, `measure` {from, to}, `keep_open`.\n"
         "- `darken` HB over the listed points (closed or open), at the end of its stage.\n"

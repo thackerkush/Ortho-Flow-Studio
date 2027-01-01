@@ -1,0 +1,1117 @@
+{
+  "schema_version": "1.0",
+  "id": "ex5_q10",
+  "exercise": "Ex.5",
+  "question": 10,
+  "tag": "q10",
+  "kind": "planes",
+  "route": "PLANE_SETSQUARE_VP",
+  "title": "Projections of planes, Q10",
+  "title_suffix": "Projection of Planes",
+  "status": "AWAITING_FACULTY_CONFIRM",
+  "projection": "first_angle",
+  "units": "mm",
+  "problem_text": "A 30°-60° set-square of 80 mm longest side is so kept that the longest side is in the V.P. making an angle of 30° with the H.P. and the set-square itself inclined at 45° to the V.P. Draw the projections of the set-square.",
+  "given": {
+    "hypotenuse": 80,
+    "set_square_angles": [
+      30,
+      60
+    ],
+    "theta": 30,
+    "phi": 45
+  },
+  "given_lines": [
+    "30°-60° set-square",
+    "Longest side AC = 80 mm",
+    "AC in VP, 30° to HP",
+    "Plane at 45° to VP"
+  ],
+  "derived": {
+    "short_leg_bc_mm": 40.0,
+    "long_leg_ab_mm": 69.28,
+    "altitude_mm": 34.64,
+    "stage2_a1b1_fv_mm": 64.81,
+    "stage2_c1b1_fv_mm": 31.62,
+    "theta": 30,
+    "phi": 45
+  },
+  "assumed": {
+    "stage1_a_height_above_hp_mm": 10.0,
+    "stage1_ac_x_mm": 0.0,
+    "stage2_a1c1_x_mm": 54.0,
+    "stage3_O_x_mm": 104.0,
+    "stage3_a2_x_mm": 121.32
+  },
+  "stage3_arc_radii": {
+    "b1": {
+      "a1c1": 34.64
+    },
+    "c2'": {
+      "a2'": 80.0
+    },
+    "b2'": {
+      "a2'": 64.81,
+      "c2'": 31.62
+    }
+  },
+  "coordinates_mm_xy_relative": {
+    "a'": [
+      0.0,
+      10.0
+    ],
+    "c'": [
+      0.0,
+      90.0
+    ],
+    "b'": [
+      34.64,
+      70.0
+    ],
+    "ac": [
+      0.0,
+      0.0
+    ],
+    "b": [
+      34.64,
+      0.0
+    ],
+    "a1c1": [
+      54.0,
+      0.0
+    ],
+    "b1": [
+      78.49,
+      -24.49
+    ],
+    "a1'": [
+      54.0,
+      10.0
+    ],
+    "b1'": [
+      78.49,
+      70.0
+    ],
+    "c1'": [
+      54.0,
+      90.0
+    ],
+    "O": [
+      104.0,
+      0.0
+    ],
+    "a2'": [
+      121.32,
+      10.0
+    ],
+    "c2'": [
+      190.6,
+      50.0
+    ],
+    "b2'": [
+      161.03,
+      61.21
+    ],
+    "a2": [
+      121.32,
+      0.0
+    ],
+    "b2": [
+      161.03,
+      -24.49
+    ],
+    "c2": [
+      190.6,
+      0.0
+    ]
+  },
+  "result_lines": [
+    "FV: a2'b2'c2'",
+    "TV: a2b2c2",
+    "AC in VP, 30° to HP",
+    "Plane at 45° to VP"
+  ],
+  "frame_path": [
+    "B1",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9",
+    "P10",
+    "B7"
+  ],
+  "steps": [
+    {
+      "id": "B1",
+      "actions": [
+        {
+          "op": "line",
+          "name": "XY",
+          "from": [
+            -12.0,
+            0.0
+          ],
+          "to": [
+            199.6,
+            0.0
+          ],
+          "class": "xy",
+          "tool": "roller"
+        },
+        {
+          "op": "text",
+          "name": "X",
+          "text": "X",
+          "at": [
+            -16.5,
+            0.0
+          ]
+        },
+        {
+          "op": "text",
+          "name": "Y",
+          "text": "Y",
+          "at": [
+            204.1,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1",
+      "actions": [
+        {
+          "op": "line",
+          "name": "s1_ac",
+          "from": [
+            0.0,
+            10.0
+          ],
+          "to": [
+            0.0,
+            90.0
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dot",
+          "name": "a'",
+          "label": "a'",
+          "at": [
+            0.0,
+            10.0
+          ],
+          "color": "#16A34A",
+          "label_at": [
+            -5.36,
+            5.5
+          ]
+        },
+        {
+          "op": "dot",
+          "name": "c'",
+          "label": "c'",
+          "at": [
+            0.0,
+            90.0
+          ],
+          "color": "#D81B60",
+          "label_at": [
+            0.52,
+            95.98
+          ]
+        },
+        {
+          "op": "line",
+          "name": "ext_a80",
+          "from": [
+            0.0,
+            10.0
+          ],
+          "to": [
+            -9.5,
+            10.0
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "line",
+          "name": "ext_c80",
+          "from": [
+            0.0,
+            90.0
+          ],
+          "to": [
+            -9.5,
+            90.0
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dim",
+          "name": "dim_hyp",
+          "from": [
+            -7.0,
+            10.0
+          ],
+          "to": [
+            -7.0,
+            90.0
+          ],
+          "text": "80",
+          "align": "aligned",
+          "label_at": [
+            -12.74,
+            50.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "actions": [
+        {
+          "op": "protractor",
+          "name": "p_s1_a",
+          "vertex": [
+            0.0,
+            10.0
+          ],
+          "start_deg": 90,
+          "end_deg": 60
+        },
+        {
+          "op": "line",
+          "name": "s1_ab",
+          "from": [
+            0.0,
+            10.0
+          ],
+          "to": [
+            34.64,
+            70.0
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "angle",
+          "name": "ang_30",
+          "vertex": [
+            0.0,
+            10.0
+          ],
+          "start_deg": 60,
+          "end_deg": 90,
+          "radius": 22,
+          "text": "30°",
+          "label_at": [
+            7.12,
+            36.56
+          ]
+        },
+        {
+          "op": "protractor",
+          "name": "p_s1_c",
+          "vertex": [
+            0.0,
+            90.0
+          ],
+          "start_deg": -90,
+          "end_deg": -30
+        },
+        {
+          "op": "line",
+          "name": "s1_cb",
+          "from": [
+            0.0,
+            90.0
+          ],
+          "to": [
+            34.64,
+            70.0
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "angle",
+          "name": "ang_60",
+          "vertex": [
+            0.0,
+            90.0
+          ],
+          "start_deg": -90,
+          "end_deg": -30,
+          "radius": 11,
+          "text": "60°",
+          "label_at": [
+            8.5,
+            75.28
+          ]
+        },
+        {
+          "op": "dot",
+          "name": "b'",
+          "label": "b'",
+          "at": [
+            34.64,
+            70.0
+          ],
+          "color": "#0284C7",
+          "label_at": [
+            35.16,
+            75.98
+          ]
+        },
+        {
+          "op": "darken",
+          "name": "s1_fv",
+          "points": [
+            [
+              0.0,
+              10.0
+            ],
+            [
+              34.64,
+              70.0
+            ],
+            [
+              0.0,
+              90.0
+            ]
+          ],
+          "closed": true
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "actions": [
+        {
+          "op": "line",
+          "name": "p1_ac",
+          "from": [
+            0.0,
+            10.0
+          ],
+          "to": [
+            0.0,
+            -4.5
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "line",
+          "name": "p1_b",
+          "from": [
+            34.64,
+            70.0
+          ],
+          "to": [
+            34.64,
+            -4.5
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dot",
+          "name": "ac",
+          "label": "ac",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "color": "#16A34A",
+          "label_at": [
+            6.55,
+            4.59
+          ]
+        },
+        {
+          "op": "dot",
+          "name": "b",
+          "label": "b",
+          "at": [
+            34.64,
+            0.0
+          ],
+          "color": "#0284C7",
+          "label_at": [
+            39.24,
+            4.6
+          ]
+        },
+        {
+          "op": "darken",
+          "name": "s1_tv",
+          "points": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              34.64,
+              0.0
+            ]
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "actions": [
+        {
+          "op": "dot",
+          "name": "a1c1",
+          "label": "a1c1",
+          "at": [
+            54.0,
+            0.0
+          ],
+          "color": "#16A34A",
+          "label_at": [
+            47.64,
+            -6.36
+          ]
+        },
+        {
+          "op": "protractor",
+          "name": "p_phi",
+          "vertex": [
+            54.0,
+            0.0
+          ],
+          "start_deg": 0,
+          "end_deg": -45.0
+        },
+        {
+          "op": "line",
+          "name": "s2_ray",
+          "from": [
+            54.0,
+            0.0
+          ],
+          "to": [
+            89.81,
+            -35.81
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "angle",
+          "name": "phi",
+          "vertex": [
+            54.0,
+            0.0
+          ],
+          "start_deg": -45.0,
+          "end_deg": 0,
+          "radius": 29,
+          "text": "φ=45°",
+          "label_at": [
+            91.72,
+            -4.63
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "actions": [
+        {
+          "measure": {
+            "from": [
+              0.0,
+              0.0
+            ],
+            "to": [
+              34.64,
+              0.0
+            ]
+          },
+          "keep_open": false,
+          "op": "arc",
+          "name": "s2_arc_b",
+          "centre": [
+            54.0,
+            0.0
+          ],
+          "radius": 34.64,
+          "start_deg": -53.0,
+          "end_deg": -37.0,
+          "class": "two_h",
+          "tool": "compass"
+        },
+        {
+          "op": "dot",
+          "name": "b1",
+          "label": "b1",
+          "at": [
+            78.49,
+            -24.49
+          ],
+          "color": "#0284C7",
+          "label_at": [
+            76.42,
+            -32.22
+          ]
+        },
+        {
+          "op": "darken",
+          "name": "s2_tv",
+          "points": [
+            [
+              54.0,
+              0.0
+            ],
+            [
+              78.49,
+              -24.49
+            ]
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "actions": [
+        {
+          "op": "line",
+          "name": "p2_ac",
+          "from": [
+            54.0,
+            0.0
+          ],
+          "to": [
+            54.0,
+            94.0
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "line",
+          "name": "p2_b",
+          "from": [
+            78.49,
+            -24.49
+          ],
+          "to": [
+            78.49,
+            74.0
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "line",
+          "name": "h12_a",
+          "from": [
+            0.0,
+            10.0
+          ],
+          "to": [
+            56.0,
+            10.0
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "line",
+          "name": "h12_b",
+          "from": [
+            34.64,
+            70.0
+          ],
+          "to": [
+            80.49,
+            70.0
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "line",
+          "name": "h12_c",
+          "from": [
+            0.0,
+            90.0
+          ],
+          "to": [
+            56.0,
+            90.0
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dot",
+          "name": "a1'",
+          "label": "a1'",
+          "at": [
+            54.0,
+            10.0
+          ],
+          "color": "#16A34A",
+          "label_at": [
+            47.49,
+            15.46
+          ]
+        },
+        {
+          "op": "dot",
+          "name": "b1'",
+          "label": "b1'",
+          "at": [
+            78.49,
+            70.0
+          ],
+          "color": "#0284C7",
+          "label_at": [
+            86.99,
+            70.0
+          ]
+        },
+        {
+          "op": "dot",
+          "name": "c1'",
+          "label": "c1'",
+          "at": [
+            54.0,
+            90.0
+          ],
+          "color": "#D81B60",
+          "label_at": [
+            62.21,
+            92.2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P7",
+      "actions": [
+        {
+          "op": "darken",
+          "name": "s2_fv",
+          "points": [
+            [
+              54.0,
+              10.0
+            ],
+            [
+              78.49,
+              70.0
+            ],
+            [
+              54.0,
+              90.0
+            ]
+          ],
+          "closed": true
+        }
+      ]
+    },
+    {
+      "id": "P8",
+      "actions": [
+        {
+          "op": "dot",
+          "name": "O",
+          "label": "O",
+          "at": [
+            104.0,
+            0.0
+          ],
+          "color": "#D97706",
+          "label_at": [
+            103.48,
+            -5.98
+          ]
+        },
+        {
+          "op": "protractor",
+          "name": "p_theta",
+          "vertex": [
+            104.0,
+            0.0
+          ],
+          "start_deg": 0,
+          "end_deg": 30.0
+        },
+        {
+          "op": "line",
+          "name": "s3_ray",
+          "from": [
+            104.0,
+            0.0
+          ],
+          "to": [
+            197.53,
+            54.0
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "line",
+          "name": "h23_a",
+          "from": [
+            54.0,
+            10.0
+          ],
+          "to": [
+            123.32,
+            10.0
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dot",
+          "name": "a2'",
+          "label": "a2'",
+          "at": [
+            121.32,
+            10.0
+          ],
+          "color": "#16A34A",
+          "label_at": [
+            117.57,
+            16.5
+          ]
+        },
+        {
+          "measure": {
+            "from": [
+              54.0,
+              10.0
+            ],
+            "to": [
+              54.0,
+              90.0
+            ]
+          },
+          "keep_open": false,
+          "op": "arc",
+          "name": "s3_arc_c",
+          "centre": [
+            121.32,
+            10.0
+          ],
+          "radius": 80.0,
+          "start_deg": 24.0,
+          "end_deg": 36.0,
+          "class": "two_h",
+          "tool": "compass"
+        },
+        {
+          "op": "dot",
+          "name": "c2'",
+          "label": "c2'",
+          "at": [
+            190.6,
+            50.0
+          ],
+          "color": "#D81B60",
+          "label_at": [
+            199.78,
+            47.54
+          ]
+        },
+        {
+          "op": "angle",
+          "name": "theta",
+          "vertex": [
+            104.0,
+            0.0
+          ],
+          "start_deg": 0,
+          "end_deg": 30.0,
+          "radius": 32,
+          "text": "θ=30°",
+          "label_at": [
+            143.6,
+            10.61
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P9",
+      "actions": [
+        {
+          "measure": {
+            "from": [
+              54.0,
+              10.0
+            ],
+            "to": [
+              78.49,
+              70.0
+            ]
+          },
+          "keep_open": false,
+          "op": "arc",
+          "name": "s3_arc_b_a",
+          "centre": [
+            121.32,
+            10.0
+          ],
+          "radius": 64.81,
+          "start_deg": 45.21,
+          "end_deg": 59.21,
+          "class": "two_h",
+          "tool": "compass"
+        },
+        {
+          "measure": {
+            "from": [
+              54.0,
+              90.0
+            ],
+            "to": [
+              78.49,
+              70.0
+            ]
+          },
+          "keep_open": false,
+          "op": "arc",
+          "name": "s3_arc_b_c",
+          "centre": [
+            190.6,
+            50.0
+          ],
+          "radius": 31.62,
+          "start_deg": 151.23,
+          "end_deg": 167.23,
+          "class": "two_h",
+          "tool": "compass"
+        },
+        {
+          "op": "dot",
+          "name": "b2'",
+          "label": "b2'",
+          "at": [
+            161.03,
+            61.21
+          ],
+          "color": "#0284C7",
+          "label_at": [
+            161.03,
+            69.71
+          ]
+        },
+        {
+          "op": "darken",
+          "name": "s3_fv",
+          "points": [
+            [
+              121.32,
+              10.0
+            ],
+            [
+              161.03,
+              61.21
+            ],
+            [
+              190.6,
+              50.0
+            ]
+          ],
+          "closed": true
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "actions": [
+        {
+          "op": "line",
+          "name": "p3_a",
+          "from": [
+            121.32,
+            10.0
+          ],
+          "to": [
+            121.32,
+            -4.5
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "line",
+          "name": "p3_b",
+          "from": [
+            161.03,
+            61.21
+          ],
+          "to": [
+            161.03,
+            -28.99
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "line",
+          "name": "p3_c",
+          "from": [
+            190.6,
+            50.0
+          ],
+          "to": [
+            190.6,
+            -4.5
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "line",
+          "name": "h23_b",
+          "from": [
+            78.49,
+            -24.49
+          ],
+          "to": [
+            165.03,
+            -24.49
+          ],
+          "class": "two_h",
+          "tool": "roller"
+        },
+        {
+          "op": "dot",
+          "name": "a2",
+          "label": "a2",
+          "at": [
+            121.32,
+            0.0
+          ],
+          "color": "#16A34A",
+          "label_at": [
+            127.87,
+            4.59
+          ]
+        },
+        {
+          "op": "dot",
+          "name": "b2",
+          "label": "b2",
+          "at": [
+            161.03,
+            -24.49
+          ],
+          "color": "#0284C7",
+          "label_at": [
+            154.48,
+            -29.08
+          ]
+        },
+        {
+          "op": "dot",
+          "name": "c2",
+          "label": "c2",
+          "at": [
+            190.6,
+            0.0
+          ],
+          "color": "#D81B60",
+          "label_at": [
+            196.73,
+            5.14
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B7",
+      "actions": [
+        {
+          "op": "darken",
+          "name": "s3_tv",
+          "points": [
+            [
+              121.32,
+              0.0
+            ],
+            [
+              161.03,
+              -24.49
+            ],
+            [
+              190.6,
+              0.0
+            ]
+          ],
+          "closed": true
+        }
+      ]
+    }
+  ],
+  "layout": {
+    "scale_units_per_mm_max": 0.039,
+    "origin_units": [
+      -3.05,
+      -0.7
+    ],
+    "extent_mm": {
+      "xmin": -18.0,
+      "xmax": 206.6,
+      "ymin": -32.49,
+      "ymax": 96.0
+    }
+  },
+  "faculty_sheet": {
+    "status": "MATCH",
+    "note": "Matches q5_reference.pdf p.10: stage 1 vertical hypotenuse a'c'=80 mm (30° at a', 60° at c'), TV on XY; stage 2 TV inclined 45° below XY, foreshortened FV; stage 3 hypotenuse a2'c2' at 30° to XY from O, b2' on upper side transferred by compass, final TV a2b2c2 with a2c2 on XY."
+  },
+  "tolerance": {
+    "mm": 0.1,
+    "deg": 0.1
+  },
+  "label_stats": {
+    "min_stroke_gap_mm": 2.12,
+    "min_dot_gap_mm": 2.1,
+    "min_label_gap_mm": 2.34,
+    "max_anchor_dist_mm": 6.13,
+    "max_angle_arc_dist_mm": 9.0
+  },
+  "checks": {
+    "hypotenuse_ac_80": true,
+    "short_leg_bc_40": true,
+    "long_leg_ab_69_28": true,
+    "right_angle_at_b": true,
+    "angle_a_30": true,
+    "angle_c_60": true,
+    "hypotenuse_in_vp": true,
+    "hypotenuse_30_to_hp": true,
+    "plane_45_to_vp": true,
+    "all_in_first_quadrant": true,
+    "compass_openings_exact": true,
+    "dims_strictly_hv": true,
+    "inside_canvas": true,
+    "clear_of_cards": true,
+    "step_count_ok": true,
+    "step_lines_ok": true,
+    "pass": true
+  }
+}

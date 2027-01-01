@@ -24,6 +24,22 @@
     "faculty_sheet": "MATCH"
   },
   {
+    "id": "ex5_q12a",
+    "question": "12(a)",
+    "route": "PLANE_SETSQUARE_HP",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "MATCH"
+  },
+  {
+    "id": "ex5_q12b",
+    "question": "12(b)",
+    "route": "PLANE_SETSQUARE_HP",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "MATCH"
+  },
+  {
     "id": "ex5_q02",
     "question": 2,
     "route": "PLANE_BASE_PARALLEL_VP",

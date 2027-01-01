@@ -397,7 +397,7 @@
           "align": "aligned",
           "label_at": [
             30.0,
-            -61.11
+            -52.89
           ]
         }
       ]
@@ -1283,6 +1283,7 @@
     "all_in_first_quadrant": true,
     "compass_measures_ok": true,
     "only_given_dims": true,
+    "dim_aligned_ok": true,
     "angle_labels_ok": true,
     "step_count_ok": true,
     "in_canvas": true,

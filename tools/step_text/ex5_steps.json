@@ -136,5 +136,33 @@
   "P9": "Join a2'-e2' with a smooth semi-ellipse. Darken the final front view.",
   "P10": "Project down from stage 3 and across from stage 2 to get a2 to e2.",
   "B7": "Join a2-e2 with a smooth semi-ellipse. Darken the final top view."
+ },
+ "q12a": {
+  "B1": "Draw the reference line XY and mark X and Y.",
+  "P1": "Flat on HP, ab perp to VP: draw ab = 50 mm below XY.",
+  "P2": "At a set 60° and draw horizontal from b for c. Darken abc.",
+  "P3": "Project up to XY to mark a'b' and c'. Darken front view.",
+  "P4": "Stage 2: mark a1'b1' on XY, project down; carry a, b across.",
+  "P5": "Cut R = a1b1 = 50 mm from b1 on horizontal for c1. Darken.",
+  "P6": "Project c1 up; cut R = a'c' from a1'b1' for c1'. Measure θ.",
+  "P7": "Stage 3: from O on XY draw 40° line; cut a1c1 for a2, c2.",
+  "P8": "From a2, c2 cut R = a1b1 arcs to mark b2. Darken a2b2c2.",
+  "P9": "Project up from stage 3 and across from stage 2 for FV.",
+  "B7": "Join and darken a2'b2'c2'. Side a2'b2' lies on XY (HP)."
+ },
+ "q12b": {
+  "B1": "Draw the reference line XY and mark X and Y.",
+  "P1": "Flat on HP, ab perp to VP: draw ab = 50 mm below XY.",
+  "P2": "At a set 60° and draw horizontal from b for c. Darken abc.",
+  "P3": "Project up to XY to mark a'b' and c'. Darken front view.",
+  "P4": "Stage 2: mark a1'b1' on XY, project down; carry a, b across.",
+  "P5": "Cut R = a1b1 = 50 mm from b1 on horizontal for c1. Darken.",
+  "P6": "Project c1 up; cut R = a'c' from a1'b1' for c1'. Measure θ.",
+  "P7": "Stage 3: mark a2; draw TL = 100 mm (ac) at 40° to VP.",
+  "P8": "Draw Locus of c2 parallel to XY through end of TL.",
+  "P9": "From a2 cut R = a1c1 onto Locus of c2 for c2. Measure β.",
+  "P10": "From a2, c2 cut R = a1b1 arcs to mark b2. Darken a2b2c2.",
+  "P11": "Project up from stage 3 and across from stage 2 for FV.",
+  "B7": "Join and darken a2'b2'c2'. Side a2'b2' lies on XY (HP)."
  }
 }

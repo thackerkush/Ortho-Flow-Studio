@@ -60,7 +60,7 @@ RESULT: FV: a2'b2'c2'd2'; TV: a2b2c2d2 (square); AB in HP, 30° to VP; Plane 60.
 ### Action schema (draw in list order; compute no geometry)
 - `line` from, to, class (`xy` | `two_h`), tool `roller`.
 - `dot` at, label, color (hex), label_at (label centre, mm). Do not move labels.
-- `dim` from, to, text, label_at: aligned, vertical number rotated left of line, horizontal centered below line.
+- `dim` from, to, text, label_at: aligned, vertical number rotated left of line, horizontal centered above line.
 - `protractor` vertex, start_deg, end_deg: show protractor, mark end_deg, fade it out.
 - `arc` compass arc: centre, radius, start_deg, end_deg, `measure` {from, to}, `keep_open`.
 - `darken` HB over the listed points (closed or open), at the end of its stage.
