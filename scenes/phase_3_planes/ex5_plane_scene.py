@@ -17,6 +17,7 @@ import numpy as np
 from manim import (
     Arc,
     Create,
+    DashedLine,
     FadeIn,
     FadeOut,
     LEFT,
@@ -28,6 +29,7 @@ from manim import (
     UP,
     UpdateFromAlphaFunc,
     VGroup,
+    VMobject,
     Write,
     config,
 )
@@ -52,11 +54,13 @@ from orthoflow_engine import (  # noqa: E402
     fitted_roller_length_mm,
     format_given_summary,
     load_tokens,
+    make_dash_dot_line,
     make_point_dot,
     make_text,
     paginate_summary_records,
     place_roller_along,
     play_ending_slides,
+    problem_tag,
     summary_page_stop_name,
     validate_route,
     write_beat_timestamps,
@@ -291,8 +295,9 @@ class Ex5PlaneScene(Scene):
         verified = json.loads(self.problem_path.read_text(encoding="utf-8"))
         validate_route(verified["route"])
 
-        steps_all = json.loads((REPO_ROOT / "tools" / "step_text" / "ex5_steps.json").read_text(encoding="utf-8"))
-        q_key = f"q{int(verified['question']):02d}"
+        step_file_rel = verified.get("step_file") or "tools/step_text/ex5_steps.json"
+        steps_all = json.loads((REPO_ROOT / step_file_rel).read_text(encoding="utf-8"))
+        q_key = problem_tag(verified)
         q_steps = steps_all[q_key]
 
         # Exact transform from verified.json (no compute_sheet_transform, no label search)
@@ -431,17 +436,21 @@ class Ex5PlaneScene(Scene):
                 if op == "line":
                     name = str(act["name"])
                     cls = str(act.get("class", "two_h"))
-                    if cls == "xy":
-                        s_col, s_w = str(col["xy"]), float(sw["xy"])
-                    elif cls == "two_h":
-                        s_col, s_w = str(col["two_h"]), float(sw["two_h"])
-                    else:
-                        raise ValueError(f"Unsupported line class {cls!r} in Ex5PlaneScene ({name})")
                     p1_mm = (float(act["from"][0]), float(act["from"][1]))
                     p2_mm = (float(act["to"][0]), float(act["to"][1]))
                     line_len_mm = math.hypot(p2_mm[0] - p1_mm[0], p2_mm[1] - p1_mm[1])
                     p_start, p_end = mm_pt(*p1_mm), mm_pt(*p2_mm)
-                    line_mob = Line(p_start, p_end, stroke_width=s_w, color=s_col)
+                    if cls == "xy":
+                        s_col, s_w = str(col["xy"]), float(sw["xy"])
+                        line_mob = Line(p_start, p_end, stroke_width=s_w, color=s_col)
+                    elif cls == "two_h":
+                        s_col, s_w = str(col["two_h"]), float(sw["two_h"])
+                        line_mob = Line(p_start, p_end, stroke_width=s_w, color=s_col)
+                    elif cls == "hidden":
+                        s_col, s_w = str(col["hidden"]), float(sw["hidden_dashed"])
+                        line_mob = DashedLine(p_start, p_end, stroke_width=s_w, color=s_col, dash_length=0.14, dashed_ratio=0.6)
+                    else:
+                        raise ValueError(f"Unsupported line class {cls!r} in Ex5PlaneScene ({name})")
                     if act.get("tool") == "roller" and frame_id != "B7":
                         is_vert = abs(p_end[1] - p_start[1]) > abs(p_end[0] - p_start[0])
                         roller.move_along(p_start, p_end, line_len_mm, flip_side=not is_vert, run_time=0.50)
@@ -672,6 +681,58 @@ class Ex5PlaneScene(Scene):
                     two_h_items.append(f"arc_{name} (1.5)")
                     geometry_for_overlap.append(arc_mob)
                     self.play(Create(arc_mob), Write(lbl_mob), run_time=0.50)
+
+                elif op == "locus":
+                    roller.fade_out(run_time=0.35)
+                    name = str(act["name"])
+                    p_start = mm_pt(float(act["from"][0]), float(act["from"][1]))
+                    p_end = mm_pt(float(act["to"][0]), float(act["to"][1]))
+                    l_col = str(tok["locus"]["color"])
+                    l_w = float(tok["locus"]["stroke_width"])
+                    l_mob = make_dash_dot_line(
+                        p_start, p_end,
+                        stroke_width=l_w,
+                        color=l_col,
+                        dash_len=float(tok["locus"]["dash_len"]),
+                        dot_len=float(tok["locus"]["dot_len"]),
+                        gap_len=float(tok["locus"]["gap_len"]),
+                    )
+                    draw_active_stroke(self, l_mob, l_col, l_w, run_time=0.55, settle_time=0.20, highlight_color=str(col["locus_highlight"]))
+                    strokes_tracked[name] = (l_mob, None)
+                    two_h_items.append(f"{name} (locus)")
+                    geometry_for_overlap.append(l_mob)
+                    lbl_text = act.get("label")
+                    if lbl_text and act.get("label_at"):
+                        lbl_mob = make_text(
+                            str(lbl_text),
+                            font_size=int(tok["locus"]["label_font_size"]),
+                            color=str(tok["locus"]["label_color"]),
+                        ).move_to(mm_pt(float(act["label_at"][0]), float(act["label_at"][1])))
+                        reg_label(str(lbl_text), lbl_mob)
+                        self.play(Write(lbl_mob), run_time=0.35)
+
+                elif op == "polyline":
+                    roller.fade_out(run_time=0.35)
+                    name = str(act["name"])
+                    pts = [mm_pt(float(p[0]), float(p[1])) for p in act["points"]]
+                    if act.get("closed", False) and len(pts) >= 2:
+                        pts = [*pts, pts[0]]
+                    cls = str(act.get("class", "two_h"))
+                    if cls == "hb":
+                        s_col, s_w = str(col["hb"]), float(sw["hb"])
+                    elif cls == "hidden":
+                        s_col, s_w = str(col["hidden"]), float(sw["hidden_dashed"])
+                    else:
+                        s_col, s_w = str(col["two_h"]), float(sw["two_h"])
+                    curve_mob = VMobject().set_points_as_corners(pts).set_stroke(color=s_col, width=s_w)
+                    if cls == "hb":
+                        curve_mob.set_z_index(2)
+                        hb_items.append(f"{name} ({s_w}, {s_col})")
+                    else:
+                        two_h_items.append(f"{name} (curve)")
+                    draw_active_stroke(self, curve_mob, s_col, s_w, run_time=0.65, settle_time=0.20)
+                    strokes_tracked[name] = (curve_mob, None)
+                    geometry_for_overlap.append(curve_mob)
 
                 elif op == "text":
                     name = str(act["name"])

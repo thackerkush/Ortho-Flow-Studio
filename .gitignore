@@ -1,6 +1,10 @@
 # Local remote offload config (never commit)
 remote.local.json
 
+# Scanned faculty reference PDFs (never commit)
+Scanned_20260512_094332.pdf
+q5_reference.pdf
+
 # Heavy media & cache
 adtw_references/
 media/

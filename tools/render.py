@@ -21,7 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from orthoflow_engine.tokens import load_profiles, validate_route  # noqa: E402
+from orthoflow_engine.tokens import load_profiles, problem_tag, validate_route  # noqa: E402
 from tools.doctor import get_free_ram_gb  # noqa: E402
 
 RES_RE = re.compile(r"^(\d+)p(\d+)(?:fps)?$")
@@ -66,7 +66,7 @@ def resolve_pack(pack_arg: str) -> Path:
         return p.resolve()
     if p.is_dir() and (p / "verified.json").exists():
         return (p / "verified.json").resolve()
-    m_ex = re.match(r"^(ex\d+)_(q\d+)$", pack_arg.strip().lower())
+    m_ex = re.match(r"^(ex\d+)_((?:q\d+[ab]?)|(?:e\d+))$", pack_arg.strip().lower())
     if m_ex:
         candidate_ex = REPO_ROOT / "problems" / m_ex.group(1) / m_ex.group(2) / "verified.json"
         if candidate_ex.exists():
@@ -287,7 +287,7 @@ def main() -> int:
         scene_cls = "Ex4LineScene"
     out_dir = Path(args.out).resolve() if args.out else (phase_dir / verified["id"])
     out_dir.mkdir(parents=True, exist_ok=True)
-    q_tag = f"q{int(verified['question']):02d}"
+    q_tag = problem_tag(verified)
 
     peak_mb = 0.0
     ram_includes_children = False

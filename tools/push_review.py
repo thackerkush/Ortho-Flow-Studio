@@ -40,15 +40,15 @@ def run_git(args: list[str], cwd: Path, check: bool = True) -> subprocess.Comple
 
 
 def resolve_pack_id(repo_root: Path, pack_arg: str) -> tuple[str, str, Path]:
-    """Return `(prob_id, q_tag, verified_path)` for e.g. `q06`, `ex4_q06`, or `ex5_q01`."""
+    """Return `(prob_id, q_tag, verified_path)` for e.g. `q06`, `ex4_q06`, `ex5_q03a`, or `ex5_e01`."""
     import re as _re
+    from orthoflow_engine.tokens import problem_tag
 
     if Path(pack_arg).is_file():
         vp = Path(pack_arg).resolve()
         data = json.loads(vp.read_text(encoding="utf-8"))
-        q_tag = f"q{int(data['question']):02d}"
-        return data["id"], q_tag, vp
-    m_ex = _re.match(r"^(ex\d+)_(q\d+)$", pack_arg.strip().lower())
+        return data["id"], problem_tag(data), vp
+    m_ex = _re.match(r"^(ex\d+)_((?:q\d+[ab]?)|(?:e\d+))$", pack_arg.strip().lower())
     if m_ex:
         vp = repo_root / "problems" / m_ex.group(1) / m_ex.group(2) / "verified.json"
     else:
@@ -57,8 +57,7 @@ def resolve_pack_id(repo_root: Path, pack_arg: str) -> tuple[str, str, Path]:
     if not vp.exists():
         raise FileNotFoundError(f"Pack not found for {pack_arg!r}: {vp}")
     data = json.loads(vp.read_text(encoding="utf-8"))
-    q_tag = f"q{int(data['question']):02d}"
-    return data["id"], q_tag, vp
+    return data["id"], problem_tag(data), vp
 
 
 def newest_source_mtime(repo_root: Path, verified_path: Path) -> float:

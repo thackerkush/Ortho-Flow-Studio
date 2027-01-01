@@ -73,7 +73,7 @@ def main() -> int:
 
     import re as _re
 
-    m_ex = _re.match(r"^(ex\d+)_(q\d+)$", args.pack.strip().lower())
+    m_ex = _re.match(r"^(ex\d+)_((?:q\d+[ab]?)|(?:e\d+))$", args.pack.strip().lower())
     if m_ex:
         ex_tag, q_tag = m_ex.group(1), m_ex.group(2)
         prob_id = f"{ex_tag}_{q_tag}"

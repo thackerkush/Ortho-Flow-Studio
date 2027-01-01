@@ -37,13 +37,9 @@ LEGACY_EXCL_PREFIXES = (
 )
 TEXT_EXTS = {".md", ".py", ".json", ".txt", ".cfg", ".yaml", ".yml", ".ps1", ".sh", ".toml", ".ini"}
 FORBIDDEN_MANIM_CALLS = ("MathTex", "Tex", "SingleStringMathTex", "ThreeDScene")
-SUPPORTED_ROUTES = {
-    "TL_THETA_PHI", "TL_TV_FV", "TL_FV_BZ", "ENDPROJ_POS", "TL_THETA_BETA",
-    "ENDPROJ_PHI", "ALPHA_BETA_FV", "TV_THETA_PHI", "ENDPROJ_FV_THETA",
-    "TL_FV_ALPHA", "PHI_TV_BY",
-}
-POINT_ROUTES = ("POINTS",)
-PLANE_ROUTES = ("PLANE_SIDE_HP", "PLANE_BASE_PARALLEL_VP")
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+from orthoflow_engine.tokens import PLANE_ROUTES, POINT_ROUTES, SUPPORTED_ROUTES  # noqa: E402
 
 
 def check_tokens_and_profiles(errors: list[str]) -> dict:
@@ -271,9 +267,15 @@ def check_arc_radii(errors: list[str], tokens: dict) -> None:
                     errors.append(f"arc_radii.json[{pid}]: arc_arc_gap({keys[i]}, {keys[j]})={g:.3f} < {min_gap_mm} mm")
 
 
-def check_qc_reports(errors: list[str]) -> tuple[int, list[dict], list[dict]]:
-    """Scan scenes/**/qc_report_*.json for zero violations and collect angle-label fallbacks + warnings."""
-    reports = sorted((REPO_ROOT / "scenes").rglob("qc_report_*.json"))
+def check_qc_reports(errors: list[str], pack_id: str | None = None) -> tuple[int, list[dict], list[dict]]:
+    """Scan qc_report_*.json (scoped to `pack_id` when given) for zero violations, fallbacks, and warnings."""
+    if pack_id:
+        reports = sorted(
+            p for p in (REPO_ROOT / "scenes").rglob("qc_report_*.json")
+            if p.parent.name == pack_id
+        )
+    else:
+        reports = sorted((REPO_ROOT / "scenes").rglob("qc_report_*.json"))
     fallbacks: list[dict] = []
     warnings_list: list[dict] = []
     for rep_path in reports:
@@ -360,8 +362,9 @@ def check_secrets_and_remote_ignore(errors: list[str]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="OrthoFlow pre-render constraint verifier")
-    parser.add_argument("--pack", type=str, default="", help="Optional path to verified.json or problem folder")
-    parser.add_argument("--no-reports", action="store_true", help="Skip scanning scenes/**/qc_report_*.json")
+    parser.add_argument("--pack", type=str, default="", help="Optional path to verified.json, pack id (ex5_q03a, ex5_e01), or folder")
+    parser.add_argument("--no-reports", action="store_true", help="Skip scanning qc_report_*.json")
+    parser.add_argument("--all-reports", action="store_true", help="Scan all scenes/**/qc_report_*.json even when --pack is given")
     args = parser.parse_args()
 
     errors: list[str] = []
@@ -374,14 +377,14 @@ def main() -> int:
     check_arc_radii(errors, tokens)
     check_secrets_and_remote_ignore(errors)
 
-    report_count, fallbacks, warnings_list = (0, [], []) if args.no_reports else check_qc_reports(errors)
-
+    pack_path: Path | None = None
+    scoped_pack_id: str | None = None
     if args.pack:
         p = Path(args.pack)
         if not p.is_absolute():
             cand = REPO_ROOT / p
             if not cand.exists():
-                m_ex = re.match(r"^(ex\d+)_(q\d+)$", args.pack.lower())
+                m_ex = re.match(r"^(ex\d+)_((?:q\d+[ab]?)|(?:e\d+))$", args.pack.lower())
                 if m_ex:
                     cand = REPO_ROOT / "problems" / m_ex.group(1) / m_ex.group(2) / "verified.json"
                 else:
@@ -393,7 +396,19 @@ def main() -> int:
         if not p.exists():
             errors.append(f"pack not found: {p}")
         else:
+            pack_path = p
             check_pack(p, errors)
+            try:
+                scoped_pack_id = str(json.loads(p.read_text(encoding="utf-8")).get("id", "")).strip() or None
+            except Exception:
+                scoped_pack_id = None
+
+    if args.no_reports:
+        report_count, fallbacks, warnings_list = 0, [], []
+    elif args.all_reports or not scoped_pack_id:
+        report_count, fallbacks, warnings_list = check_qc_reports(errors)
+    else:
+        report_count, fallbacks, warnings_list = check_qc_reports(errors, pack_id=scoped_pack_id)
 
     if report_count:
         print(f"QC reports scanned: {report_count} | angle_label_fallbacks: {len(fallbacks)} {fallbacks} | warnings: {len(warnings_list)}")

@@ -28,8 +28,37 @@ SUPPORTED_ROUTES: dict[str, dict[str, Any]] = {
     "PHI_TV_BY": {"implemented": True, "problems": ["Q17"]},
 }
 POINT_ROUTES: tuple[str, ...] = ("POINTS",)
-PLANE_ROUTES: tuple[str, ...] = ("PLANE_SIDE_HP", "PLANE_BASE_PARALLEL_VP")
+PLANE_ROUTES: tuple[str, ...] = (
+    "PLANE_SIDE_HP",
+    "PLANE_BASE_PARALLEL_VP",
+    "PLANE_CORNER_VP",
+    "PLANE_EDGE_VP",
+    "PLANE_RHOMBUS_VP",
+    "PLANE_RECT_HP",
+    "PLANE_SIDE_HP_Z",
+    "PLANE_CORNER_HP_DIAG",
+    "PLANE_CIRCLE_ELLIPSE",
+    "PLANE_SETSQUARE_VP",
+    "PLANE_CORNER_HP_ANGLE",
+    "PLANE_SETSQUARE_HP",
+    "PLANE_EXTRA_TRUE_SHAPE",
+    "PLANE_EXTRA_HEX_DIAG",
+    "PLANE_EXTRA_PENT_CORNER",
+    "PLANE_EXTRA_CIRCLE_AB",
+    "LINE_ACTION",
+)
 IMPLEMENTED_ROUTES = tuple(k for k, v in SUPPORTED_ROUTES.items() if v["implemented"])
+
+
+def problem_tag(verified: dict[str, Any]) -> str:
+    """Return short file/step tag for any pack: q01, q03a, q05b, e01, etc."""
+    if verified.get("tag"):
+        return str(verified["tag"])
+    q = verified.get("question")
+    if isinstance(q, int) or (isinstance(q, str) and q.isdigit()):
+        return f"q{int(q):02d}"
+    pid = str(verified.get("id", ""))
+    return pid.split("_", 1)[1] if "_" in pid else pid
 
 
 @lru_cache(maxsize=1)
