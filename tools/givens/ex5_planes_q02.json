@@ -1,0 +1,7 @@
+{
+ "problems": [
+  {"q": 2, "route": "PLANE_BASE_PARALLEL_VP", "base": 40, "altitude": 55, "front": 20, "theta": 70,
+   "rest_height": 10, "stage_x": [0, 80, 145], "scale": 0.045, "origin": [-5.9, -0.84],
+   "sheet_note": "Method and shape compared by eye with page 2 of the faculty scan. Stage 1 top view is drawn 20 mm below XY as the question states; the sheet draws it on XY."}
+ ]
+}

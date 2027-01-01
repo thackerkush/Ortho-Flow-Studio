@@ -6,5 +6,13 @@
     "status": "AWAITING_FACULTY_CONFIRM",
     "qc_pass": true,
     "faculty_sheet": "MATCH"
+  },
+  {
+    "id": "ex5_q02",
+    "question": 2,
+    "route": "PLANE_BASE_PARALLEL_VP",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "MATCH"
   }
 ]

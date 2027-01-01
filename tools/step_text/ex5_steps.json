@@ -11,5 +11,18 @@
   "P8": "From a2 and e2, cut arcs equal to the stage 2 top view distances. Join and darken a2b2c2d2e2.",
   "P9": "Project up from stage 3 and across from stage 2 to mark a2' to e2'.",
   "B7": "Join and darken a2'b2'c2'd2'e2'. Edge a2'e2' lies on XY because side ae is in HP."
+ },
+ "q02": {
+  "B1": "Draw the reference line XY and mark X and Y.",
+  "P1": "Assume the plate parallel to VP with AB vertical. Above XY, draw a'b' = 40 mm.",
+  "P2": "From the midpoint of a'b', draw the 55 mm altitude to c'. Join and darken a'b'c'.",
+  "P3": "Project down to a line 20 mm below XY to get ab and c. Darken this top view.",
+  "P4": "Stage 2: redraw a1'b1'. Cut 40 mm arcs from both ends to get c1'. Darken the triangle.",
+  "P5": "Project a1'b1' and c1' down. From a1b1, cut an arc of 55 mm (the altitude) to get c1.",
+  "P6": "Join and darken a1b1c1. Measure its angle with XY: about 51°.",
+  "P7": "Stage 3: draw a line at 70° to XY. Mark b2' and a2' on it, 40 mm apart.",
+  "P8": "From a2' and b2', cut 40 mm arcs to get c2'. Join and darken a2'b2'c2'.",
+  "P9": "Project down from stage 3 and across from stage 2 to get a2, b2 and c2.",
+  "B7": "Join and darken a2b2c2. This is the required top view."
  }
 }

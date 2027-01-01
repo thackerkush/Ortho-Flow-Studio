@@ -2,13 +2,15 @@
 """Ex.5 projection-of-planes pack generator. Pack-owned: do not edit in Antigravity.
 
 First Angle, mm, XY-relative (+y above XY). Writes verified.json, spec.md, ref.png,
-_index.json and tools/step_text/ex5_steps.json. Route: PLANE_SIDE_HP.
+_index.json and tools/step_text/ex5_steps.json. Routes: PLANE_SIDE_HP, PLANE_BASE_PARALLEL_VP.
 """
 import argparse, json, math, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCALE, ORIGIN = 0.056, [-6.25, 0.10]
 COL = {"a": "#16A34A", "b": "#0284C7", "c": "#D81B60", "d": "#D97706", "e": "#7C3AED", "O": "#D97706"}
 CH_W, PRIME_W, LBL_H, DOT_R = 2.35, 0.95, 3.3, 1.05   # mm at SCALE, measured with Manim 0.22.1
+
+K = 1.0   # label-size factor: 0.056 / layout scale
 
 def R2(p): return [round(p[0], 2) + 0.0, round(p[1], 2) + 0.0]
 def polar(c, r, deg): return [c[0] + r * math.cos(math.radians(deg)), c[1] + r * math.sin(math.radians(deg))]
@@ -135,6 +137,101 @@ def build(g, qtext):
          "tolerance": {"mm": 0.1, "deg": 0.1}, "checks": checks}
     return v, {i: t for i, t, _ in steps}
 
+def build_base_vp(g, qtext):
+    """Q2: isosceles plate, base AB parallel to VP, front view equilateral, AB at theta to HP."""
+    s, alt, fr, th, h0 = g["base"], g["altitude"], g["front"], g["theta"], g["rest_height"]
+    x1, x2, x3 = g["stage_x"]
+    eq = s * math.sqrt(3) / 2                       # hidden check values only
+    depth = math.sqrt(alt ** 2 - eq ** 2)
+    phi = math.degrees(math.acos(eq / alt))
+    ym = h0 + s / 2
+    A, B, M, C = [x1, h0 + s], [x1, h0], [x1, ym], [x1 + alt, ym]
+    A1, B1, C1 = [x2, h0 + s], [x2, h0], [x2 + eq, ym]
+    P1, Q1 = [x2, -fr], [x2 + eq, -fr - depth]      # a1b1, c1
+    u = (math.cos(math.radians(th)), math.sin(math.radians(th)))
+    B2 = [x3, h0]
+    O3 = [x3 - h0 * u[0] / u[1], 0]                 # where the 70° line meets XY
+    A2 = [x3 + s * u[0], h0 + s * u[1]]
+    C2 = [(A2[0] + B2[0]) / 2 + eq * u[1], (A2[1] + B2[1]) / 2 - eq * u[0]]
+    a2, b2, c2 = [A2[0], -fr], [B2[0], -fr], [C2[0], -fr - depth]
+    ybot = -fr - depth - 5
+    xl, xr = -9.5, c2[0] + 7
+    top = A[1] + 6
+
+    steps = []
+    steps.append(("B1", "Draw the reference line XY and mark X and Y.",
+        [line("XY", [xl, 0], [xr + 1, 0], "xy"), {"op": "text", "name": "X", "text": "X", "at": [xl - 4.3, 0]},
+         {"op": "text", "name": "Y", "text": "Y", "at": [round(xr + 5.3, 2), 0]}]))
+    steps.append(("P1", "Assume the plate parallel to VP with AB vertical. Above XY, draw a'b' = 40 mm.",
+        [line("s1_ab", B, A), dot("a'", A), dot("b'", B),
+         line("ext_a40", A, [x1 - 9, A[1]]), line("ext_b40", B, [x1 - 9, B[1]]),
+         {"op": "dim", "name": "dim_base", "from": [x1 - 7, B[1]], "to": [x1 - 7, A[1]], "text": str(s), "align": "aligned"}]))
+    steps.append(("P2", "From the midpoint of a'b', draw the 55 mm altitude to c'. Join and darken a'b'c'.",
+        [line("s1_alt", M, C), dot("c'", C), line("s1_ac", A, C), line("s1_bc", B, C),
+         darken("s1_fv", [A, B, C]), line("ext_m55", A, [x1, top + 2]), line("ext_c55", C, [C[0], top + 2]),
+         {"op": "dim", "name": "dim_alt", "from": [x1, top], "to": [C[0], top], "text": str(alt), "align": "aligned"}]))
+    steps.append(("P3", "Project down to a line 20 mm below XY to get ab and c. Darken this top view.",
+        [line("locus_20", [x1 - 9, -fr], [xr, -fr]), line("p3_ab", B, [x1, -fr - 4]), line("p3_c", C, [C[0], -fr - 4]),
+         dot("ab", [x1, -fr]), dot("c", [C[0], -fr]), darken("s1_tv", [[x1, -fr], [C[0], -fr]], False),
+         {"op": "dim", "name": "dim_front", "from": [x1 - 7, -fr], "to": [x1 - 7, 0], "text": str(fr), "align": "aligned"}]))
+    steps.append(("P4", "Stage 2: redraw a1'b1'. Cut 40 mm arcs from both ends to get c1'. Darken the triangle.",
+        [line("h12_a", A, A1), line("h12_b", B, B1), line("s2_ab", B1, A1), dot("a1'", A1), dot("b1'", B1),
+         arc("s2_arc_a", A1, s, ang(A1, C1), measure=(A1, B1), keep_open=True),
+         arc("s2_arc_b", B1, s, ang(B1, C1), measure=(A1, B1)), dot("c1'", C1),
+         line("s2_ac", A1, C1), line("s2_bc", B1, C1), darken("s2_fv", [A1, B1, C1])]))
+    steps.append(("P5", "Project a1'b1' and c1' down. From a1b1, cut an arc of 55 mm (the altitude) to get c1.",
+        [line("p5_ab", B1, [x2, -fr - 4]), dot("a1b1", P1), line("p5_c", C1, [C1[0], ybot]),
+         arc("s2_arc_alt", P1, alt, -phi, measure=(C, M)), dot("c1", Q1)]))
+    steps.append(("P6", "Join and darken a1b1c1. Measure its angle with XY: about 51°.",
+        [line("s2_tv_line", P1, Q1), darken("s2_tv", [P1, Q1], False),
+         protractor("p_phi", P1, 0, round(-phi, 2)), angle("phi", P1, round(-phi, 2), 0, 7, "φ")]))
+    steps.append(("P7", "Stage 3: draw a line at 70° to XY. Mark b2' and a2' on it, 40 mm apart.",
+        [protractor("p_theta", O3, 0, th), line("s3_line", O3, polar(O3, h0 / u[1] + s + 6, th)),
+         line("h23_b", B1, B2), dot("b2'", B2),
+         arc("s3_arc_len", B2, s, th, measure=(A1, B1)), dot("a2'", A2),
+         angle("theta", O3, 0, th, 21, f"θ={th}°")]))
+    steps.append(("P8", "From a2' and b2', cut 40 mm arcs to get c2'. Join and darken a2'b2'c2'.",
+        [arc("s3_arc_a", A2, s, ang(A2, C2), measure=(A2, B2), keep_open=True),
+         arc("s3_arc_b", B2, s, ang(B2, C2), measure=(A2, B2)), dot("c2'", C2),
+         line("s3_ac", A2, C2), line("s3_bc", B2, C2), darken("s3_fv", [A2, B2, C2])]))
+    steps.append(("P9", "Project down from stage 3 and across from stage 2 to get a2, b2 and c2.",
+        [line("p3_b", B2, [x3, -fr - 4]), line("p3_a", A2, [A2[0], -fr - 4]), line("p3_c2", C2, [C2[0], ybot]),
+         line("h23_c", Q1, [xr, Q1[1]]), dot("b2", b2), dot("a2", a2), dot("c2", c2)]))
+    steps.append(("B7", "Join and darken a2b2c2. This is the required top view.",
+        [darken("s3_tv", [b2, a2, c2])]))
+
+    coords = {o["name"]: o["at"] for _, _, al in steps for o in al if o["op"] == "dot"}
+    place_labels(steps)
+
+    P = {"a": (a2[0], -a2[1], A2[1]), "b": (b2[0], -b2[1], B2[1]), "c": (c2[0], -c2[1], C2[1])}
+    u3 = [P["b"][i] - P["a"][i] for i in range(3)]; v3 = [P["c"][i] - P["a"][i] for i in range(3)]
+    n = [u3[1] * v3[2] - u3[2] * v3[1], u3[2] * v3[0] - u3[0] * v3[2], u3[0] * v3[1] - u3[1] * v3[0]]
+    mid = [(P["a"][i] + P["b"][i]) / 2 for i in range(3)]
+    checks = {"base_40": abs(math.dist(P["a"], P["b"]) - s) < 1e-6,
+              "altitude_55": abs(math.dist(mid, P["c"]) - alt) < 1e-6,
+              "equal_legs": abs(math.dist(P["a"], P["c"]) - math.dist(P["b"], P["c"])) < 1e-6,
+              "fv_equilateral": abs(dist(A2, C2) - s) < 1e-6 and abs(dist(B2, C2) - s) < 1e-6,
+              "ab_to_HP": abs(ang(B2, A2) - th) < 1e-6,
+              "ab_20_from_VP": abs(P["a"][1] - fr) < 1e-9 and abs(P["b"][1] - fr) < 1e-9,
+              "plane_to_VP": abs(math.degrees(math.acos(abs(n[1]) / math.hypot(*n))) - phi) < 1e-6,
+              "all_in_first_quadrant": all(p[1] > 0 and p[2] > 0 for p in P.values())}
+    checks["pass"] = all(checks.values())
+    q = g["q"]
+    v = {"schema_version": "1.0", "id": f"ex5_q{q:02d}", "exercise": "Ex.5", "question": q, "kind": "planes",
+         "route": g["route"], "title": f"Projections of planes, Q{q}", "title_suffix": "Projection of Planes",
+         "status": "AWAITING_FACULTY_CONFIRM", "projection": "first_angle", "units": "mm", "problem_text": qtext,
+         "given": {"base": s, "altitude": alt, "theta": th},
+         "given_lines": [f"Base AB {s}, altitude {alt} mm", f"AB || VP, {fr} mm in front", "Front view equilateral", f"AB at {th}° to HP"],
+         "derived": {"theta": th, "phi": round(phi, 2)},
+         "coordinates_mm_xy_relative": coords,
+         "result_lines": ["FV: a2'b2'c2'", "TV: a2b2c2", f"φ ≈ {phi:.0f}° (measured)", f"AB at {th}° to HP"],
+         "frame_path": [i for i, _, _ in steps], "steps": [{"id": i, "actions": al} for i, _, al in steps],
+         "layout": {"scale_units_per_mm_max": g["scale"], "origin_units": g["origin"],
+                    "extent_mm": {"xmin": -17, "xmax": round(xr + 8, 2), "ymin": round(ybot - 4, 2), "ymax": 63}},
+         "faculty_sheet": {"status": "MATCH", "note": g["sheet_note"]},
+         "tolerance": {"mm": 0.1, "deg": 0.1}, "checks": checks}
+    return v, {i: t for i, t, _ in steps}
+
 # ---------- label placement ----------
 def segments(o):
     k = o["op"]
@@ -171,7 +268,7 @@ def place_labels(steps):
     placed = []
     def ok(bx, c, anchor):
         if any(seg_box(p, q, bx) < 2.1 for p, q in segs): return False
-        if any(p_box(d, bx) - DOT_R < 2.1 for d in dots): return False
+        if any(p_box(d, bx) - DOT_R * K < 2.1 for d in dots): return False
         if any(box_box(bx, o) < 2.1 for o in placed): return False
         if anchor is not None:   # no non-incident stroke between dot and label
             for p, q in segs:
@@ -187,18 +284,23 @@ def place_labels(steps):
     # fixed-position texts must clear every stroke too (X, Y)
     for o in acts:
         if o["op"] == "text":
-            bx = box(o["at"], 2.8, 3.1)
+            bx = box(o["at"], 2.8 * K, 3.1 * K)
             gap = min(seg_box(p, q, bx) for p, q in segs)
             if gap < 2.05: raise SystemExit(f"text {o['name']} is {gap:.3f} mm from a stroke")
     # fixed-position texts first
     for o in acts:
-        if o["op"] == "text": placed.append(box(o["at"], CH_W, LBL_H))
+        if o["op"] == "text": placed.append(box(o["at"], CH_W * K, LBL_H * K))
         if o["op"] == "dim":
-            o["label_at"] = R2([o["from"][0] - 4.0, (o["from"][1] + o["to"][1]) / 2])
-            placed.append(box(o["label_at"], 2.7, 3.9))
+            if abs(o["to"][0] - o["from"][0]) < 1e-9:   # vertical: label left of the line
+                o["label_at"] = R2([o["from"][0] - 4.0 * K, (o["from"][1] + o["to"][1]) / 2])
+                placed.append(box(o["label_at"], 2.7 * K, 3.9 * K))
+            else:                                       # horizontal: label above the line
+                o["label_at"] = R2([(o["from"][0] + o["to"][0]) / 2, o["from"][1] + 3.6 * K])
+                placed.append(box(o["label_at"], 4.7 * K, 3.3 * K))
     for o in acts:
         if o["op"] == "angle":
-            w, h = (8.9, 2.7) if o["name"] == "theta" else (9.3, 3.2)
+            w, h = (2.6, 3.4) if len(o["text"]) == 1 else ((8.9, 2.7) if o["name"] == "theta" else (9.3, 3.2))
+            w, h = w * K, h * K
             v, r0 = o["vertex"], o["radius"]
             grid = []
             for i in range(-120, 121):
@@ -215,7 +317,7 @@ def place_labels(steps):
     crowd = lambda o: -sum(1 for p, q in segs if p_seg(o["at"], p, q) < 8)
     for o in sorted((o for o in acts if o["op"] == "dot"), key=crowd):
         t = o["label"]; w = CH_W * sum(ch.isalnum() for ch in t) + PRIME_W * t.count("'")
-        o["label_at"] = search(o["at"], w, LBL_H, o["at"], t)
+        o["label_at"] = search(o["at"], w * K, LBL_H * K, o["at"], t)
 
 def plot(v, path):
     import matplotlib; matplotlib.use("Agg")
@@ -233,21 +335,22 @@ def plot(v, path):
                 ax.add_patch(Arc(c, 2 * r, 2 * r, theta1=o["start_deg"], theta2=o["end_deg"], color="#7C3AED" if k == "angle" else "#D97706"))
             elif k == "dim":
                 ax.annotate("", o["to"], o["from"], arrowprops=dict(arrowstyle="<->", lw=.8, shrinkA=0, shrinkB=0))
-                ax.text(*o["label_at"], o["text"], rotation=90, ha="center", va="center", fontsize=12)
+                ax.text(*o["label_at"], o["text"], rotation=90 if o["from"][0] == o["to"][0] else 0, ha="center", va="center", fontsize=12)
             elif k == "dot":
                 ax.plot(*o["at"], "o", ms=7, color=o["color"], mec="#0F172A", zorder=5)
             if k in ("dot", "angle"):
                 ax.text(*o["label_at"], o.get("label", o.get("text")), ha="center", va="center", fontsize=12)
             if k == "text": ax.text(*o["at"], o["text"], ha="center", va="center", fontsize=13)
     ax.set_aspect("equal"); ax.axis("off"); ax.set_title(v["title"])
-    ax.set_xlim(-18, 182); ax.set_ylim(-72, 42)
+    e = v["layout"]["extent_mm"]; ax.set_xlim(e["xmin"] - 3, e["xmax"] + 3); ax.set_ylim(e["ymin"] - 3, e["ymax"] + 3)
     fig.savefig(path, bbox_inches="tight"); plt.close(fig)
 
 def spec(v, st):
     def names(al): return ", ".join(o["name"] for o in al)
     rows = "\n".join(f"| {s['id']} | {st[s['id']]} | {names(s['actions'])} |" for s in v["steps"])
     pts = "\n".join(f"| {k} | {p[0]} | {p[1]} |" for k, p in v["coordinates_mm_xy_relative"].items())
-    rad = "; ".join(f"{k}: " + ", ".join(f"R{r} from {c}" for c, r in d.items()) for k, d in v["stage3_arc_radii"].items())
+    rad = "; ".join(f"{k}: " + ", ".join(f"R{r} from {c}" for c, r in d.items()) for k, d in v.get("stage3_arc_radii", {}).items())
+    rad = f"Stage 3 compass radii: {rad}." if rad else "Compass radii are in verified.json."
     return f"""# Ex.5 Q{v['question']:02d} — Projections of planes
 
 STATUS: {v['status']} | route: {v['route']} | First Angle, mm, +y above XY
@@ -264,7 +367,7 @@ Required: front view and top view. Distance from VP is not given; it is assumed.
 |---|---|---|
 {pts}
 
-Stage 3 compass radii: {rad}.
+{rad}
 
 ## 3. Antigravity Scene Spec
 | Frame | STEP text | Actions, in drawing order |
@@ -306,7 +409,10 @@ def main():
     bad = 0
     for p in json.loads(pathlib.Path(g.givens).read_text(encoding="utf-8"))["problems"]:
         qt = next(l for l in syl if l.startswith(f"{p['q']}. ")).split(". ", 1)[1]
-        v, st = build(p, qt); d = out / f"q{p['q']:02d}"
+        global K
+        K = SCALE / p.get("scale", SCALE)
+        builder = {"PLANE_SIDE_HP": build, "PLANE_BASE_PARALLEL_VP": build_base_vp}[p["route"]]
+        v, st = builder(p, qt); d = out / f"q{p['q']:02d}"
         dump(d / "verified.json", v); db[f"q{p['q']:02d}"] = st
         (d / "spec.md").write_bytes(spec(v, st).encode("utf-8"))
         if not g.no_png: plot(v, d / "ref.png")
