@@ -178,5 +178,36 @@
   "P9": "Mark chord feet on g2c2; cut arcs to get b2,d2,f2,h2. Darken TV ellipse.",
   "P10": "Project up from Stage 3 and across from Stage 2 to mark a2' to h2'.",
   "B7": "Draw and darken the smooth elliptical FV a2'b2'c2'd2'e2'f2'g2'h2'."
+ },
+ "q03a": {
+  "B1": "Draw the reference line XY and mark X and Y.",
+  "P1": "Assume plane parallel to VP. Draw b'c' = 25 mm above XY.",
+  "P2": "At b' and c', set 120° with protractor. Cut 25 mm arcs to get a', d'.",
+  "P3": "Mark f' and e' at 25 mm from a' and d'. Darken hexagon a'b'c'd'e'f'.",
+  "P4": "Project down to XY to get a, bf, ce and d. Darken the top view.",
+  "P5": "Stage 2: draw a 30° line below XY from a1. Cut stage 1 distances.",
+  "P6": "Project up from stage 2 and across from stage 1 to mark a1' to f1'.",
+  "P7": "Join and darken a1'b1'c1'd1'e1'f1'. Diagonal a1'd1' = 43.30 mm.",
+  "P8": "Stage 3: draw 40° line from O on XY. Cut a1'd1' from a2' to get d2'.",
+  "P9": "From a2' and d2', cut arcs from stage 2 FV to mark b2', c2', e2', f2'.",
+  "P10": "Join and darken a2'b2'c2'd2'e2'f2'. This is the final front view.",
+  "P11": "Project down from stage 3 and across from stage 2 to get a2 to f2.",
+  "B7": "Join and darken a2b2c2d2e2f2. This is the required top view."
+ },
+ "q03b": {
+  "B1": "Draw the reference line XY and mark X and Y.",
+  "P1": "Assume plane parallel to VP. Draw b'c' = 25 mm above XY.",
+  "P2": "At b' and c', set 120° with protractor. Cut 25 mm arcs to get a', d'.",
+  "P3": "Mark f' and e' at 25 mm from a' and d'. Darken hexagon a'b'c'd'e'f'.",
+  "P4": "Project down to XY to get a, bf, ce and d. Darken the top view.",
+  "P5": "Stage 2: draw a 30° line below XY from a1. Cut stage 1 distances.",
+  "P6": "Project up from stage 2 and across from stage 1 to mark a1' to f1'.",
+  "P7": "Join and darken a1'b1'c1'd1'e1'f1'. Diagonal a1'd1' = 43.30 mm.",
+  "P8": "Stage 3: draw true diagonal 50 mm at 40° to HP and Locus of d2'.",
+  "P9": "Cut a1'd1' from a2' onto Locus of d2' for d2'. Measure angle α.",
+  "P10": "From a2' and d2', cut arcs from stage 2 FV to mark b2', c2', e2', f2'.",
+  "P11": "Join and darken a2'b2'c2'd2'e2'f2'. This is the final front view.",
+  "P12": "Project down from stage 3 and across from stage 2 to get a2 to f2.",
+  "B7": "Join and darken a2b2c2d2e2f2. This is the required top view."
  }
 }

@@ -48,6 +48,24 @@
     "faculty_sheet": "MATCH"
   },
   {
+    "id": "ex5_q03a",
+    "question": "3(a)",
+    "tag": "q03a",
+    "route": "PLANE_CORNER_VP",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "MATCH"
+  },
+  {
+    "id": "ex5_q03b",
+    "question": "3(b)",
+    "tag": "q03b",
+    "route": "PLANE_CORNER_VP",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "MATCH"
+  },
+  {
     "id": "ex5_q04",
     "question": 4,
     "route": "PLANE_EDGE_VP",
