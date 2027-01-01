@@ -21,5 +21,9 @@ Full suite VPS job: `20270101-142953-test-full` — **100/100 goldens ZERO DRIFT
 | `ex5_q11` | Ex.5 Q11 | `PLANE_CORNER_HP_ANGLE` | PASS | `8d0f0ed` | `review/20270101-1926-ex5-q11/` | 0 | 209.00s, DIFF PASS, BEHIND_CARD=0 |
 | `ex5_q12a` | Ex.5 Q12(a) | `PLANE_SETSQUARE_HP` | PASS | `aaacb17` | `review/20270101-1927-ex5-q12a/` | 0 | 190.53s, DIFF PASS, BEHIND_CARD=1 (compass behind Given; ROLLER_BEHIND=0) |
 | `ex5_q12b` | Ex.5 Q12(b) | `PLANE_SETSQUARE_HP` | PASS | `6079d75` | `review/20270101-1954-ex5-q12b/` | 0 | 208.40s, DIFF PASS, BEHIND_CARD=1 (compass behind Given; ROLLER_BEHIND=0) |
-| `ex5_e01..e05` | Ex.5 Extra 1–5 | — | SKIPPED | — | — | — | Skipped per user request |
+| `ex5_e01` | Ex.5 Extra 1 | `PLANE_EXTRA_TRUE_SHAPE` | PASS | `66e776f` | `review/20270101-2316-ex5-e01/` | 0 | 210.06s, DIFF PASS, BEHIND_CARD=0; `theta` r=26.5 |
+| `ex5_e02` | Ex.5 Extra 2 | `PLANE_EXTRA_HEX_DIAG` | BLOCKED (tight cell) | `642d928` | — | 2 (`B7` `c2'` vs `h23_ce`,`h23_d`) | Geometry PASS (`β=35.26°`); `c2'`=1.597mm in 7.5mm band (`scale=0.041`) |
+| `ex5_e03` | Ex.5 Extra 3 | `PLANE_EXTRA_PENT_CORNER` | PASS | `642d928` | `review/20270101-2347-ex5-e03/` | 0 | 225.79s, DIFF PASS, BEHIND_CARD=0; `θ=55.45°`, CD \|\| HP & VP |
+| `ex5_e04` | Ex.5 Extra 4 | `PLANE_EXTRA_TRUE_SHAPE` | PASS | `cba4ba8` | `review/20270101-2315-ex5-e04/` | 0 | 188.53s, DIFF PASS, BEHIND_CARD=2 (compass/Given; roller=0); `theta` r=18 |
+| `ex5_e05` | Ex.5 Extra 5 | `PLANE_EXTRA_CIRCLE_AB` | BLOCKED (tight cell) | `98100bb` | — | 1 (`P7` `φ` vs `p_sv_m_34`) | Geometry PASS (`θ+φ=90°`); 0 valid joint `(φ, 2''5'')` pairs in `22.97×13.26mm` bay |
 | `ex4_e01..e05` | Ex.4 Extra 1–5 | — | SKIPPED | — | — | — | Skipped per user request |
