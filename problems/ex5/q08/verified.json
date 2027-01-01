@@ -352,8 +352,8 @@
           "text": "40",
           "align": "aligned",
           "label_at": [
-            5.05,
-            -62.52
+            3.91,
+            -63.66
           ]
         }
       ]
@@ -1468,7 +1468,7 @@
     "deg": 0.1
   },
   "label_stats": {
-    "min_stroke_gap_mm": 0.72,
+    "min_stroke_gap_mm": 2.1,
     "min_dot_gap_mm": 2.12,
     "min_label_gap_mm": 2.53,
     "max_anchor_dist_mm": 6.88

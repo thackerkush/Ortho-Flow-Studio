@@ -68,7 +68,7 @@ RESULT: FV: a2'b2'c2'd2'; TV: a2b2c2d2; Angle with HP: θ = 45.0°; BD || HP, 45
 ### Layout
 - `scale_units_per_mm_max`: 0.045
 - `origin_units`: [-5.9, 0.3]
-- Label clearance stats: {'min_stroke_gap_mm': 0.72, 'min_dot_gap_mm': 2.12, 'min_label_gap_mm': 2.53, 'max_anchor_dist_mm': 6.88}
+- Label clearance stats: {'min_stroke_gap_mm': 2.1, 'min_dot_gap_mm': 2.12, 'min_label_gap_mm': 2.53, 'max_anchor_dist_mm': 6.88}
 
 ### Action schema (draw in list order; compute no geometry)
 - `line` from, to, class (`xy` | `two_h`), tool `roller`.

@@ -222,7 +222,7 @@ def place_labels(steps):
                 # Perpendicular outward normal (right-hand or left-hand via _label_side)
                 side = float(o.get("_label_side", -1.0))
                 nx, ny = -dy / L * side, dx / L * side
-                o["label_at"] = R2([mx + nx * 3.9 * K, my + ny * 3.9 * K])
+                o["label_at"] = R2([mx + nx * 5.2 * K, my + ny * 5.2 * K])
                 bx = box(o["label_at"], 4.7 * K, 4.7 * K)
             o.pop("_label_side", None)
             placed.append(bx)
