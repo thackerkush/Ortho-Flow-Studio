@@ -24,5 +24,31 @@
   "P8": "From a2' and b2', cut 40 mm arcs to get c2'. Join and darken a2'b2'c2'.",
   "P9": "Project down from stage 3 and across from stage 2 to get a2, b2 and c2.",
   "B7": "Join and darken a2b2c2. This is the required top view."
+ },
+ "q06": {
+  "B1": "Draw the reference line XY and mark X and Y.",
+  "P1": "Assume plate flat on HP, shorter side ab perp to VP. Draw abcd (60 x 30 mm).",
+  "P2": "Project up to XY to get a'b' and c'd'. Darken this front view on XY.",
+  "P3": "Stage 2: mark a1'b1' on XY and project down. Carry horizontals to get a1 and b1.",
+  "P4": "Cut 30 mm arcs from a1 and b1 to locate d1 and c1. Darken square a1b1c1d1.",
+  "P5": "Project c1d1 up. From a1'b1', cut R=60 mm arc (a'c') to mark c1'd1'.",
+  "P6": "Join and darken a1'b1'-c1'd1'. Measure inclination θ with the protractor.",
+  "P7": "Stage 3: from O on XY, draw a 30° line below XY. Mark a2 and b2, 30 mm apart.",
+  "P8": "Draw the 30 mm square a2b2c2d2 perpendicular to a2b2 using compass arcs. Darken.",
+  "P9": "Project up from Stage 3 and across from Stage 2 to mark a2', b2', c2' and d2'.",
+  "B7": "Join and darken a2'b2'c2'd2'. Side a2'b2' lies on XY; θ is read in RESULT."
+ },
+ "q08": {
+  "B1": "Draw the reference line XY and mark X and Y.",
+  "P1": "Flat on HP: from a draw rays at ±45°. Mark d, b 40 mm from a.",
+  "P2": "Cut 40 mm arcs from b, d to get c. Join diagonals; darken square.",
+  "P3": "Project up to XY to mark a', b'd', c' and darken the front view.",
+  "P4": "Stage 2: project a, b, d across. Mark c1 with a1c1 = 40 mm.",
+  "P5": "At midpoint of a1c1, mark b1, d1 on horizontals. Darken rhombus.",
+  "P6": "Project up; cut R=a'c' from a1' to get c1'. Measure θ.",
+  "P7": "Stage 3: from O on XY, draw a 45° line. Mark a2, c2 = a1c1.",
+  "P8": "From a2, c2 cut arcs of radius a1b1 for b2, d2. Darken rhombus.",
+  "P9": "Project up from stage 3 and across from stage 2 for a2' to d2'.",
+  "B7": "Join and darken a2'b2'c2'd2'. Corner a2' lies on XY (ground)."
  }
 }

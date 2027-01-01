@@ -14,5 +14,21 @@
     "status": "AWAITING_FACULTY_CONFIRM",
     "qc_pass": true,
     "faculty_sheet": "MATCH"
+  },
+  {
+    "id": "ex5_q06",
+    "question": 6,
+    "route": "PLANE_RECT_HP",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "MATCH"
+  },
+  {
+    "id": "ex5_q08",
+    "question": 8,
+    "route": "PLANE_CORNER_HP_DIAG",
+    "status": "AWAITING_FACULTY_CONFIRM",
+    "qc_pass": true,
+    "faculty_sheet": "MATCH"
   }
 ]
