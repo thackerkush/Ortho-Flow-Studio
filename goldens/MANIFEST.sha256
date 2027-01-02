@@ -89,6 +89,21 @@
 # tol: ex4_q17/q17_B6.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q17/q17_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex4_q17/q17_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_e01/e01_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_e01/e01_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_e01/e01_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_e02/e02_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_e02/e02_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_e02/e02_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_e03/e03_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_e03/e03_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_e03/e03_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_e04/e04_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_e04/e04_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_e04/e04_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_e05/e05_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_e05/e05_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_e05/e05_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
 # tol: ex5_q01/q01_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex5_q01/q01_P3.png max_mean_abs=0.10 max_pct_diff_px=0.15
 # tol: ex5_q01/q01_P4.png max_mean_abs=0.10 max_pct_diff_px=0.15
@@ -99,6 +114,48 @@
 # tol: ex5_q01/q01_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
 # tol: ex5_q01/q01_SLIDE_B.png max_mean_abs=0.05 max_pct_diff_px=0.05
 # tol: ex5_q01/q01_SLIDE_C.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q02/q02_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q02/q02_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q02/q02_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q03a/q03a_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q03a/q03a_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q03a/q03a_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q03b/q03b_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q03b/q03b_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q03b/q03b_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q04/q04_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q04/q04_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q04/q04_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q05a/q05a_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q05a/q05a_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q05a/q05a_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q05b/q05b_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q05b/q05b_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q05b/q05b_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q06/q06_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q06/q06_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q06/q06_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q07/q07_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q07/q07_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q07/q07_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q08/q08_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q08/q08_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q08/q08_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q09/q09_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q09/q09_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q09/q09_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q10/q10_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q10/q10_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q10/q10_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q11/q11_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q11/q11_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q11/q11_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q12a/q12a_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q12a/q12a_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q12a/q12a_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q12b/q12b_B7.png max_mean_abs=0.10 max_pct_diff_px=0.15
+# tol: ex5_q12b/q12b_SLIDE_A.png max_mean_abs=0.05 max_pct_diff_px=0.05
+# tol: ex5_q12b/q12b_SLIDE_A2.png max_mean_abs=0.05 max_pct_diff_px=0.05
 # note: v1.9-points-pacing Linux-canonical VPS goldens (job 20261226-100116-capture-goldens, wip/pacing 4e2a44d)
 # note: Ex.5 Q1 v4 (4c6f58f) approved from VPS job 20261231-164232-ex5-q01-v4
 782ee3a0daa097ab20f886b8c8282cba501617ce1fe0777c26dcb60e927d5474  ex4_q01/q01_B7.png
@@ -191,6 +248,21 @@ dcdb4bc11179a685023abcb12e8b33258b313626821578cf6a82bd65837b411a  ex4_q17/q17_B3
 cecc37d6fda7f60efa2df42f78d59f5a1ffd0590899024d74ab834fea5f4a42b  ex4_q17/q17_B6.png
 d33510dc0211c90e6d70e5a6347f01b7c32fb207e2d69ff6535f5868880d3158  ex4_q17/q17_B7.png
 69fd67656769b23dab81cdff60f2156fb20d4b8fd6dbbfe90ad4c6332afc1095  ex4_q17/q17_SLIDE_C.png
+2cf2aebbdec6a407154db12222db3a8ccbe5e5190b5c83f503d78824593efa13  ex5_e01/e01_B7.png
+5f4ec235f9f9d56e2fb4c3ad4e7156c9e86eb2d1bd54d9549a3cce58d9b417ad  ex5_e01/e01_SLIDE_A.png
+3a08dce87681d7e9c441e31ebb13551deb9682adc33f797a762641088c8d2af7  ex5_e01/e01_SLIDE_A2.png
+0054b3c5346bed9c86ac83e67c9196638e572945a466358097d4f68f2a441780  ex5_e02/e02_B7.png
+b4b74f839c746d0d27e88791ad8931e4f6ce128248b56fa453fe9925f9a8c809  ex5_e02/e02_SLIDE_A.png
+965a44f5e2959f90d5e468d4364299542dede41bd995f8fbef1c4304d091ddda  ex5_e02/e02_SLIDE_A2.png
+f06889e149385aa77f5636c458fc88fd312b4444433ef63887925d64703d92bc  ex5_e03/e03_B7.png
+2e5c9a452e4c65da282e972a076ce97d5714de599aa6f597b250ac9b18b39b78  ex5_e03/e03_SLIDE_A.png
+35ddec910ea2119a6c5e11f965568298904d27087b6d82f62a7c0dd37a661d0f  ex5_e03/e03_SLIDE_A2.png
+317857c75b4155c89fad958b472234ef68812d5f6225a37960751b72456bdc63  ex5_e04/e04_B7.png
+dc92fe2ce327ba72ea8f571d436d003fd6b3b45ceb32b0dbfae05d5d82f37efe  ex5_e04/e04_SLIDE_A.png
+f1f44d10905eea0e2ffddca7a98b5adb6d2cca721437db865706df20d8851856  ex5_e04/e04_SLIDE_A2.png
+846966b803e876a588b1d6efa899e3374c4c49d9f1d026b7cec855a070182d72  ex5_e05/e05_B7.png
+c7003510a4f67d906f25d46fedac75e0f69879b2b965fc5a1b3f8f11b11b6b8f  ex5_e05/e05_SLIDE_A.png
+7da6151c0a6036f38f3a91260b6c392ee8c1ea1fb77fbae0ed71e9433135624d  ex5_e05/e05_SLIDE_A2.png
 f2bcaa9b418fcc83630852a15337f95a6cc2b49bfe6251c22d9508eabbb2ad77  ex5_q01/q01_B7.png
 1e2be9dc0e59975f05544c1c08a73512453fe86780da28d6cfd139e84e7e45fc  ex5_q01/q01_P3.png
 25887032e777011195b69e907f62b8d95e6d2d0d1e990e5376bfa94df7da162f  ex5_q01/q01_P4.png
@@ -201,3 +273,45 @@ d6287ddaeffd6768867ed79e79a00d2b5ecafd3d64becdc0213ef4573e9dccb8  ex5_q01/q01_SL
 f71a71c58ffdc8b32df386abefbc607b2834e1cf06b46fb490903af26120fd40  ex5_q01/q01_SLIDE_A2.png
 133403c4d97e9f546ff7480996ff1f2314248c7424ae005268363476b5995067  ex5_q01/q01_SLIDE_B.png
 4cdd6c2ba3e4a2e55f345f363ed8b390dd94b6621dfd8b8d53be491c93cb12a1  ex5_q01/q01_SLIDE_C.png
+bb78e5786a53c1348dd9b88f7f5382ab8518ecdf514460d777862a0d01a430bb  ex5_q02/q02_B7.png
+d5d2a2c91359324b501c4b6eb85a7316b51e4ab70f5cad69038bdd315355e4aa  ex5_q02/q02_SLIDE_A.png
+52699c9e28784cbb601ce6589e0cfc16164609ee52b795836074f8d5c9a4fef6  ex5_q02/q02_SLIDE_A2.png
+28759f76a6a59b035f6df3469f94e3022c7f50c83709f8d5a7a694e7c31d5168  ex5_q03a/q03a_B7.png
+a9b04047805800ffdd9fec4df76f226c8831e318a125f75010b2ea5da0ef946a  ex5_q03a/q03a_SLIDE_A.png
+84d22d07ccdca16259b2a2ae3cb42d64a51f21fe3e4a797831d9d088ddc3c7c2  ex5_q03a/q03a_SLIDE_A2.png
+ed7e8daf2f5b7ac88b445e341fb37824efca9bb215e28f56c2625b25153bbae8  ex5_q03b/q03b_B7.png
+316f0455609067b2268e38f770b5d66cb290782e04630122587b105748bf9318  ex5_q03b/q03b_SLIDE_A.png
+e98524d8582dc8a5f1f7ccd9394a6e4fef583737b8b3768c32b5b1450d359a6f  ex5_q03b/q03b_SLIDE_A2.png
+b8ac5dd502d9a2d06a242bf8bd023e5e4feca1a27d166239d6372d522c7793da  ex5_q04/q04_B7.png
+e23746ba44db1cead6058517cf0a538485ddaa6eb32828ac36c785b407f64664  ex5_q04/q04_SLIDE_A.png
+2fc76776845e528492d01d4344ca982fabf051cceb86c53334b9abfaee33ebc5  ex5_q04/q04_SLIDE_A2.png
+898eaac24c92833c2304d9e13f482b2d7c74125874167660487600070228c50a  ex5_q05a/q05a_B7.png
+0bcefa9469d81575dfa86f4d800899508f187aade6ad69e54000b4627c860f3f  ex5_q05a/q05a_SLIDE_A.png
+afeb45839f097ab9916df686096ac5ceffb4fe7f9d35b23a000ff2cd0164060f  ex5_q05a/q05a_SLIDE_A2.png
+23ced1136618241a63a78a88d8f95459f527befa1d12e39d0b6e0ce282e5aaa9  ex5_q05b/q05b_B7.png
+895290ff03822c8f5340ec864f090068cf490b72f1e025b1b0579000cbb66862  ex5_q05b/q05b_SLIDE_A.png
+40c561f206e110acf5c3fb731e3a98c871e3251ab48cbafa8046feae61389b84  ex5_q05b/q05b_SLIDE_A2.png
+3d52a842269445afcc2d742e89fc1abf5d458516c9bb3447690a5afc92f14aa3  ex5_q06/q06_B7.png
+9ccad3e63e98d527bc774c452aaddf6487b5860178b22c07cd0ff027c6ed0c0d  ex5_q06/q06_SLIDE_A.png
+8dc48e70c89a373b606c8731bbd86e13ccfcd75d6164dc67f97d072747e03976  ex5_q06/q06_SLIDE_A2.png
+c3bc027ecc08a530f0cad9bdfa7215e47ef67858076c04cd6795fb00354d6b1c  ex5_q07/q07_B7.png
+ce2da2f841e2ca7a28a4da7d1aea405aa26ae3dbc37ac5ce9e224c5df78666e3  ex5_q07/q07_SLIDE_A.png
+eeca8582c1d29d4ed1101bc36dc024a243cb3932db64ab34a3311e7f9901c20f  ex5_q07/q07_SLIDE_A2.png
+888a34e8e5620eba44070a5823e54d3dfab7a4d0006c7df90aacf77fd7366df9  ex5_q08/q08_B7.png
+feba60f0def05912aaad8d1a785b95e4c7a348e583d5f54acb0ffbf88552fe80  ex5_q08/q08_SLIDE_A.png
+cf787f9e4f337f2df56825ffb241e2a704dde281fc7748ebdc78f332d50504d5  ex5_q08/q08_SLIDE_A2.png
+a572bddf0600eb33c843c7f879e01e4fb9e827ff4b7196e1beafa49669de9491  ex5_q09/q09_B7.png
+e9402ce98c129cf7bce0022a4948ef617014db4eba8109c60c95bf6399ae5876  ex5_q09/q09_SLIDE_A.png
+f1a684aed3069bd7a4597c89058f31637fd615458c6d80686747ac23c5e9b800  ex5_q09/q09_SLIDE_A2.png
+2f74f1fda5b0da67641d7a4312b8d6ab7aed1ff9b92e09f66d4e0faef3dbf642  ex5_q10/q10_B7.png
+cc22370b2bf64157dc53bbb151d44a1a1ad4c91a65245ac95bd8ad1cb6b012ad  ex5_q10/q10_SLIDE_A.png
+13512b72dd8fbe93bf14948198260def5ce207d89cad11e6e30fdb2c3df45c5a  ex5_q10/q10_SLIDE_A2.png
+8e0552ee1bc289e83e5cb31e5786bf9cd0d0b6ab4c9ba62a5504b39b46ec2d57  ex5_q11/q11_B7.png
+9ad686c25bc7519df0256dcf468d50062fc92b1c0a1b38da65308d46d358d0f1  ex5_q11/q11_SLIDE_A.png
+c6c2afe26ea2394be3cf0a54213ccb4572778b5bef5cff56bcb57c1c73d968c6  ex5_q11/q11_SLIDE_A2.png
+0ecd8c19b81cd3ae6d1ad9783963eacd8827a4a2f2bc4153ce327a4f7e2f5ac2  ex5_q12a/q12a_B7.png
+50896e033cb6363f13ecc6144a0645df33528ddd96e6acf14f8677b9cc543824  ex5_q12a/q12a_SLIDE_A.png
+b500425172e44d2d2497599894dcc654c2ff4abe522604923c33e34dcdb2074a  ex5_q12a/q12a_SLIDE_A2.png
+8ed52d481ac7bcd7bed451ea502b64030444f22c3e9ab84924545691fd4baf10  ex5_q12b/q12b_B7.png
+ed1aa6c3651bcd9dcd14a684b06b8bf9699f2bdddb1f2a0a7e36b2884346f37a  ex5_q12b/q12b_SLIDE_A.png
+efdb90d2b1546dc2df72043a7eb38bcd3caff0a0710412503c88c395c772c73a  ex5_q12b/q12b_SLIDE_A2.png
