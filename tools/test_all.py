@@ -34,6 +34,7 @@ def main() -> int:
             "tests.test_solvers",
             "tests.test_golden_drift",
             "tests.test_remote",
+            "tests.test_ex5_review",
             "-v",
         ]
 

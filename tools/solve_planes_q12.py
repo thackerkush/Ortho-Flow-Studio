@@ -224,7 +224,7 @@ def rects_overlap(a, b):
     return not (a[2] <= b[0] or a[0] >= b[2] or a[3] <= b[1] or a[1] >= b[3])
 
 
-def place_labels(steps, tag: str):
+def place_labels(steps, tag: str, overrides: dict[str, list[float]] | None = None):
     acts = [o for _, _, al in steps for o in al]
     segs = [sg for o in acts for sg in segments(o)]
     dots = [o["at"] for o in acts if o["op"] == "dot"]
@@ -356,9 +356,15 @@ def place_labels(steps, tag: str):
             o["label_at"] = R2(found[0])
             placed.append(found[1])
 
-    # Dot labels: most crowded first
+    # Dot labels: apply explicit overrides first, then most crowded dots
+    overrides = overrides or {}
     crowd = lambda o: -sum(1 for p, q in segs if p_seg(o["at"], p, q) < 8)
-    for o in sorted((o for o in acts if o["op"] == "dot"), key=crowd):
+    for o in (o for o in acts if o["op"] == "dot" and o["name"] in overrides):
+        t = o["label"]
+        w, h = label_dims(t, "dot")
+        o["label_at"] = R2(overrides[o["name"]])
+        placed.append(box(o["label_at"], w, h))
+    for o in sorted((o for o in acts if o["op"] == "dot" and o["name"] not in overrides), key=crowd):
         t = o["label"]
         w, h = label_dims(t, "dot")
         o["label_at"] = search(o["at"], w, h, o["at"], t)
@@ -660,7 +666,7 @@ def build_q12a(qtext: str):
             dot("a2", a2),
             arc("s3_arc_c2", a2, ac_tv, -phi, half=8.0, measure=(a1, c1)),
             dot("c2", c2),
-            angle("phi", O, -phi, 0, 32, "φ=40°"),
+            angle("beta", O, -phi, 0, 32, "β=40°"),
         ],
     ))
 
@@ -728,7 +734,7 @@ def build_q12a(qtext: str):
         "projection": "first_angle",
         "units": "mm",
         "problem_text": qtext,
-        "given": {"shortest_side": 50, "set_square_deg": [30, 60, 90], "phi": 40},
+        "given": {"shortest_side": 50, "set_square_deg": [30, 60, 90], "beta": 40},
         "given_lines": [
             "30°-60° set-square, AB = 50 mm",
             "Side AB in HP, TV isosceles",
@@ -741,7 +747,7 @@ def build_q12a(qtext: str):
             "tv_hypotenuse_mm": round(ac_tv, 2),
             "c_height_mm": round(z_c, 2),
             "theta": round(theta, 2),
-            "phi": 40,
+            "beta": 40,
         },
         "assumed": {
             "stage1_a_front_of_vp_mm": d_a,
@@ -757,7 +763,7 @@ def build_q12a(qtext: str):
         "result_lines": [
             "FV: a2'b2'c2'",
             "TV: a2b2c2",
-            f"θ = {theta:.2f}° (with HP)",
+            f"θ ≈ {round(theta)}° (with HP)",
             "TV hyp. a2c2 at 40° to VP",
         ],
         "frame_path": [i for i, _, _ in steps],
@@ -777,7 +783,7 @@ def build_q12a(qtext: str):
             "note": (
                 "Matches q5_reference.pdf p.12(a): Stage 1 right triangle ab=50, bc=86.60, ac=100; "
                 "Stage 2 isosceles right TV a1b1=b1c1=50 mm (note: a1c1=b1c1 is impossible with ab perp to VP "
-                "and right angle at B), TV hyp a1c1=70.71 mm, θ=54.74°; Stage 3(a) TV hyp a2c2 at φ=40° to VP."
+                "and right angle at B), TV hyp a1c1=70.71 mm, θ=54.74°; Stage 3(a) TV hyp a2c2 at β=40° to VP."
             ),
         },
         "tolerance": {"mm": 0.1, "deg": 0.1},
@@ -898,7 +904,14 @@ def build_q12b(qtext: str):
     ))
 
     coords = {o["name"]: o["at"] for _, _, al in steps for o in al if o["op"] == "dot"}
-    lbl_stats = place_labels(steps, tag)
+    lbl_stats = place_labels(
+        steps,
+        tag,
+        overrides={
+            "c'": [80.5, 5.5],
+            "a1'b1'": [96.5, 9.5],
+        },
+    )
     oob, card_hits = check_bounds_and_cards(steps)
     checks = verify_3d(T3, F3, g, "b", phi, beta)
     checks["locus_c2_exact"] = abs(c2[1] - loc_y) < 1e-6 and abs(c2_tl[1] - loc_y) < 1e-6
@@ -958,8 +971,8 @@ def build_q12b(qtext: str):
         "result_lines": [
             "FV: a2'b2'c2'",
             "TV: a2b2c2",
-            f"θ = {theta:.2f}° (with HP)",
-            f"β = {beta:.2f}° (TV hyp. to VP)",
+            f"θ ≈ {round(theta)}° (with HP)",
+            f"β ≈ {round(beta)}° (TV hyp. to VP)",
         ],
         "frame_path": [i for i, _, _ in steps],
         "steps": [{"id": i, "actions": al} for i, _, al in steps],

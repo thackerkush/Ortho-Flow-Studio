@@ -664,7 +664,7 @@ def build():
             "FV: a2'b2'c2'd2'",
             "TV: a2b2c2d2 (square)",
             "AB in HP, 30° to VP",
-            "Plane 60.0° to HP",
+            "Plane ≈60° to HP",
         ],
         "frame_path": [sid for sid, _, _ in steps],
         "steps": [{"id": sid, "actions": al} for sid, _, al in steps],

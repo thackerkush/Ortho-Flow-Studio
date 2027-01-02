@@ -101,7 +101,7 @@
   "P5": "Bisect b1'd1' with horizontal a1'c1' = 40 mm. Darken the square.",
   "P6": "Drop projectors from stage 2. From a1, cut true AC = 60 mm to c1.",
   "P7": "Join and darken a1c1, mark b1d1, and measure angle φ to XY.",
-  "P8": "Stage 3: from a2', draw diagonal a2'c2' = 40 mm at θ=30° to XY.",
+  "P8": "Stage 3: from a2', draw diagonal a2'c2' = 40 mm at α=30° to XY.",
   "P9": "Cut arcs of square side a1'b1' from a2', c2' to get b2' and d2'.",
   "P10": "Join and darken square a2'b2'c2'd2' with its diagonal b2'd2'.",
   "P11": "Project down and across from stage 2 to mark a2, b2, c2 and d2.",

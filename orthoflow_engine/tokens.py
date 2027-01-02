@@ -50,6 +50,18 @@ PLANE_ROUTES: tuple[str, ...] = (
 IMPLEMENTED_ROUTES = tuple(k for k, v in SUPPORTED_ROUTES.items() if v["implemented"])
 
 
+def format_question_label(question: Any) -> str:
+    """Format problem question label cleanly for cards: 'Q3(a)', 'Q1', 'Extra 1' (never 'Qe03'/'QExtra 1')."""
+    import re as _re
+    s = str(question).strip()
+    if _re.fullmatch(r"extra\s+\d+", s, _re.IGNORECASE):
+        return f"Extra {int(_re.findall(r'\d+', s)[0])}"
+    m = _re.fullmatch(r"[Ee]0*(\d+)", s)
+    if m:
+        return f"Extra {int(m.group(1))}"
+    return f"Q{s}"
+
+
 def problem_tag(verified: dict[str, Any]) -> str:
     """Return short file/step tag for any pack: q01, q03a, q05b, e01, etc."""
     if verified.get("tag"):

@@ -742,7 +742,8 @@ def build_e02():
             line("h23_ce", F2["c"], [h_xmax, F2["c"][1]]),
             line("h23_d", F2["d"], [h_xmax, F2["d"][1]]),
         ] + [
-            dot(f"{k}2'", F3[k]) for k in "abcdef"
+            {**dot(f"{k}2'", F3[k]), "mask_strokes": ["h23_ce", "h23_d"]} if k == "c" else dot(f"{k}2'", F3[k])
+            for k in "abcdef"
         ],
     ))
 
@@ -844,7 +845,7 @@ def build_e02():
         "result_lines": [
             "FV: a2'b2'c2'd2'e2'f2'",
             "TV: a2b2c2d2e2f2",
-            f"β ≈ {beta_deg:.2f}° (measured)",
+            f"β ≈ {beta_deg:.0f}° (measured)",
             "a2d2 = 51.96 mm",
         ],
         "frame_path": [i for i, _, _ in steps],

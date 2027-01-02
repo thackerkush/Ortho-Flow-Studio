@@ -19,7 +19,7 @@ Stage 2 elevation is constructed as a square strictly by **equal perpendicular d
 
 Layout: `scale = 0.038`, `origin = [-6.0, -1.0]`, scene box `x=[-6.92, 3.05], y=[-3.00, 2.06]` (clear of Given, STEP, and RESULT cards).
 
-Clearances: min stroke `2.13 mm`, min dot `2.11 mm`, min label `5.24 mm`, max dot-edge `7.99 mm`.
+Clearances: min stroke `2.12 mm`, min dot `2.11 mm`, min label `5.19 mm`, max dot-edge `7.99 mm`.
 
 | Point | x | y |
 |---|---|---|
@@ -64,7 +64,7 @@ Clearances: min stroke `2.13 mm`, min dot `2.11 mm`, min label `5.24 mm`, max do
 | P12 | Project down and across from stage 2 to mark a2, b2, c2 and d2. | h23_bd, h23_c, p3_a, p3_b, p3_d, p3_c, a2, b2, c2, d2 |
 | B7 | Join and darken a2b2c2d2. This is the required top view. | s3_tv |
 
-RESULT: FV: a2'b2'c2'd2'; TV: a2b2c2d2; φ ≈ 48.19° (measured); α ≈ 48.6° (measured)
+RESULT: FV: a2'b2'c2'd2'; TV: a2b2c2d2; φ ≈ 48° (measured); α ≈ 49° (measured)
 
 ### Action schema (draw in list order; compute no geometry)
 - `line` from, to, class (`xy` | `two_h`), tool `roller`.

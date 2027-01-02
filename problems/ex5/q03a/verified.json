@@ -15,17 +15,17 @@
   "given": {
     "side": 25,
     "phi": 30,
-    "theta": 40
+    "alpha": 40
   },
   "given_lines": [
     "Hexagon, side = 25 mm",
     "Corner A in VP",
     "Plane at φ = 30° to VP",
-    "FV diag AD at θ = 40° to HP"
+    "FV diag AD at α = 40° to HP"
   ],
   "derived": {
     "phi": 30,
-    "theta": 40,
+    "alpha": 40,
     "apparent_diagonal_mm": 43.3
   },
   "stage3_arc_radii": {
@@ -1288,7 +1288,7 @@
         },
         {
           "op": "angle",
-          "name": "theta",
+          "name": "alpha",
           "vertex": [
             110.21,
             0.0
@@ -1296,7 +1296,7 @@
           "start_deg": 0.0,
           "end_deg": 40.0,
           "radius": 10.0,
-          "text": "θ=40°",
+          "text": "α=40°",
           "label_at": [
             126.85,
             5.41
@@ -1860,7 +1860,7 @@
   },
   "faculty_sheet": {
     "status": "MATCH",
-    "note": "Method and shape match page 3(a) of q5_reference.pdf. Note on comparison note 'Q3b FV diagonal 47.9': 47.92° (≈ 47.9°) is the apparent angle α in Q3(b), not a diagonal length (the apparent FV diagonal length in both (a) and (b) is 50*cos(30°) = 43.30 mm)."
+    "note": "Method and shape match page 3(a) of q5_reference.pdf. Note on comparison note 'Q3b FV diagonal 47.9': 47.92° (≈ 48°) is the apparent angle α in Q3(b), not a diagonal length (the apparent FV diagonal length in both (a) and (b) is 50*cos(30°) = 43.30 mm)."
   },
   "tolerance": {
     "mm": 0.1,

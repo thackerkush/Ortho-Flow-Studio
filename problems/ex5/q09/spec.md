@@ -76,7 +76,7 @@ Assumed distances (not given in problem): circle center y = -32 mm below XY; sta
 | P10 | Project up from Stage 3 and across from Stage 2 to mark a2' to h2'. | p3_a, p3_b, p3_c, p3_d, p3_e, p3_f, p3_g, p3_h, h23_bh, h23_cg, h23_df, h23_e, a2', b2', c2', d2', e2', f2', g2', h2' |
 | B7 | Draw and darken the smooth elliptical FV a2'b2'c2'd2'e2'f2'g2'h2'. | s3_fv_2h, s3_fv_hb |
 
-RESULT: FV: a2'-h2' (ellipse); TV: a2-h2 (50 x 30); θ = 53.13° (measured); Major axis 60° to VP
+RESULT: FV: a2'-h2' (ellipse); TV: a2-h2 (50 x 30); θ ≈ 53° (measured); Major axis 60° to VP
 
 ### Notes
 - 8 equal divisions (`a..h`) matching `q5_reference.pdf` page 9.

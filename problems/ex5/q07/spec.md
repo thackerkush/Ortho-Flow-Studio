@@ -65,7 +65,7 @@ Scale: `0.044` units/mm | Origin: `[-6.1, -0.05]` | `K = 1.2727`.
 | P10 | Project up from Stage 3 and across from Stage 2 to mark a2' to e2'. | p3_a, p3_b, p3_c, p3_d, p3_e, h23_ce, a2', b2', c2', d2', e2' |
 | B7 | Join and darken a2'b2'c2'd2'e2'. Edge a2'b2' lies on XY as AB is in HP. | s3_fv |
 
-RESULT: FV: a2'b2'c2'd2'e2'; TV: a2b2c2d2e2; θ ≈ 40.53° (measured); AB in HP, 30° to VP; D = 30 mm above HP
+RESULT: FV: a2'b2'c2'd2'e2'; TV: a2b2c2d2e2; θ ≈ 41° (measured); AB in HP, 30° to VP; D = 30 mm above HP
 
 ### Action schema (draw in list order; compute no geometry)
 - `line` from, to, class (`xy` | `two_h`), tool `roller`.

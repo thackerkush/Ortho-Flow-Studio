@@ -15,16 +15,16 @@
   "given": {
     "ac": 60,
     "bd": 40,
-    "theta": 30
+    "alpha": 30
   },
   "given_lines": [
     "Rhombus ABCD, AC = 60, BD = 40 mm",
     "Corner A in VP",
     "Elevation appears as a square",
-    "FV of AC at 30° to HP"
+    "FV of AC at α = 30° to HP"
   ],
   "derived": {
-    "theta": 30,
+    "alpha": 30,
     "phi": 48.19
   },
   "coordinates_mm_xy_relative": {
@@ -120,7 +120,7 @@
   "result_lines": [
     "FV: a2'b2'c2'd2'",
     "TV: a2b2c2d2",
-    "φ ≈ 48.19° (measured)",
+    "φ ≈ 48° (measured)",
     "FV of AC at 30° to HP"
   ],
   "frame_path": [
@@ -1062,7 +1062,7 @@
         },
         {
           "op": "angle",
-          "name": "theta",
+          "name": "alpha",
           "vertex": [
             142.0,
             28.0
@@ -1070,7 +1070,7 @@
           "start_deg": 0.0,
           "end_deg": 30.0,
           "radius": 39.0,
-          "text": "θ=30°",
+          "text": "α=30°",
           "label_at": [
             187.97,
             37.77

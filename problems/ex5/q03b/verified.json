@@ -168,7 +168,7 @@
   "result_lines": [
     "FV: a2'b2'c2'd2'e2'f2'",
     "TV: a2b2c2d2e2f2",
-    "α ≈ 47.9° (measured)",
+    "α ≈ 48° (measured)",
     "a2'd2' = 43.30 mm"
   ],
   "frame_path": [
@@ -1218,6 +1218,10 @@
             17.5
           ],
           "color": "#16A34A",
+          "mask_strokes": [
+            "p3_a",
+            "p3_f"
+          ],
           "label_at": [
             137.59,
             13.0
@@ -1816,6 +1820,10 @@
             0.0
           ],
           "color": "#16A34A",
+          "mask_strokes": [
+            "p3_a",
+            "p3_f"
+          ],
           "label_at": [
             137.59,
             4.5

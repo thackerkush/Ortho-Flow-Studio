@@ -595,10 +595,10 @@ def build_q05(part: str):
     ))
 
     if part == "a":
-        # P8: FV of AC inclined at θ=30° to HP
+        # P8: FV of AC inclined at α=30° to HP
         steps.append((
             "P8",
-            "Stage 3: from a2', draw diagonal a2'c2' = 40 mm at θ=30° to XY.",
+            "Stage 3: from a2', draw diagonal a2'c2' = 40 mm at α=30° to XY.",
             [
                 line("h23_a", C1, [A2[0] + 54.0, A2[1]]),
                 dot("a2'", A2),
@@ -606,7 +606,7 @@ def build_q05(part: str):
                 line("s3_diag_ac", A2, polar(A2, 54.0, theta)),
                 arc("s3_arc_c", A2, bd, theta, measure=(A1, C1)),
                 dot("c2'", C2),
-                angle("theta", A2, 0.0, theta, 39.0, "θ=30°"),
+                angle("alpha", A2, 0.0, theta, 39.0, "α=30°"),
             ],
         ))
         # P9: Cut square side from a2' and c2'
@@ -660,20 +660,21 @@ def build_q05(part: str):
                 darken("s3_tv", [a2, b2, c2, d2], closed=True),
             ],
         ))
-        angle_prefs = {"phi": -24.0, "theta": 12.0}
+        angle_prefs = {"phi": -24.0, "alpha": 12.0}
         given_lines = [
             "Rhombus ABCD, AC = 60, BD = 40 mm",
             "Corner A in VP",
             "Elevation appears as a square",
-            "FV of AC at 30° to HP",
+            "FV of AC at α = 30° to HP",
         ]
         result_lines = [
             "FV: a2'b2'c2'd2'",
             "TV: a2b2c2d2",
-            f"φ ≈ {phi:.2f}° (measured)",
+            f"φ ≈ {phi:.0f}° (measured)",
             "FV of AC at 30° to HP",
         ]
-        derived = {"theta": 30, "phi": round(phi, 2)}
+        given = {"ac": 60, "bd": 40, "alpha": 30}
+        derived = {"alpha": 30, "phi": round(phi, 2)}
         sheet_note = (
             "Matches page 5(a) of q5_reference.pdf in method: square FV constructed by equal bisecting "
             "diagonals (40 x 40 mm), true diagonal AC = 60 mm cut by arc in Stage 2 TV, then square FV "
@@ -708,7 +709,7 @@ def build_q05(part: str):
                 dot("c2'", C2),
                 line("s3_diag_ac", A2, polar(A2, 66.0, alpha)),
                 protractor("p_alpha", A2, 0.0, alpha),
-                angle("alpha", A2, 0.0, alpha, 62.0, "α"),
+                angle("alpha", A2, 0.0, alpha, 63.0, "α"),
             ],
         ))
         # P10: Redraw square on a2'c2' using side a1'b1'
@@ -772,9 +773,10 @@ def build_q05(part: str):
         result_lines = [
             "FV: a2'b2'c2'd2'",
             "TV: a2b2c2d2",
-            f"φ ≈ {phi:.2f}° (measured)",
-            f"α ≈ {alpha:.1f}° (measured)",
+            f"φ ≈ {phi:.0f}° (measured)",
+            f"α ≈ {alpha:.0f}° (measured)",
         ]
+        given = {"ac": 60, "bd": 40, "theta": 30}
         derived = {"theta": 30, "phi": round(phi, 2), "alpha": round(alpha, 2)}
         sheet_note = (
             "Matches page 5(b) of q5_reference.pdf in method: square FV constructed by equal bisecting "
@@ -861,7 +863,7 @@ def build_q05(part: str):
         "projection": "first_angle",
         "units": "mm",
         "problem_text": PROBLEM_TEXT,
-        "given": {"ac": 60, "bd": 40, "theta": 30},
+        "given": given,
         "given_lines": given_lines,
         "derived": derived,
         "coordinates_mm_xy_relative": coords,

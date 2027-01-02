@@ -297,6 +297,7 @@ def check_qc_reports(errors: list[str], pack_id: str | None = None) -> tuple[int
             "mid_animation_step_overlap_violations",
             "mid_animation_instrument_card_violations",
             "hold_instrument_overlap_violations",
+            "instrument_behind_card_events",
         ):
             vals = rep.get(key) or []
             if vals:

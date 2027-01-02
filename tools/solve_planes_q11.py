@@ -521,7 +521,7 @@ def build():
             dot("a2", a2),
             arc("s3_arc_c", a2, tv_diag, -PHI, half=7.0, measure=(a1, c1)),
             dot("c2", c2),
-            angle("phi", O, -PHI, 0.0, 24.0, "φ=30°"),
+            angle("beta", O, -PHI, 0.0, 24.0, "β=30°"),
         ],
     ))
     # 9. P8
@@ -670,7 +670,7 @@ def build():
         "projection": "first_angle",
         "units": "mm",
         "problem_text": Q_TEXT,
-        "given": {"side": 50, "theta": 45, "phi": 30},
+        "given": {"side": 50, "theta": 45, "beta": 30},
         "given_lines": [
             "Square plate, side = 50 mm",
             "Corner A on HP",
@@ -682,7 +682,7 @@ def build():
             "stage2_tv_diagonal_mm": round(tv_diag, 2),
             "stage2_rhombus_side_mm": round(s2_side, 2),
             "theta": 45,
-            "phi": 30,
+            "beta": 30,
             "bd_height_mm": round(F2["b"][1], 2),
             "c_height_mm": round(F2["c"][1], 2),
             "bd_angle_to_vp_deg": round(bd_angle_to_vp, 2),
@@ -701,7 +701,7 @@ def build():
             "FV: a2'b2'c2'd2'",
             "TV: a2b2c2d2",
             "Plane at θ = 45° to HP",
-            "TV diag. a2c2 at φ = 30°",
+            "TV diag. a2c2 at β = 30°",
         ],
         "frame_path": [i for i, _, _ in steps],
         "steps": [{"id": i, "actions": al} for i, _, al in steps],
@@ -720,7 +720,7 @@ def build():
             "note": (
                 "Matches q5_reference.pdf p. 11: Stage 1 square with AC horizontal and BD vertical; "
                 "Stage 2 FV tilted at θ=45° to XY, rhombus TV with a1c1=50 mm and b1d1=70.71 mm; "
-                "Stage 3 TV diagonal a2c2 (top view length, NOT true length) inclined at φ=30° below XY, "
+                "Stage 3 TV diagonal a2c2 (top view length, NOT true length) inclined at β=30° below XY, "
                 "final parallelogram FV a2'b2'c2'd2' with a2' on XY."
             ),
         },
@@ -822,7 +822,7 @@ STATUS: {v['status']} | route: {v['route']} | First Angle, mm, +y above XY
 
 Required: front view and top view when the **top view** of diagonal AC passing through corner A in HP makes `30°` with VP (NOT true length — matches `q5_reference.pdf` p. 11).
 
-Dimensioning note: No `dim` op is emitted for side `50 mm` because all four Stage 1 square sides are at ±45°, while `orthoflow_engine/qc.py::check_aligned_dim_labels` enforces strictly horizontal (`0°`) or vertical (`90°`) dim labels. Stage 2 diagonal `a1c1 = 50 mm` and `c2'` height `= 50 mm` are derived consequences of `50√2 · cos(45°) = 50`, so they are not dimensioned as givens. Angles `θ=45°` and `φ=30°` are dimensioned via `angle` ops; side `50 mm` appears in the `Given` card and `P1` step text.
+Dimensioning note: No `dim` op is emitted for side `50 mm` because all four Stage 1 square sides are at ±45°, while `orthoflow_engine/qc.py::check_aligned_dim_labels` enforces strictly horizontal (`0°`) or vertical (`90°`) dim labels. Stage 2 diagonal `a1c1 = 50 mm` and `c2'` height `= 50 mm` are derived consequences of `50√2 · cos(45°) = 50`, so they are not dimensioned as givens. Angles `θ=45°` and `β=30°` are dimensioned via `angle` ops; side `50 mm` appears in the `Given` card and `P1` step text.
 
 Assumed distances (not given in problem statement):
 - Stage 1 corner `d` in front of VP: `{v['assumed']['stage1_d_front_of_vp_mm']}` mm (center at `{v['assumed']['stage1_center_front_of_vp_mm']}` mm)

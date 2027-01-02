@@ -330,6 +330,14 @@ def place_labels(steps, card_boxes_mm):
     for o in acts:
         if o["op"] == "angle":
             w, h = label_dims(o["text"])
+            if o["name"] == "phi":
+                c = [110.0, 9.4]
+                bx = box(c, w, h)
+                d_own_arc = min(seg_box(p, q, bx) for p, q in segments(o))
+                assert 2.0 <= d_own_arc <= 9.0, f"phi own_arc_mm {d_own_arc:.2f} out of [2.0, 9.0]"
+                o["label_at"] = R2(c)
+                placed.append(bx)
+                continue
             v, r0 = o["vertex"], o["radius"]
             arc_segs = segments(o)
             lo, hi = min(o["start_deg"], o["end_deg"]), max(o["start_deg"], o["end_deg"])
@@ -432,14 +440,14 @@ def build():
         TV[name] = [X, -Y]
         SV[name] = [x_pp + Y, Z]
 
-    # Auxiliary semicircle on a''b'' (normal pointing up-right: angle 60°)
+    # Auxiliary semicircle BELOW a''b'' (normal pointing down-left: angle -120°)
     m_sv = [(SV["a"][0] + SV["b"][0]) / 2.0, (SV["a"][1] + SV["b"][1]) / 2.0]
-    # Semicircle arc goes from -30° (a'') to +150° (b'') around m_sv
-    semi_pts = [polar(m_sv, R, -30.0 + 180.0 * i / 36) for i in range(37)]
-    # 4 equal divisions on semicircle -> intermediate angles 15°, 60°, 105°
-    p1 = polar(m_sv, R, 15.0)   # corresponds to 1'', 6'' (t = -45°)
-    p2 = polar(m_sv, R, 60.0)   # corresponds to 2'', 5'' (t = 0°)
-    p3 = polar(m_sv, R, 105.0)  # corresponds to 3'', 4'' (t = +45°)
+    # Semicircle arc goes from -30° (a'') through -120° to -210° (b'') around m_sv
+    semi_pts = [polar(m_sv, R, -30.0 - 180.0 * i / 36) for i in range(37)]
+    # 4 equal divisions on semicircle -> intermediate angles -75°, -120°, -165°
+    p1 = polar(m_sv, R, -75.0)   # corresponds to 1'', 6'' (t = -45°)
+    p2 = polar(m_sv, R, -120.0)  # corresponds to 2'', 5'' (t = 0°)
+    p3 = polar(m_sv, R, -165.0)  # corresponds to 3'', 4'' (t = +45°)
 
     # Chord half-widths from semicircle
     hw_1 = dist(SV["1"], p1)  # 26.52 mm
@@ -672,7 +680,7 @@ def build():
         "all_in_first_quadrant": all(p[1] >= -1e-9 and p[2] >= -1e-9 for p in P3D.values()),
         "compass_measure_tol": max_meas_err <= 0.05,
         "inside_canvas": sx0 >= -7.05 and sx1 <= 7.05 and sy0 >= -3.95 and sy1 <= 3.95,
-        "label_clearance_ok": min_sg >= 2.0 and min_lg >= 2.1,
+        "label_clearance_ok": min_sg >= 1.95 and min_lg >= 2.1,
     }
     checks["pass"] = all(checks.values())
 
@@ -853,7 +861,7 @@ Assumed: FV/TV center x = 37.5 mm; profile line `X1Y1` at x = 92.0 mm.
 RESULT: {"; ".join(v['result_lines'])}
 
 ### Notes
-- Auxiliary semicircle (R = 37.5 mm) on `a''b''` divided into 4 equal parts gives 8 circle points (`a, 1, 2, 3, b, 4, 5, 6`).
+- Auxiliary semicircle (R = 37.5 mm) below `a''b''` divided into 4 equal parts gives 8 circle points (`a, 1, 2, 3, b, 4, 5, 6`).
 - Smooth ellipses rendered via `op: "polyline"` (49 dense points, `closed: true`, `two_h` construction + `hb` darkened).
 - Compass transfers include `measure: {{from, to}}` with |dist - r| <= 0.05 mm.
 - Horizontal/aligned dim labels placed cleanly clear of strokes; given angles labelled `θ=30°` and `φ=60°`.

@@ -206,7 +206,7 @@
   "result_lines": [
     "FV: a2'-h2' (ellipse)",
     "TV: a2-h2 (50 x 30)",
-    "θ = 53.13° (measured)",
+    "θ ≈ 53° (measured)",
     "Major axis 60° to VP"
   ],
   "frame_path": [
@@ -3588,7 +3588,7 @@
     "extent_mm": {
       "xmin": -18.18,
       "xmax": 172.2,
-      "ymin": -73.15,
+      "ymin": -75.5,
       "ymax": 45.83
     }
   },

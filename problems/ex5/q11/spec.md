@@ -12,7 +12,7 @@ A square plate of 50 mm side is resting on the HP on one of its corners in such 
 
 Required: front view and top view when the **top view** of diagonal AC passing through corner A in HP makes `30°` with VP (NOT true length — matches `q5_reference.pdf` p. 11).
 
-Dimensioning note: No `dim` op is emitted for side `50 mm` because all four Stage 1 square sides are at ±45°, while `orthoflow_engine/qc.py::check_aligned_dim_labels` enforces strictly horizontal (`0°`) or vertical (`90°`) dim labels. Stage 2 diagonal `a1c1 = 50 mm` and `c2'` height `= 50 mm` are derived consequences of `50√2 · cos(45°) = 50`, so they are not dimensioned as givens. Angles `θ=45°` and `φ=30°` are dimensioned via `angle` ops; side `50 mm` appears in the `Given` card and `P1` step text.
+Dimensioning note: No `dim` op is emitted for side `50 mm` because all four Stage 1 square sides are at ±45°, while `orthoflow_engine/qc.py::check_aligned_dim_labels` enforces strictly horizontal (`0°`) or vertical (`90°`) dim labels. Stage 2 diagonal `a1c1 = 50 mm` and `c2'` height `= 50 mm` are derived consequences of `50√2 · cos(45°) = 50`, so they are not dimensioned as givens. Angles `θ=45°` and `β=30°` are dimensioned via `angle` ops; side `50 mm` appears in the `Given` card and `P1` step text.
 
 Assumed distances (not given in problem statement):
 - Stage 1 corner `d` in front of VP: `10.0` mm (center at `45.36` mm)
@@ -59,12 +59,12 @@ Stage 3 compass radii: c2: R50.0 from a2; b2: R43.3 from a2, R43.3 from c2; d2: 
 | P4 | Stage 2: mark a1' on XY, draw a 45° line. Cut a'b', a'c'. Darken. | a1', p_theta, s2_tilt, s2_arc_b, s2_arc_c, b1'd1', c1', s2_fv, theta |
 | P5 | Drop projectors from stage 2, horizontals from stage 1. Mark a1-d1. | p2_a, p2_bd, p2_c, h12_d, h12_ac, h12_b, a1, b1, c1, d1 |
 | P6 | Join diagonals and edges. Darken rhombus a1b1c1d1. | s2_bd, s2_tv |
-| P7 | Stage 3: from O on XY, draw a 30° line. Mark a2, c2 = a1c1. | O, p_phi, s3_ref, a2, s3_arc_c, c2, phi |
+| P7 | Stage 3: from O on XY, draw a 30° line. Mark a2, c2 = a1c1. | O, p_phi, s3_ref, a2, s3_arc_c, c2, beta |
 | P8 | From a2, c2 cut arcs equal to a1b1 for b2, d2. Darken rhombus. | s3_arc_b_a, s3_arc_b_c, b2, s3_arc_d_a, s3_arc_d_c, d2, s3_bd, s3_tv |
 | P9 | Project up from stage 3, across from stage 2 for a2' to d2'. | p3_a, p3_b, p3_c, p3_d, h23_bd, h23_c, a2', b2', c2', d2' |
 | B7 | Join and darken a2'b2'c2'd2'. Corner a2' lies on XY (HP). | s3_fv |
 
-RESULT: FV: a2'b2'c2'd2'; TV: a2b2c2d2; Plane at θ = 45° to HP; TV diag. a2c2 at φ = 30°
+RESULT: FV: a2'b2'c2'd2'; TV: a2b2c2d2; Plane at θ = 45° to HP; TV diag. a2c2 at β = 30°
 
 ### Layout & QC
 - `scale_units_per_mm_max`: `0.037` | `origin_units`: `[-6.05, -0.05]` | `K = 0.056 / 0.037 = 1.5135`

@@ -121,8 +121,8 @@
   "result_lines": [
     "FV: a2'b2'c2'd2'",
     "TV: a2b2c2d2",
-    "φ ≈ 48.19° (measured)",
-    "α ≈ 48.6° (measured)"
+    "φ ≈ 48° (measured)",
+    "α ≈ 49° (measured)"
   ],
   "frame_path": [
     "B1",
@@ -1160,8 +1160,8 @@
           "radius": 63.0,
           "text": "α",
           "label_at": [
-            192.57,
-            71.96
+            193.32,
+            72.61
           ]
         }
       ]

@@ -65,6 +65,8 @@ from orthoflow_engine import (  # noqa: E402
     validate_route,
     write_beat_timestamps,
 )
+from manim import Rectangle  # noqa: E402
+from orthoflow_engine.qc import is_maskable_faint_stroke  # noqa: E402
 from orthoflow_engine.geometry import register_bundled_fonts  # noqa: E402
 
 register_bundled_fonts()
@@ -329,6 +331,8 @@ class Ex5PlaneScene(Scene):
 
         labels_tracked: list[tuple[str, object]] = []
         strokes_tracked: dict[str, tuple[object, str | None]] = {}
+        stroke_classes: dict[str, str] = {}
+        tight_cell_notes: list[dict[str, object]] = []
         exported_dots: dict[str, object] = {}
         angle_specs: dict[str, dict[str, object]] = {}
         two_h_items: list[str] = []
@@ -417,6 +421,7 @@ class Ex5PlaneScene(Scene):
                 exported_dots, labels_tracked, strokes_tracked,
                 angle_specs, hb_items, two_h_items, [], [],
                 result_box_corner, [], roller.active, _ui_cards_now(), 0.0,
+                tight_cell_notes=tight_cell_notes,
             )
 
         for idx, step in enumerate(steps):
@@ -473,6 +478,7 @@ class Ex5PlaneScene(Scene):
                     if not keep_roller:
                         roller.fade_out(run_time=0.35)
                     strokes_tracked[name] = (line_mob, None)
+                    stroke_classes[name] = cls
                     two_h_items.append(f"{name} ({s_w}, {s_col})")
                     geometry_for_overlap.append(line_mob)
 
@@ -484,6 +490,30 @@ class Ex5PlaneScene(Scene):
                     lbl_pos = mm_pt(float(act["label_at"][0]), float(act["label_at"][1]))
                     dot_mob = make_point_dot(dot_pos, dot_col)
                     lbl_mob = make_text(lbl_str, font_size=int(fs["point_label"])).move_to(lbl_pos)
+                    mask_list = [str(sk) for sk in (act.get("mask_strokes") or [])]
+                    if mask_list:
+                        for sk in mask_list:
+                            if stroke_classes.get(sk) != "two_h" or not is_maskable_faint_stroke(sk):
+                                raise ValueError(
+                                    f"Forbidden masked stroke {sk!r} for label {name!r} "
+                                    f"(class={stroke_classes.get(sk)!r}): only thin 2H construction lines allowed"
+                                )
+                        pad_u = 1.0 * scale
+                        mask_rect = Rectangle(
+                            width=lbl_mob.width + 2.0 * pad_u,
+                            height=lbl_mob.height + 2.0 * pad_u,
+                            stroke_width=0.0,
+                            fill_color=str(col["sheet_bg"]),
+                            fill_opacity=1.0,
+                        ).move_to(lbl_mob.get_center()).set_z_index(int(z_ord["labels"]) - 0.5)
+                        lbl_mob.set_z_index(int(z_ord["labels"]))
+                        self.add(mask_rect)
+                        tight_cell_notes.append({
+                            "label": name,
+                            "tier": 3,
+                            "has_mask": True,
+                            "masked_strokes": mask_list,
+                        })
                     exported_dots[name] = dot_mob
                     reg_label(name, lbl_mob)
                     geometry_for_overlap.append(dot_mob)
@@ -580,8 +610,18 @@ class Ex5PlaneScene(Scene):
                     elif measure is not None:
                         m_p1 = mm_pt(float(measure["from"][0]), float(measure["from"][1]))
                         m_p2 = mm_pt(float(measure["to"][0]), float(measure["to"][1]))
-                        m_ang = math.atan2(float(m_p2[1] - m_p1[1]), float(m_p2[0] - m_p1[0]))
+                        def _hits_card(mob_obj) -> bool:
+                            return any(
+                                cm is not None and bbox_clearance_units(mob_obj, cm) <= 0.0
+                                for _, cm in _ui_cards_now()
+                            )
                         comp = build_compass_at(m_p1, m_p2).set_z_index(int(z_ord["rim_compass"]))
+                        if _hits_card(comp):
+                            comp_flip = build_compass_at(m_p2, m_p1).set_z_index(int(z_ord["rim_compass"]))
+                            if not _hits_card(comp_flip):
+                                m_p1, m_p2 = m_p2, m_p1
+                                comp = comp_flip
+                        m_ang = math.atan2(float(m_p2[1] - m_p1[1]), float(m_p2[0] - m_p1[0]))
                         comp._orthoflow_is_instrument = True  # type: ignore[attr-defined]
                         comp._orthoflow_inst_name = "compass"  # type: ignore[attr-defined]
                         hl = Line(

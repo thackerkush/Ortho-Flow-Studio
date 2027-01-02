@@ -15,7 +15,7 @@
   "given": {
     "side": 50,
     "theta": 45,
-    "phi": 30
+    "beta": 30
   },
   "given_lines": [
     "Square plate, side = 50 mm",
@@ -28,7 +28,7 @@
     "stage2_tv_diagonal_mm": 50.0,
     "stage2_rhombus_side_mm": 43.3,
     "theta": 45,
-    "phi": 30,
+    "beta": 30,
     "bd_height_mm": 25.0,
     "c_height_mm": 50.0,
     "bd_angle_to_vp_deg": 60.0
@@ -152,7 +152,7 @@
     "FV: a2'b2'c2'd2'",
     "TV: a2b2c2d2",
     "Plane at θ = 45° to HP",
-    "TV diag. a2c2 at φ = 30°"
+    "TV diag. a2c2 at β = 30°"
   ],
   "frame_path": [
     "B1",
@@ -982,7 +982,7 @@
         },
         {
           "op": "angle",
-          "name": "phi",
+          "name": "beta",
           "vertex": [
             154.77,
             0.0
@@ -990,7 +990,7 @@
           "start_deg": -30.0,
           "end_deg": 0.0,
           "radius": 24.0,
-          "text": "φ=30°",
+          "text": "β=30°",
           "label_at": [
             187.27,
             -8.25
@@ -1353,7 +1353,7 @@
   },
   "faculty_sheet": {
     "status": "MATCH",
-    "note": "Matches q5_reference.pdf p. 11: Stage 1 square with AC horizontal and BD vertical; Stage 2 FV tilted at θ=45° to XY, rhombus TV with a1c1=50 mm and b1d1=70.71 mm; Stage 3 TV diagonal a2c2 (top view length, NOT true length) inclined at φ=30° below XY, final parallelogram FV a2'b2'c2'd2' with a2' on XY."
+    "note": "Matches q5_reference.pdf p. 11: Stage 1 square with AC horizontal and BD vertical; Stage 2 FV tilted at θ=45° to XY, rhombus TV with a1c1=50 mm and b1d1=70.71 mm; Stage 3 TV diagonal a2c2 (top view length, NOT true length) inclined at β=30° below XY, final parallelogram FV a2'b2'c2'd2' with a2' on XY."
   },
   "tolerance": {
     "mm": 0.1,

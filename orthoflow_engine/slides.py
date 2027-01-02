@@ -9,7 +9,7 @@ import numpy as np
 from manim import DOWN, FadeIn, FadeOut, LEFT, Line, RIGHT, Rectangle, RoundedRectangle, Scene, UP, VGroup, Write
 
 from .geometry import bbox_clearance_units, format_given_summary, format_result_lines, make_text
-from .tokens import beat_hold, load_tokens, paginate_summary_records, summary_page_stop_name
+from .tokens import beat_hold, format_question_label, load_tokens, paginate_summary_records, summary_page_stop_name
 
 
 def build_intro_cards(verified: dict) -> tuple[object, VGroup, VGroup, object]:
@@ -22,7 +22,7 @@ def build_intro_cards(verified: dict) -> tuple[object, VGroup, VGroup, object]:
     z_cards = int(tok["layout"]["scene_z_order"]["cards"])
 
     title_lbl = make_text(
-        f"{verified['exercise']} Q{verified['question']} — {verified.get('title_suffix', 'Projection of Straight Line')}",
+        f"{verified['exercise']} {format_question_label(verified['question'])} — {verified.get('title_suffix', 'Projection of Straight Line')}",
         font_size=int(fs["title"]),
         color=str(col["accent"]),
     ).shift(UP * 2.35).set_z_index(z_cards + 1)
@@ -206,7 +206,7 @@ def play_ending_slides(
 
     for page_i, page_records in enumerate(pages):
         stop_name = summary_page_stop_name(page_i)
-        title_str = f"{verified['exercise']} Q{verified['question']} — CONSTRUCTION STEPS SUMMARY"
+        title_str = f"{verified['exercise']} {format_question_label(verified['question'])} — CONSTRUCTION STEPS SUMMARY"
         if n_pages > 1:
             title_str = f"{title_str} ({page_i + 1}/{n_pages})"
         slide_a_title = make_text(
@@ -287,7 +287,7 @@ def play_ending_slides(
             return
         scene.play(FadeOut(slide_a_group), run_time=0.6)
 
-    slide_b_title = make_text(f"{verified['exercise']} Q{verified['question']} — GIVEN & RESULT", font_size=int(fs["slide_b_title"]), color=str(col["hb"])).move_to(np.array([0.0, 3.05, 0.0]))
+    slide_b_title = make_text(f"{verified['exercise']} {format_question_label(verified['question'])} — GIVEN & RESULT", font_size=int(fs["slide_b_title"]), color=str(col["hb"])).move_to(np.array([0.0, 3.05, 0.0]))
     panel_w, panel_h = float(sb_p["width"]), float(sb_p["height"])
     panel_center = np.array([0.0, float(sb_p["center_y"]), 0.0])
     split_rect = RoundedRectangle(

@@ -77,7 +77,7 @@ Max dot-label edge distance: `8.82 mm` (<= 9.5 mm).
 | P12 | Project up from stage 3 and across from stage 2 for a2' to f2'. | p3_a, p3_b, p3_c, p3_d, p3_e, p3_f, h23_bf, h23_ce, h23_d, a2', b2', c2', d2', e2', f2' |
 | B7 | Join and darken a2'b2'c2'd2'e2'f2'. This is the final front view. | s3_fv |
 
-RESULT: FV: a2'b2'c2'd2'e2'f2'; TV: a2b2c2d2e2f2; β ≈ 35.26° (measured); a2d2 = 51.96 mm
+RESULT: FV: a2'b2'c2'd2'e2'f2'; TV: a2b2c2d2e2f2; β ≈ 35° (measured); a2d2 = 51.96 mm
 
 ### Action schema (draw in list order; compute no geometry)
 - `line` from, to, class (`xy` | `two_h`), tool `roller`.

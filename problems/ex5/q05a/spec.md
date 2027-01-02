@@ -8,7 +8,7 @@ Draw the projections of a rhombus ABCD having diagonals AC=60 mm and BD=40 mm. I
 - Rhombus ABCD, AC = 60, BD = 40 mm
 - Corner A in VP
 - Elevation appears as a square
-- FV of AC at 30° to HP
+- FV of AC at α = 30° to HP
 
 Required: front view, top view, and plane inclination to V.P. (`φ`). Height of diagonal AC above XY is not given; it is assumed as 28 mm. Corner A is in V.P. (zero dimension omitted).
 
@@ -55,13 +55,13 @@ Clearances: min stroke `2.21 mm`, min dot `2.12 mm`, min label `4.22 mm`, max do
 | P5 | Bisect b1'd1' with horizontal a1'c1' = 40 mm. Darken the square. | h12_ac, s2_arc_a, s2_arc_c, a1', c1', s2_ab, s2_bc, s2_cd, s2_da, s2_fv |
 | P6 | Drop projectors from stage 2. From a1, cut true AC = 60 mm to c1. | p2_a, a1, p2_bd, p2_c, s2_arc_ac, c1 |
 | P7 | Join and darken a1c1, mark b1d1, and measure angle φ to XY. | s2_tv_line, s2_tv, b1d1, p_phi, phi |
-| P8 | Stage 3: from a2', draw diagonal a2'c2' = 40 mm at θ=30° to XY. | h23_a, a2', p_theta, s3_diag_ac, s3_arc_c, c2', theta |
+| P8 | Stage 3: from a2', draw diagonal a2'c2' = 40 mm at α=30° to XY. | h23_a, a2', p_theta, s3_diag_ac, s3_arc_c, c2', alpha |
 | P9 | Cut arcs of square side a1'b1' from a2', c2' to get b2' and d2'. | s3_arc_b1, s3_arc_b2, b2', s3_arc_d1, s3_arc_d2, d2' |
 | P10 | Join and darken square a2'b2'c2'd2' with its diagonal b2'd2'. | s3_diag_bd, s3_ab, s3_bc, s3_cd, s3_da, s3_fv |
 | P11 | Project down and across from stage 2 to mark a2, b2, c2 and d2. | h23_bd, h23_c, p3_a, p3_b, p3_d, p3_c, a2, b2, c2, d2 |
 | B7 | Join and darken a2b2c2d2. This is the required top view. | s3_tv |
 
-RESULT: FV: a2'b2'c2'd2'; TV: a2b2c2d2; φ ≈ 48.19° (measured); FV of AC at 30° to HP
+RESULT: FV: a2'b2'c2'd2'; TV: a2b2c2d2; φ ≈ 48° (measured); FV of AC at 30° to HP
 
 ### Action schema (draw in list order; compute no geometry)
 - `line` from, to, class (`xy` | `two_h`), tool `roller`.

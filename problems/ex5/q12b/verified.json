@@ -126,8 +126,8 @@
   "result_lines": [
     "FV: a2'b2'c2'",
     "TV: a2b2c2",
-    "θ = 54.74° (with HP)",
-    "β = 65.37° (TV hyp. to VP)"
+    "θ ≈ 55° (with HP)",
+    "β ≈ 65° (TV hyp. to VP)"
   ],
   "frame_path": [
     "B1",
@@ -1218,8 +1218,8 @@
   "label_stats": {
     "min_stroke_gap_mm": 2.13,
     "min_dot_gap_mm": 2.23,
-    "min_label_gap_mm": 2.89,
-    "max_anchor_dist_mm": 10.59
+    "min_label_gap_mm": 4.64,
+    "max_anchor_dist_mm": 6.93
   },
   "checks": {
     "side_ab_50": true,

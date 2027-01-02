@@ -693,7 +693,7 @@ def build():
         "result_lines": [
             "FV: a2'b2'c2'd2'e2'",
             "TV: a2b2c2d2e2",
-            f"θ ≈ {th:.2f}° (measured)",
+            f"θ ≈ {round(th)}° (measured)",
             f"AB in HP, {PHI}° to VP",
             f"D = {Z_FARTHEST} mm above HP",
         ],

@@ -8,7 +8,7 @@ A regular hexagonal plane figure of side 25 mm, has a corner in the VP such that
 - Hexagon, side = 25 mm
 - Corner A in VP
 - Plane at φ = 30° to VP
-- FV diag AD at θ = 40° to HP
+- FV diag AD at α = 40° to HP
 
 Required: front view and top view. Corner A lies in VP (distance from VP = 0 mm, no zero dimension shown).
 Initial height of diagonal a'd' above XY is assumed at 32 mm so the hexagon clears XY cleanly.
@@ -77,7 +77,7 @@ Max dot-label edge distance: `8.45 mm` (<= 9.5 mm).
 | P5 | Stage 2: draw a 30° line below XY from a1. Cut stage 1 distances. | a1, p_phi, s2_ref, s2_arc_bf, b1f1, s2_arc_ce, c1e1, s2_arc_d, d1, s2_tv, phi |
 | P6 | Project up from stage 2 and across from stage 1 to mark a1' to f1'. | p2_a, p2_bf, p2_ce, p2_d, h12_fe, h12_ad, h12_bc, a1', b1', c1', d1', e1', f1' |
 | P7 | Join and darken a1'b1'c1'd1'e1'f1'. Diagonal a1'd1' = 43.30 mm. | s2_diag, s2_fv |
-| P8 | Stage 3: draw 40° line from O on XY. Cut a1'd1' from a2' to get d2'. | O, p_theta, s3_line, a2', s3_arc_d, d2', theta |
+| P8 | Stage 3: draw 40° line from O on XY. Cut a1'd1' from a2' to get d2'. | O, p_theta, s3_line, a2', s3_arc_d, d2', alpha |
 | P9 | From a2' and d2', cut arcs from stage 2 FV to mark b2', c2', e2', f2'. | s3_arc_b_a, s3_arc_f_a, s3_arc_c_d, s3_arc_e_d, s3_arc_c_a, s3_arc_e_a, s3_arc_b_d, s3_arc_f_d, b2', c2', e2', f2' |
 | P10 | Join and darken a2'b2'c2'd2'e2'f2'. This is the final front view. | s3_fv |
 | P11 | Project down from stage 3 and across from stage 2 to get a2 to f2. | p3_a, p3_b, p3_c, p3_d, p3_e, p3_f, h23_bf, h23_ce, h23_d, a2, b2, c2, d2, e2, f2 |

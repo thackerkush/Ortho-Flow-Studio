@@ -76,8 +76,11 @@ def line(name, a, b, cls="two_h", tool="roller"):
     return {"op": "line", "name": name, "from": R2(a), "to": R2(b), "class": cls, "tool": tool}
 
 
-def dot(name, at):
-    return {"op": "dot", "name": name, "label": name, "at": R2(at), "color": COL[name[0]]}
+def dot(name, at, mask_strokes=None):
+    d = {"op": "dot", "name": name, "label": name, "at": R2(at), "color": COL[name[0]]}
+    if mask_strokes:
+        d["mask_strokes"] = list(mask_strokes)
+    return d
 
 
 def arc(name, c, r, mid, half=7.0, measure=None, keep_open=False):
@@ -199,7 +202,7 @@ def label_dims_mm(text, kind, K):
     if kind == "angle":
         if len(text) == 1:
             return 2.6 * K, 3.4 * K
-        if text.startswith("θ"):
+        if text.startswith(("θ", "α")):
             return 8.9 * K, 2.7 * K
         return 9.3 * K, 3.2 * K
     raise ValueError(kind)
@@ -700,7 +703,7 @@ def build_q03(part: str):
                 dot("a2'", F3["a"]),
                 arc("s3_arc_d", F3["a"], app_diag, theta, measure=(F2["a"], F2["d"])),
                 dot("d2'", F3["d"]),
-                angle("theta", O, 0, theta, 10.0, "θ=40°"),
+                angle("alpha", O, 0, theta, 10.0, "α=40°"),
             ],
         ))
         p_transfer_id, p_darken_fv_id, p_proj_tv_id = "P9", "P10", "P11"
@@ -719,7 +722,7 @@ def build_q03(part: str):
             "Stage 3: draw true diagonal 50 mm at 40° to HP and Locus of d2'.",
             [
                 line("s3_href", [F3["a"][0] - 5.0, F3["a"][1]], [F3["a"][0] + 44.0, F3["a"][1]]),
-                dot("a2'", F3["a"]),
+                dot("a2'", F3["a"], mask_strokes=["p3_a", "p3_f"]),
                 protractor("p_theta", F3["a"], 0, theta),
                 line("s3_true_diag", F3["a"], d_true),
                 arc("s3_arc_true", F3["a"], diag, theta, measure=(F1["a"], F1["d"])),
@@ -784,7 +787,7 @@ def build_q03(part: str):
             line("h23_ce", T2["c"], [h_xmax, T2["c"][1]]),
             line("h23_d", T2["d"], [h_xmax, T2["d"][1]]),
         ] + [
-            dot(f"{k}2", T3[k]) for k in "abcdef"
+            dot(f"{k}2", T3[k], mask_strokes=["p3_a", "p3_f"] if (part == "b" and k == "a") else None) for k in "abcdef"
         ],
     ))
 
@@ -854,20 +857,20 @@ def build_q03(part: str):
     pid = f"ex5_{tag}"
     q_label = f"3({part})"
     if part == "a":
-        given = {"side": 25, "phi": 30, "theta": 40}
-        given_lines = ["Hexagon, side = 25 mm", "Corner A in VP", "Plane at φ = 30° to VP", "FV diag AD at θ = 40° to HP"]
-        derived = {"phi": 30, "theta": 40, "apparent_diagonal_mm": round(app_diag, 2)}
+        given = {"side": 25, "phi": 30, "alpha": 40}
+        given_lines = ["Hexagon, side = 25 mm", "Corner A in VP", "Plane at φ = 30° to VP", "FV diag AD at α = 40° to HP"]
+        derived = {"phi": 30, "alpha": 40, "apparent_diagonal_mm": round(app_diag, 2)}
         result_lines = ["FV: a2'b2'c2'd2'e2'f2'", "TV: a2b2c2d2e2f2", "a1'd1' = 43.30 mm", "FV AD at 40° to HP"]
         sheet_note = (
             "Method and shape match page 3(a) of q5_reference.pdf. "
-            "Note on comparison note 'Q3b FV diagonal 47.9': 47.92° (≈ 47.9°) is the apparent angle α in Q3(b), "
+            "Note on comparison note 'Q3b FV diagonal 47.9': 47.92° (≈ 48°) is the apparent angle α in Q3(b), "
             "not a diagonal length (the apparent FV diagonal length in both (a) and (b) is 50*cos(30°) = 43.30 mm)."
         )
     else:
         given = {"side": 25, "phi": 30, "theta": 40}
         given_lines = ["Hexagon, side = 25 mm", "Corner A in VP", "Plane at φ = 30° to VP", "True diag AD at θ = 40° to HP"]
         derived = {"phi": 30, "theta": 40, "alpha": round(alpha_deg, 2), "apparent_diagonal_mm": round(app_diag, 2)}
-        result_lines = ["FV: a2'b2'c2'd2'e2'f2'", "TV: a2b2c2d2e2f2", f"α ≈ {alpha_deg:.1f}° (measured)", "a2'd2' = 43.30 mm"]
+        result_lines = ["FV: a2'b2'c2'd2'e2'f2'", "TV: a2b2c2d2e2f2", f"α ≈ {alpha_deg:.0f}° (measured)", "a2'd2' = 43.30 mm"]
         sheet_note = (
             "Method and shape match page 3(b) of q5_reference.pdf (true-length rotation with Locus of d2'). "
             "Note on comparison note 'Q3b FV diagonal 47.9': analytically "

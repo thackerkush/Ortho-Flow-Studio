@@ -177,7 +177,7 @@
   "result_lines": [
     "FV: a2'b2'c2'd2'e2'f2'",
     "TV: a2b2c2d2e2f2",
-    "β ≈ 35.26° (measured)",
+    "β ≈ 35° (measured)",
     "a2d2 = 51.96 mm"
   ],
   "frame_path": [
@@ -1853,6 +1853,10 @@
             22.5
           ],
           "color": "#D81B60",
+          "mask_strokes": [
+            "h23_ce",
+            "h23_d"
+          ],
           "label_at": [
             190.32,
             26.25

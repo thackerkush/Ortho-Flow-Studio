@@ -677,7 +677,7 @@ def build():
             "FV: a2'b2'c2'd2'e2'",
             "TV: a2b2c2d2e2",
             "CD || HP & VP; A in HP",
-            f"Plane {theta:.2f}° to HP",
+            f"Plane ≈{theta:.0f}° to HP",
         ],
         "frame_path": [sid for sid, _, _ in steps],
         "steps": [{"id": sid, "actions": al} for sid, _, al in steps],

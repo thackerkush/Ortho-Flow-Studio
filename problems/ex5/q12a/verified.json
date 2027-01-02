@@ -19,7 +19,7 @@
       60,
       90
     ],
-    "phi": 40
+    "beta": 40
   },
   "given_lines": [
     "30°-60° set-square, AB = 50 mm",
@@ -33,7 +33,7 @@
     "tv_hypotenuse_mm": 70.71,
     "c_height_mm": 70.71,
     "theta": 54.74,
-    "phi": 40
+    "beta": 40
   },
   "assumed": {
     "stage1_a_front_of_vp_mm": 16.0,
@@ -126,7 +126,7 @@
   "result_lines": [
     "FV: a2'b2'c2'",
     "TV: a2b2c2",
-    "θ = 54.74° (with HP)",
+    "θ ≈ 55° (with HP)",
     "TV hyp. a2c2 at 40° to VP"
   ],
   "frame_path": [
@@ -843,7 +843,7 @@
         },
         {
           "op": "angle",
-          "name": "phi",
+          "name": "beta",
           "vertex": [
             170.93,
             0.0
@@ -851,7 +851,7 @@
           "start_deg": -40.0,
           "end_deg": 0.0,
           "radius": 32.0,
-          "text": "φ=40°",
+          "text": "β=40°",
           "label_at": [
             210.14,
             -15.05
@@ -1116,7 +1116,7 @@
   },
   "faculty_sheet": {
     "status": "MATCH",
-    "note": "Matches q5_reference.pdf p.12(a): Stage 1 right triangle ab=50, bc=86.60, ac=100; Stage 2 isosceles right TV a1b1=b1c1=50 mm (note: a1c1=b1c1 is impossible with ab perp to VP and right angle at B), TV hyp a1c1=70.71 mm, θ=54.74°; Stage 3(a) TV hyp a2c2 at φ=40° to VP."
+    "note": "Matches q5_reference.pdf p.12(a): Stage 1 right triangle ab=50, bc=86.60, ac=100; Stage 2 isosceles right TV a1b1=b1c1=50 mm (note: a1c1=b1c1 is impossible with ab perp to VP and right angle at B), TV hyp a1c1=70.71 mm, θ=54.74°; Stage 3(a) TV hyp a2c2 at β=40° to VP."
   },
   "tolerance": {
     "mm": 0.1,

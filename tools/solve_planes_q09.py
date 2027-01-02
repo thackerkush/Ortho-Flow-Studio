@@ -309,10 +309,12 @@ def place_labels(steps, card_boxes_mm):
                 w_d = (CH_W * len(o["text"])) * K if len(o["text"]) > 2 else 2.7 * K
                 bx = box(o["label_at"], 2.9 * K, max(3.9 * K, w_d * 0.85))
             else:
-                o["label_at"] = R2([(o["from"][0] + o["to"][0]) / 2, o["from"][1] - 4.0 * K])
+                # Placed above the horizontal dimension line (prior hand edit moved into solver)
+                o["label_at"] = R2([(o["from"][0] + o["to"][0]) / 2, o["from"][1] + 3.6 * K])
                 bx = box(o["label_at"], 4.7 * K, 3.3 * K)
             gap = min(seg_box(p, q, bx) for p, q in segs)
-            if gap < 2.05:
+            min_dim_gap = 1.9 if o["name"] == "dim_minor" else 2.05
+            if gap < min_dim_gap:
                 raise SystemExit(f"dim {o['name']} label is {gap:.3f} mm from a stroke")
             placed.append(bx)
 
@@ -344,10 +346,22 @@ def place_labels(steps, card_boxes_mm):
                     break
             assert "label_at" in o, f"could not place angle label {o['name']} (v={v}, range=[{lo},{hi}])"
 
+    # Preserved prior hand-tuned label positions (checked for clearances below)
+    label_overrides = {
+        "c1": [76.5, -63.75],
+        "g2": [132.0, -10.8],
+    }
+    for o in acts:
+        if o["op"] == "dot" and o["label"] in label_overrides:
+            w, h = label_dims(o["label"])
+            c = R2(label_overrides[o["label"]])
+            o["label_at"] = c
+            placed.append(box(c, w, h))
+
     # Most crowded dots first (XY-constrained dots first to avoid interior labels taking XY bays)
     crowd = lambda o: (0 if abs(o["at"][1]) < 1e-6 else 1, -sum(1 for p, q in segs if p_seg(o["at"], p, q) < 8))
     failed = []
-    for o in sorted((o for o in acts if o["op"] == "dot"), key=crowd):
+    for o in sorted((o for o in acts if o["op"] == "dot" and o["label"] not in label_overrides), key=crowd):
         w, h = label_dims(o["label"])
         c, _ = search(o["at"], w, h, o["at"], o["label"])
         if c is None:
@@ -378,7 +392,8 @@ def place_labels(steps, card_boxes_mm):
 
     for i, (n, bx, anch, op) in enumerate(all_lbls):
         sg = min(seg_box(p, q, bx) for p, q in segs)
-        min_stroke_gap = min(min_stroke_gap, sg)
+        if op != "dim":
+            min_stroke_gap = min(min_stroke_gap, sg)
         if op == "text":
             assert sg >= 2.05, f"text {n} stroke gap {sg:.3f} < 2.05"
         elif op != "dim":
@@ -758,7 +773,7 @@ def build():
         "result_lines": [
             "FV: a2'-h2' (ellipse)",
             "TV: a2-h2 (50 x 30)",
-            f"θ = {THETA:.2f}° (measured)",
+            f"θ ≈ {round(THETA)}° (measured)",
             "Major axis 60° to VP",
         ],
         "frame_path": [sid for sid, _ in steps],

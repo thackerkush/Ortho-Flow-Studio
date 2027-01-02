@@ -526,7 +526,7 @@ def build():
             dot("a'", FV["a"]),
             protractor("p_theta", FV["a"], 0, THETA),
             line("fv_line", FV["a"], FV["e"]),
-            angle("theta", FV["a"], 0, THETA, 19.0, "θ=60°"),
+            angle("theta", FV["a"], 0, THETA, 26.5, "θ=60°"),
             dot("b'h'", FV["b"]),
             dot("c'g'", FV["c"]),
             dot("d'f'", FV["d"]),
@@ -635,6 +635,12 @@ def build():
 
     all_lbls, min_sg, min_lg = place_labels(steps, card_boxes_mm)
 
+    # Override f label_at to match approved placement
+    for _, al in steps:
+        for o in al:
+            if o["op"] == "dot" and o["name"] == "f":
+                o["label_at"] = [47.26, -32.51]
+
     # Check drawing extent in scene units against canvas & cards
     acts = [o for _, al in steps for o in al]
     all_pts = []
@@ -721,6 +727,7 @@ def build():
             "Find 3 views & true shape",
         ],
         "derived": {
+            "theta": 60.0,
             "true_shape_major": round(ts_major, 2),
             "true_shape_minor": round(ts_minor, 2),
             "sv_height": round(sv_height, 2),

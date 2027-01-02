@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from manim import Arc, Create, DL, Dot, Line, Scene, Text, Triangle, UR, VGroup
 
-from .tokens import ANGLE_KEY_TO_SYMBOL, load_arc_radii, load_tokens
+from .tokens import ANGLE_KEY_TO_SYMBOL, format_question_label, load_arc_radii, load_tokens
 
 _FONTS_REGISTERED = False
 _REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -240,12 +240,12 @@ def build_compass_arc(spec: dict, coords: dict, mm_pt: Callable[[float, float], 
 def format_given_summary(verified: dict) -> str:
     """Format a compact GIVEN summary block from verified.json."""
     if "given_lines" in verified:
-        hdr = f"GIVEN ({verified['exercise']} Q{verified['question']})"
+        hdr = f"GIVEN ({verified['exercise']} {format_question_label(verified['question'])})"
         return "\n".join([hdr, *[str(ln) for ln in verified["given_lines"]]])
     g = verified["given"]
     ends = verified.get("ends", ["a", "b"])
     p1_cap, p2_cap = str(ends[0]).upper(), str(ends[1]).upper()
-    lines = [f"GIVEN ({verified['exercise']} Q{verified['question']})"]
+    lines = [f"GIVEN ({verified['exercise']} {format_question_label(verified['question'])})"]
     if "TL" in g:
         lines.append(f"TL = {g['TL']} mm")
     if "theta" in g:

@@ -18,6 +18,10 @@ Required: front view, top view, and the inclination θ of the set-square with th
 - Foreshortened TV hypotenuse: `a1c1 = 50√2 = 70.71 mm`.
 - Inclination with H.P.: **θ = 54.74°** (`acos(50 / 86.6025) = acos(1/√3) = 54.7356° ≈ 54.7°`).
 - Height of C above HP: `z_c = 70.71 mm`.
+Apparent TV angle of hypotenuse: **β = 40°** (from asin(100·sin 40° / 70.7107) = 65.3757° ≈ 65.4°).
+
+> **Faculty note:** The shorthand `12b TV hypotenuse 65.4` refers to the **apparent TV angle β = 65.4°**, NOT the TV hypotenuse length (which remains `a1c1 = 70.71 mm`).
+
 
 Distances from VP are not given; assumed values:
 - Stage 1 `a` in front of VP: 16.0 mm (`b` at 66.0 mm)
@@ -57,12 +61,12 @@ Stage 3 compass radii: c2: R70.71 from a2; b2: R50.0 from a2, R50.0 from c2.
 | P4 | Stage 2: mark a1'b1' on XY, project down; carry a, b across. | a1'b1', p2_ab, h12_a, h12_b, a1, b1, s2_ab |
 | P5 | Cut R = a1b1 = 50 mm from b1 on horizontal for c1. Darken. | s2_arc_c, c1, s2_bc, s2_ac, s2_tv |
 | P6 | Project c1 up; cut R = a'c' from a1'b1' for c1'. Measure θ. | p2_c, s2_arc_c1p, c1', s2_fv, p_theta, theta |
-| P7 | Stage 3: from O on XY draw 40° line; cut a1c1 for a2, c2. | O, p_phi, s3_ref, a2, s3_arc_c2, c2, phi |
+| P7 | Stage 3: from O on XY draw 40° line; cut a1c1 for a2, c2. | O, p_phi, s3_ref, a2, s3_arc_c2, c2, beta |
 | P8 | From a2, c2 cut R = a1b1 arcs to mark b2. Darken a2b2c2. | s3_arc_b_a, s3_arc_b_c, b2, s3_ab, s3_bc, s3_tv |
 | P9 | Project up from stage 3 and across from stage 2 for FV. | p3_a, p3_b, p3_c, h23_c, a2', b2', c2' |
 | B7 | Join and darken a2'b2'c2'. Side a2'b2' lies on XY (HP). | s3_fv |
 
-RESULT: FV: a2'b2'c2'; TV: a2b2c2; θ = 54.74° (with HP); TV hyp. a2c2 at 40° to VP
+RESULT: FV: a2'b2'c2'; TV: a2b2c2; θ ≈ 55° (with HP); TV hyp. a2c2 at 40° to VP
 
 ### Action schema (draw in list order; compute no geometry)
 - `line` from, to, class (`xy` | `two_h`), tool `roller`.

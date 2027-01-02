@@ -456,7 +456,7 @@ def build(qtext):
             dot("a'", F1["a"]),
             protractor("p_theta", F1["a"], 0, theta),
             line("s1_fv_ray", F1["a"], polar(F1["a"], r_d + 6.0, theta)),
-            angle("theta", F1["a"], 0, theta, 8.0, "θ=45°"),
+            angle("theta", F1["a"], 0, theta, 18.0, "θ=45°"),
         ],
     ))
 
@@ -523,6 +523,12 @@ def build(qtext):
 
     coords = {o["name"]: o["at"] for _, _, al in steps for o in al if o["op"] == "dot"}
     lbl_stats = place_labels(steps)
+
+    # Override theta label_at to match approved placement
+    for _, _, al in steps:
+        for o in al:
+            if o["op"] == "angle" and o["name"] == "theta":
+                o["label_at"] = [28.75, 5.5]
     oob, card_hits = check_bounds_and_cards(steps)
 
     # Independent 3D verification (surface perpendicular to VP at 45 deg to HP, corner A on HP)
@@ -587,6 +593,7 @@ def build(qtext):
             "Corner A on HP",
         ],
         "derived": {
+            "theta": 45.0,
             "tv_width_across_corners_mm": round(2.0 * side, 2),
             "tv_height_across_flats_mm": round(2.0 * half_flat, 2),
             "true_shape_length_a1d1_mm": round(expected_width, 2),

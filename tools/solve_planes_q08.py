@@ -676,7 +676,7 @@ def build(qtext):
         "result_lines": [
             "FV: a2'b2'c2'd2'",
             "TV: a2b2c2d2",
-            "Angle with HP: θ = 45.0°",
+            "Angle with HP: θ ≈ 45°",
             "BD || HP, 45° to VP",
         ],
         "frame_path": [i for i, _, _ in steps],

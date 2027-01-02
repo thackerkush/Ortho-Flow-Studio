@@ -67,7 +67,7 @@ Stage 3 compass radii: c2_tl: R100.0 from a2; c2: R70.71 from a2; b2: R50.0 from
 | P11 | Project up from stage 3 and across from stage 2 for FV. | p3_a, p3_b, p3_c, h23_c, a2', b2', c2' |
 | B7 | Join and darken a2'b2'c2'. Side a2'b2' lies on XY (HP). | s3_fv |
 
-RESULT: FV: a2'b2'c2'; TV: a2b2c2; θ = 54.74° (with HP); β = 65.37° (TV hyp. to VP)
+RESULT: FV: a2'b2'c2'; TV: a2b2c2; θ ≈ 55° (with HP); β ≈ 65° (TV hyp. to VP)
 
 ### Action schema (draw in list order; compute no geometry)
 - `line` from, to, class (`xy` | `two_h`), tool `roller`.

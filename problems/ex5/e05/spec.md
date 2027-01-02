@@ -21,9 +21,9 @@ Assumed: FV/TV center x = 37.5 mm; profile line `X1Y1` at x = 92.0 mm.
 | O | 92.0 | 0.0 |
 | a'' | 156.95 | 0.0 |
 | b'' | 92.0 | 37.5 |
-| p1 | 160.7 | 28.46 |
-| p2 | 143.23 | 51.23 |
-| p3 | 114.77 | 54.97 |
+| p1 | 134.18 | -17.47 |
+| p2 | 105.73 | -13.73 |
+| p3 | 88.25 | 9.04 |
 | 1''6'' | 147.44 | 5.49 |
 | 2''5'' | 124.48 | 18.75 |
 | 3''4'' | 101.51 | 32.01 |
@@ -60,7 +60,7 @@ Assumed: FV/TV center x = 37.5 mm; profile line `X1Y1` at x = 92.0 mm.
 RESULT: SV: a''b'' edge = 75 mm; FV: ellipse 75 × 37.5 mm; TV: ellipse 75 × 64.95 mm; A in HP, B in VP (θ+φ=90°)
 
 ### Notes
-- Auxiliary semicircle (R = 37.5 mm) on `a''b''` divided into 4 equal parts gives 8 circle points (`a, 1, 2, 3, b, 4, 5, 6`).
+- Auxiliary semicircle (R = 37.5 mm) below `a''b''` divided into 4 equal parts gives 8 circle points (`a, 1, 2, 3, b, 4, 5, 6`).
 - Smooth ellipses rendered via `op: "polyline"` (49 dense points, `closed: true`, `two_h` construction + `hb` darkened).
 - Compass transfers include `measure: {from, to}` with |dist - r| <= 0.05 mm.
 - Horizontal/aligned dim labels placed cleanly clear of strokes; given angles labelled `θ=30°` and `φ=60°`.

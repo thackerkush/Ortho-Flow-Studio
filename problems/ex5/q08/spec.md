@@ -63,7 +63,7 @@ Stage 3 compass radii: c2: R40.0 from a2; b2: R34.64 from a2, R34.64 from c2; d2
 | P9 | Project up from stage 3 and across from stage 2 for a2' to d2'. | p3_a, p3_b, p3_c, p3_d, h23_bd, h23_c, a2', b2', c2', d2' |
 | B7 | Join and darken a2'b2'c2'd2'. Corner a2' lies on XY (ground). | s3_fv |
 
-RESULT: FV: a2'b2'c2'd2'; TV: a2b2c2d2; Angle with HP: θ = 45.0°; BD || HP, 45° to VP
+RESULT: FV: a2'b2'c2'd2'; TV: a2b2c2d2; Angle with HP: θ ≈ 45°; BD || HP, 45° to VP
 
 ### Layout
 - `scale_units_per_mm_max`: 0.045
