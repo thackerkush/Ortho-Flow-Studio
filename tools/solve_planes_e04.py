@@ -16,8 +16,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "problems" / "ex5" / "e04"
 
 # Layout parameters (tuned to keep >=0.2u clear of GIVEN/STEP/RESULT cards and canvas edges)
-SCALE = 0.040
-ORIGIN = [-5.50, -0.10]
+SCALE = 0.036
+ORIGIN = [-3.65, -0.10]
 K = 0.056 / SCALE
 
 COL = {
