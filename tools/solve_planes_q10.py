@@ -18,7 +18,7 @@ SYLLABUS = ROOT / "docs" / "102es_syllabus_rules.txt"
 
 # Layout parameters (tuned to keep clear of GIVEN/STEP/RESULT cards and canvas edges)
 SCALE = 0.039
-ORIGIN = [-3.05, -0.70]
+ORIGIN = [-3.05, -1.35]
 K = 0.056 / SCALE
 
 COL = {

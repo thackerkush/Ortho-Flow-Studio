@@ -831,8 +831,8 @@
           ],
           "color": "#D81B60",
           "label_at": [
-            199.78,
-            47.54
+            194.61,
+            58.61
           ]
         },
         {
@@ -1071,7 +1071,7 @@
     "scale_units_per_mm_max": 0.039,
     "origin_units": [
       -3.05,
-      -0.7
+      -1.35
     ],
     "extent_mm": {
       "xmin": -18.0,
@@ -1092,7 +1092,7 @@
     "min_stroke_gap_mm": 2.12,
     "min_dot_gap_mm": 2.1,
     "min_label_gap_mm": 2.34,
-    "max_anchor_dist_mm": 6.13,
+    "max_anchor_dist_mm": 6.24,
     "max_angle_arc_dist_mm": 9.0
   },
   "checks": {

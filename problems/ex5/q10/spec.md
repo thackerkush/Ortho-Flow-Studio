@@ -65,8 +65,8 @@ RESULT: FV: a2'b2'c2'; TV: a2b2c2; AC in VP, 30° to HP; Plane at 45° to VP
 
 ### Layout
 - `scale_units_per_mm_max`: 0.039
-- `origin_units`: [-3.05, -0.7]
-- Label clearance stats: {'min_stroke_gap_mm': 2.12, 'min_dot_gap_mm': 2.1, 'min_label_gap_mm': 2.34, 'max_anchor_dist_mm': 6.13, 'max_angle_arc_dist_mm': 9.0}
+- `origin_units`: [-3.05, -1.35]
+- Label clearance stats: {'min_stroke_gap_mm': 2.12, 'min_dot_gap_mm': 2.1, 'min_label_gap_mm': 2.34, 'max_anchor_dist_mm': 6.24, 'max_angle_arc_dist_mm': 9.0}
 
 ### Action schema (draw in list order; compute no geometry)
 - `line` from, to, class (`xy` | `two_h`), tool `roller`.
