@@ -1068,7 +1068,8 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
         (d / "verified.json").write_bytes((json.dumps(v, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
         (d / "spec.md").write_bytes(spec(v, st).encode("utf-8"))
-        plot(v, d / "ref.png")
+        if "--no-png" not in sys.argv:
+            plot(v, d / "ref.png")
         step_entries[v["tag"]] = st
         index_entries.append({
             "id": v["id"],

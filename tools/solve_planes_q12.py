@@ -1160,7 +1160,8 @@ def main():
         out_dir = ROOT / "problems" / "ex5" / tag
         dump(out_dir / "verified.json", v)
         (out_dir / "spec.md").write_bytes(spec_md(v, st).encode("utf-8"))
-        plot(v, out_dir / "ref.png", tag)
+        if "--no-png" not in sys.argv:
+            plot(v, out_dir / "ref.png", tag)
         step_entries[tag] = st
         index_entries.append({
             "id": v["id"],

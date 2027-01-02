@@ -420,17 +420,10 @@ def main():
                         "qc_pass": v["checks"]["pass"], "faculty_sheet": v["faculty_sheet"]["status"]}
         bad += not v["checks"]["pass"]
         print(v["id"], v["checks"])
-    def _idx_sort_key(e):
-        q = str(e.get("question", ""))
-        import re as _re
-        m_q = _re.match(r"^(\d+)([ab]?|\([ab]\))?$", q)
-        if m_q:
-            return (0, int(m_q.group(1)), m_q.group(2) or "", e.get("id", ""))
-        m_e = _re.match(r"^(?:extra\s*|e)0*(\d+)$", q, _re.IGNORECASE)
-        if m_e:
-            return (1, int(m_e.group(1)), "", e.get("id", ""))
-        return (2, 0, q, e.get("id", ""))
-    dump(ip, sorted(idx.values(), key=_idx_sort_key)); dump(sp, db, 1)
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from orthoflow_engine.tokens import ex5_index_sort_key
+    dump(ip, sorted(idx.values(), key=ex5_index_sort_key)); dump(sp, db, 1)
     return 1 if bad else 0
 
 if __name__ == "__main__":

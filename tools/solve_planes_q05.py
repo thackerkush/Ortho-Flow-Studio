@@ -1013,7 +1013,8 @@ def main():
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "verified.json").write_bytes((json.dumps(v, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
         (out_dir / "spec.md").write_bytes(make_spec(v, st, clr, sbox).encode("utf-8"))
-        plot(v, out_dir / "ref.png")
+        if "--no-png" not in sys.argv:
+            plot(v, out_dir / "ref.png")
         steps_out[v["tag"]] = st
         index_out.append({
             "id": v["id"],

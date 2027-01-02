@@ -244,9 +244,9 @@ def place_labels(steps):
                 ed = p_box(anchor, bx)
                 if ed > 9.5:
                     continue
-                cands.append((ed, c, bx))
-        cands.sort(key=lambda item: item[0])
-        for _, c, bx in cands:
+                cands.append((ed, r_half, t, c, bx))
+        cands.sort(key=lambda item: (round(item[0], 6), item[1], item[2]))
+        for _, _, _, c, bx in cands:
             if ok(bx, c, anchor):
                 placed.append((label, bx, anchor, False))
                 return R2(c)
@@ -867,7 +867,8 @@ def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / "verified.json").write_bytes((json.dumps(v, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     (OUT_DIR / "spec.md").write_bytes(spec_md(v, st).encode("utf-8"))
-    plot(v, OUT_DIR / "ref.png")
+    if "--no-png" not in sys.argv:
+        plot(v, OUT_DIR / "ref.png")
 
     print("label_stats:", json.dumps(v["label_stats"], indent=2))
     print("oob:", oob)

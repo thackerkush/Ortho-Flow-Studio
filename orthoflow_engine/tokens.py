@@ -207,3 +207,19 @@ def fitted_roller_length_mm(line_len_mm: float) -> float:
     """Fitted roller length: max(60, ceil((line_len + 14) / 10) * 10) mm."""
     raw = math.ceil((float(line_len_mm) + 14.0 - 1e-9) / 10.0) * 10
     return float(max(60, int(raw)))
+
+
+def ex5_index_sort_key(entry: dict[str, Any]) -> tuple[int, int, str, str]:
+    """Canonical sort key for problems/ex5/_index.json regardless of solver run order."""
+    import re as _re
+
+    q = str(entry.get("question", "")).strip()
+    eid = str(entry.get("id", ""))
+    m_q = _re.match(r"^(\d+)([ab]?|\([ab]\))?$", q)
+    if m_q:
+        part = (m_q.group(2) or "").strip("()").lower()
+        return (0, int(m_q.group(1)), part, eid)
+    m_e = _re.match(r"^(?:extra\s*|e)0*(\d+)$", q, _re.IGNORECASE)
+    if m_e:
+        return (1, int(m_e.group(1)), "", eid)
+    return (2, 0, q, eid)

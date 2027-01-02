@@ -123,6 +123,7 @@ def copy_include_path(repo_root: Path, raw_path: str, stage_root: Path, include_
             rel = Path("external") / f.name
         reason = is_forbidden_include(rel, include_video)
         if reason:
+            print(f"WARNING: --include skipped {rel}: {reason}", file=sys.stderr)
             continue
         if f.suffix.lower() in VIDEO_EXTS and f.stat().st_size > MAX_VIDEO_BYTES:
             raise RuntimeError(f"Included video exceeds 20 MB limit ({f.stat().st_size} bytes): {rel}")

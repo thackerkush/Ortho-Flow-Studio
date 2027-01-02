@@ -899,7 +899,8 @@ def main():
     rp = out_dir / "ref.png"
     vj.write_bytes((json.dumps(v, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     write_spec(v, sm)
-    plot(v, rp)
+    if "--no-png" not in sys.argv:
+        plot(v, rp)
 
     print("WROTE:", vj, sm, rp, sep="\n  ")
     print("CHECKS:", json.dumps(v["checks"], indent=2))

@@ -830,7 +830,8 @@ def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / "verified.json").write_bytes((json.dumps(v, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     (OUT_DIR / "spec.md").write_bytes(spec_md(v, st).encode("utf-8"))
-    plot(v, OUT_DIR / "ref.png")
+    if "--no-png" not in sys.argv:
+        plot(v, OUT_DIR / "ref.png")
 
     print("ID:", v["id"])
     print("Checks:", json.dumps(v["checks"], indent=2))

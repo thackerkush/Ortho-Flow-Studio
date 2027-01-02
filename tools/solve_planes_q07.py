@@ -838,7 +838,8 @@ def main() -> int:
 
     (OUT_DIR / "verified.json").write_bytes((json.dumps(v, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     (OUT_DIR / "spec.md").write_bytes(spec_md(v, st).encode("utf-8"))
-    plot(v, OUT_DIR / "ref.png")
+    if "--no-png" not in sys.argv:
+        plot(v, OUT_DIR / "ref.png")
 
     index_entry = {
         "id": v["id"],

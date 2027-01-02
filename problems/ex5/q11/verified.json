@@ -501,7 +501,7 @@
           ],
           "color": "#16A34A",
           "label_at": [
-            -5.3,
+            5.3,
             5.3
           ]
         },
@@ -516,7 +516,7 @@
           "color": "#0284C7",
           "label_at": [
             43.59,
-            -4.75
+            4.75
           ]
         },
         {
@@ -530,7 +530,7 @@
           "color": "#D81B60",
           "label_at": [
             65.41,
-            -5.3
+            5.3
           ]
         },
         {
@@ -839,7 +839,7 @@
           ],
           "color": "#D97706",
           "label_at": [
-            106.04,
+            119.96,
             -5.12
           ]
         }
@@ -1363,7 +1363,7 @@
     "min_stroke_gap_mm": 2.1,
     "xy_min_gap_mm": 4.272,
     "min_dot_gap_mm": 2.102,
-    "min_label_gap_mm": 4.834,
+    "min_label_gap_mm": 7.452,
     "max_anchor_dist_mm": 5.659,
     "max_angle_arc_dist_mm": 3.525
   },

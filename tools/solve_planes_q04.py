@@ -864,7 +864,8 @@ def main():
     v, st, bounds = build()
     (OUT_DIR / "verified.json").write_bytes((json.dumps(v, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     write_spec(v, st, OUT_DIR / "spec.md")
-    plot(v, OUT_DIR / "ref.png")
+    if "--no-png" not in sys.argv:
+        plot(v, OUT_DIR / "ref.png")
     print("ID:", v["id"])
     print("SCALE:", SCALE, "ORIGIN:", ORIGIN)
     print("EXTENT_MM:", v["layout"]["extent_mm"])

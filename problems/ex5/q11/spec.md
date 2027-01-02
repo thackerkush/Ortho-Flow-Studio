@@ -68,7 +68,7 @@ RESULT: FV: a2'b2'c2'd2'; TV: a2b2c2d2; Plane at θ = 45° to HP; TV diag. a2c2 
 
 ### Layout & QC
 - `scale_units_per_mm_max`: `0.037` | `origin_units`: `[-6.05, -0.05]` | `K = 0.056 / 0.037 = 1.5135`
-- Label stats (mm): `{"min_stroke_gap_mm": 2.1, "xy_min_gap_mm": 4.272, "min_dot_gap_mm": 2.102, "min_label_gap_mm": 4.834, "max_anchor_dist_mm": 5.659, "max_angle_arc_dist_mm": 3.525}`
+- Label stats (mm): `{"min_stroke_gap_mm": 2.1, "xy_min_gap_mm": 4.272, "min_dot_gap_mm": 2.102, "min_label_gap_mm": 7.452, "max_anchor_dist_mm": 5.659, "max_angle_arc_dist_mm": 3.525}`
 - Checks: `{"sides_50": true, "diagonals_true": true, "square_right_angles": true, "plane_coplanar": true, "a_on_hp": true, "plane_45_to_hp": true, "ac_tv_30_to_vp": true, "bd_horizontal": true, "stage2_tv_diag_50": true, "stage2_tv_other_diag_true": true, "tv_rhombus_sides": true, "all_in_first_quadrant": true, "compass_openings_exact": true, "labels_clear_2_1mm": true, "inside_canvas": true, "clear_of_cards": true, "step_count_ok": true, "step_lines_ok": true, "pass": true}`
 
 ### Action schema (draw in list order; compute no geometry)

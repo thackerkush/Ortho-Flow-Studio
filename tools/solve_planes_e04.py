@@ -764,7 +764,8 @@ def main():
     v, st, oob, card_hits = build(qtext)
     (OUT_DIR / "verified.json").write_text(json.dumps(v, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (OUT_DIR / "spec.md").write_text(spec_md(v, st), encoding="utf-8")
-    plot(v, OUT_DIR / "ref.png")
+    if "--no-png" not in sys.argv:
+        plot(v, OUT_DIR / "ref.png")
 
     print("checks:", json.dumps(v["checks"], indent=2))
     print("label_stats:", v["label_stats"])
