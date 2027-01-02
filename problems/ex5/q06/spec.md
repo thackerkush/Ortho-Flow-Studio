@@ -53,7 +53,7 @@ Compass transfers: `s2_arc_d`/`s2_arc_c` R=30 mm from `a1b1`; `s2_arc_tl` R=60 m
 | P7 | Stage 3: from O on XY, draw a 30° line below XY. Mark a2 and b2, 30 mm apart. | O, p_phi, s3_ref, a2, s3_arc_b, b2, phi |
 | P8 | Draw the 30 mm square a2b2c2d2 perpendicular to a2b2 using compass arcs. Darken. | p_sq_a, s3_ad_guide, s3_arc_d, s3_arc_c_b, s3_arc_c_d, d2, c2, s3_bc, s3_dc, s3_tv |
 | P9 | Project up from Stage 3 and across from Stage 2 to mark a2', b2', c2' and d2'. | h23_cd, p3_a, p3_b, p3_d, p3_c, a2', b2', c2', d2' |
-| B7 | Join and darken a2'b2'c2'd2'. Side a2'b2' lies on XY; plane is at 60° to HP. | s3_fv |
+| B7 | Join and darken a2'b2'c2'd2'. Side a2'b2' lies on XY; θ is read in RESULT. | s3_fv |
 
 RESULT: FV: a2'b2'c2'd2'; TV: a2b2c2d2 (square); AB in HP, 30° to VP; Plane ≈60° to HP
 

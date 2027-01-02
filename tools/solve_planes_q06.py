@@ -488,7 +488,7 @@ def build():
     # B7: Final FV
     steps.append((
         "B7",
-        "Join and darken a2'b2'c2'd2'. Side a2'b2' lies on XY; plane is at 60° to HP.",
+        "Join and darken a2'b2'c2'd2'. Side a2'b2' lies on XY; θ is read in RESULT.",
         [darken("s3_fv", [F3["a"], F3["b"], F3["c"], F3["d"]], True)],
     ))
 
