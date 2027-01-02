@@ -1,0 +1,5 @@
+exit_code=1
+QC reports scanned: 349 | angle_label_fallbacks: 3 [{'problem_id': 'ex4_q14', 'label': 'φ', 'report': 'scenes\\phase_1_lines_and_points\\ex4_q14\\qc_report_B5.json'}, {'problem_id': 'ex4_q14', 'label': 'φ', 'report': 'scenes\\phase_1_lines_and_points\\ex4_q14\\qc_report_B7.json'}, {'problem_id': 'ex4_q14', 'label': 'φ', 'report': 'scenes\\phase_1_lines_and_points\\ex4_q14\\qc_report_SLIDE_C.json'}] | warnings: 12
+CONSTRAINTS FAIL:
+  - scenes\phase_3_planes\ex5_e01\qc_report_P3.json: violations non-empty (1): [{'label': 'θ', 'own_arc_mm': 11.407, 'max_allowed_mm': 9.0, 'closest_other_arc': None, 'closest_other_mm': None}]
+  - scenes\phase_3_planes\ex5_e01\qc_report_P3.json: label_arc_distance_violations non-empty (1): [{'label': 'θ', 'own_arc_mm': 11.407, 'max_allowed_mm': 9.0, 'closest_other_arc': None, 'closest_other_mm': None}]
