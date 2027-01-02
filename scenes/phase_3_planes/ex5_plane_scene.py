@@ -510,8 +510,8 @@ class Ex5PlaneScene(Scene):
                             stroke_width=0.0,
                             fill_color=str(col["sheet_bg"]),
                             fill_opacity=1.0,
-                        ).move_to(lbl_mob.get_center()).set_z_index(int(z_ord["labels"]) - 0.5)
-                        lbl_mob.set_z_index(int(z_ord["labels"]))
+                        ).move_to(lbl_mob.get_center()).set_z_index(int(z_ord["dots"]) - 0.5)
+                        lbl_mob.set_z_index(int(z_ord["dots"]) + 1)
                         self.add(mask_rect)
                         tight_cell_notes.append({
                             "label": name,
@@ -551,9 +551,21 @@ class Ex5PlaneScene(Scene):
                     end_deg = float(act["end_deg"])
                     sweep_deg = end_deg - start_deg
                     prot_r = float(tok["radii"]["protractor_default"])
-                    prot = build_protractor(radius=prot_r, downward=(sweep_deg < 0))
-                    prot.rotate(math.radians(start_deg), about_point=np.zeros(3))
-                    prot.shift(piv).set_z_index(int(z_ord["protractor"]))
+                    def _prot_hits_card(mob_obj) -> bool:
+                        return any(
+                            cm is not None and bbox_clearance_units(mob_obj, cm) <= 0.0
+                            for _, cm in _ui_cards_now()
+                        )
+                    prot = None
+                    for r_mult in (1.0, 0.85, 0.72, 0.60, 0.50, 0.42):
+                        cand_prot = build_protractor(radius=prot_r * r_mult, downward=(sweep_deg < 0))
+                        cand_prot.rotate(math.radians(start_deg), about_point=np.zeros(3))
+                        cand_prot.shift(piv).set_z_index(int(z_ord["protractor"]))
+                        prot = cand_prot
+                        if not _prot_hits_card(cand_prot):
+                            prot_r = prot_r * r_mult
+                            break
+                    assert prot is not None
                     prot._orthoflow_is_instrument = True  # type: ignore[attr-defined]
                     prot._orthoflow_inst_name = "protractor"  # type: ignore[attr-defined]
                     mid_qc.check_instrument_vs_cards(prot, "protractor", stage=f"protractor_{act.get('name','')}")
