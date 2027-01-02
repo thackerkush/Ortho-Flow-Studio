@@ -809,7 +809,7 @@ class Ex5PlaneScene(Scene):
                 _run_qc(stop_at)
                 write_beat_timestamps(out_dir, verified["id"], beats)
                 _write_transfers()
-                mid_qc.write_pacing_report(out_dir, verified["id"], beats)
+                mid_qc.write_pacing_report(out_dir, verified["id"], beats, fail_on_behind_card=True)
                 if env_stop:
                     return
 
@@ -823,9 +823,9 @@ class Ex5PlaneScene(Scene):
                 _run_qc(tag),
                 write_beat_timestamps(out_dir, verified["id"], beats),
                 _write_transfers(),
-                mid_qc.write_pacing_report(out_dir, verified["id"], beats),
+                mid_qc.write_pacing_report(out_dir, verified["id"], beats, fail_on_behind_card=True),
             ),
         )
         write_beat_timestamps(out_dir, verified["id"], beats)
         _write_transfers()
-        mid_qc.write_pacing_report(out_dir, verified["id"], beats)
+        mid_qc.write_pacing_report(out_dir, verified["id"], beats, fail_on_behind_card=True)

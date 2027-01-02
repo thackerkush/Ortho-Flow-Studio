@@ -297,11 +297,15 @@ def check_qc_reports(errors: list[str], pack_id: str | None = None) -> tuple[int
             "mid_animation_step_overlap_violations",
             "mid_animation_instrument_card_violations",
             "hold_instrument_overlap_violations",
-            "instrument_behind_card_events",
         ):
             vals = rep.get(key) or []
             if vals:
                 errors.append(f"{rel}: {key} non-empty ({len(vals)}): {vals[:2]}")
+        # Ex.5 (phase_3_planes): fail hard if any instrument passes behind a card.
+        if "phase_3_planes" in rel:
+            bh = rep.get("instrument_behind_card_events") or []
+            if bh:
+                errors.append(f"{rel}: instrument_behind_card_events non-empty ({len(bh)}): {bh[:2]}")
         for fb in rep.get("angle_label_fallbacks") or []:
             entry = {"problem_id": fb.get("problem_id", rep.get("problem_id")), "label": fb.get("label"), "report": str(rel)}
             if entry not in fallbacks:

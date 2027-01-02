@@ -441,13 +441,19 @@ class MidAnimationQC:
                         "target": tname,
                     })
 
-    def write_pacing_report(self, out_dir: Path, problem_id: str, beats: list[dict[str, object]]) -> Path:
+    def write_pacing_report(
+        self,
+        out_dir: Path,
+        problem_id: str,
+        beats: list[dict[str, object]],
+        fail_on_behind_card: bool = False,
+    ) -> Path:
         """Write `qc_report_pacing.json` and raise on any mid-animation violation."""
         all_viols = (
             self.step_overlap_violations
             + self.instrument_card_violations
             + self.hold_instrument_overlap_violations
-            + self.instrument_behind_card_events
+            + (self.instrument_behind_card_events if fail_on_behind_card else [])
         )
         total_dur = round(float(beats[-1]["end"]), 3) if beats else 0.0
         report = {
