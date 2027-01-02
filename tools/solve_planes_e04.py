@@ -528,7 +528,7 @@ def build(qtext):
     for _, _, al in steps:
         for o in al:
             if o["op"] == "angle" and o["name"] == "theta":
-                o["label_at"] = [28.75, 5.5]
+                o["label_at"] = [29.35, 5.5]
     oob, card_hits = check_bounds_and_cards(steps)
 
     # Independent 3D verification (surface perpendicular to VP at 45 deg to HP, corner A on HP)
