@@ -635,11 +635,13 @@ def build():
 
     all_lbls, min_sg, min_lg = place_labels(steps, card_boxes_mm)
 
-    # Override f label_at to match approved placement
+    # Override f and theta label_at to match approved placements
     for _, al in steps:
         for o in al:
             if o["op"] == "dot" and o["name"] == "f":
                 o["label_at"] = [47.26, -32.51]
+            elif o["op"] == "angle" and o["name"] == "theta":
+                o["label_at"] = [40.11, 5.64]
 
     # Check drawing extent in scene units against canvas & cards
     acts = [o for _, al in steps for o in al]
