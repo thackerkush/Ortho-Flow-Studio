@@ -302,7 +302,7 @@ def check_qc_reports(errors: list[str], pack_id: str | None = None) -> tuple[int
             if vals:
                 errors.append(f"{rel}: {key} non-empty ({len(vals)}): {vals[:2]}")
         # Ex.5 (phase_3_planes): fail hard if any instrument passes behind a card.
-        if "phase_3_planes" in rel:
+        if "phase_3_planes" in str(rel):
             bh = rep.get("instrument_behind_card_events") or []
             if bh:
                 errors.append(f"{rel}: instrument_behind_card_events non-empty ({len(bh)}): {bh[:2]}")
