@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.1",
+  "problem_id": "ex5_q05a",
+  "total_duration_s": 146.117,
+  "beats": [
+    {
+      "id": "INTRO_QUESTION",
+      "start": 0.0,
+      "end": 13.0,
+      "anim_dur": 1.0,
+      "hold": 12.0
+    },
+    {
+      "id": "INTRO_GIVEN",
+      "start": 13.0,
+      "end": 18.8,
+      "anim_dur": 0.8,
+      "hold": 5.0
+    },
+    {
+      "id": "B1",
+      "start": 20.4,
+      "end": 26.433,
+      "anim_dur": 2.7,
+      "hold": 3.333,
+      "mid_transition_t": 20.575,
+      "mid_draw_t": 21.0
+    },
+    {
+      "id": "P1",
+      "start": 26.433,
+      "end": 35.633,
+      "anim_dur": 5.2,
+      "hold": 4.0,
+      "mid_transition_t": 26.683,
+      "mid_draw_t": 27.183
+    },
+    {
+      "id": "P2",
+      "start": 35.633,
+      "end": 53.733,
+      "anim_dur": 14.1,
+      "hold": 4.0,
+      "mid_transition_t": 35.883,
+      "mid_draw_t": 36.383
+    },
+    {
+      "id": "P3",
+      "start": 53.733,
+      "end": 65.783,
+      "anim_dur": 7.05,
+      "hold": 5.0,
+      "mid_transition_t": 53.983,
+      "mid_draw_t": 54.483
+    },
+    {
+      "id": "P4",
+      "start": 65.783,
+      "end": 76.116,
+      "anim_dur": 6.0,
+      "hold": 4.333,
+      "mid_transition_t": 66.033,
+      "mid_draw_t": 66.533
+    },
+    {
+      "id": "P5",
+      "start": 76.116,
+      "end": 94.533,
+      "anim_dur": 14.75,
+      "hold": 3.667,
+      "mid_transition_t": 76.366,
+      "mid_draw_t": 76.866
+    },
+    {
+      "id": "P6",
+      "start": 94.533,
+      "end": 108.383,
+      "anim_dur": 8.85,
+      "hold": 5.0,
+      "mid_transition_t": 94.783,
+      "mid_draw_t": 95.283
+    },
+    {
+      "id": "P7",
+      "start": 108.383,
+      "end": 117.783,
+      "anim_dur": 5.4,
+      "hold": 4.0,
+      "mid_transition_t": 108.633,
+      "mid_draw_t": 109.133
+    },
+    {
+      "id": "P8",
+      "start": 117.783,
+      "end": 131.5,
+      "anim_dur": 9.05,
+      "hold": 4.667,
+      "mid_transition_t": 118.033,
+      "mid_draw_t": 118.533
+    },
+    {
+      "id": "P9",
+      "start": 131.5,
+      "end": 146.117,
+      "anim_dur": 9.95,
+      "hold": 4.667,
+      "mid_transition_t": 131.75,
+      "mid_draw_t": 133.825
+    }
+  ]
+}

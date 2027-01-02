@@ -1,0 +1,55 @@
+{
+  "problem_id": "ex5_e03",
+  "stop_at": "P2",
+  "label_count": 9,
+  "label_texts": {
+    "Given": "GIVEN(Ex.5Extra3)Pentagon,side=40mmCornerAinHPPlanAB=AE=35mmSideCD||HP&VP",
+    "X": "X",
+    "Y": "Y",
+    "a": "a",
+    "b": "b",
+    "e": "e",
+    "c": "c",
+    "d": "d"
+  },
+  "min_clearance_mm": 2.224,
+  "min_label_label_mm": 32.307,
+  "min_label_stroke_mm": 2.224,
+  "violations": [],
+  "warnings": [],
+  "label_label_violations": [],
+  "label_stroke_violations": [],
+  "semantic_violations": [],
+  "angle_leader_violations": [],
+  "arc_arc_gap_violations": [],
+  "label_side_violations": [],
+  "label_text_violations": [],
+  "angle_placement_violations": [],
+  "label_arc_distance_violations": [],
+  "point_label_association_violations": [],
+  "segment_tag_association_violations": [],
+  "dim_alignment_violations": [],
+  "tight_cell_notes": [],
+  "masked_pairs": [],
+  "arc_stagger": {},
+  "instrument_overlaps": [],
+  "locus_regression_violations": [],
+  "angle_label_fallbacks": [],
+  "line_class_check": {
+    "hb_4_0": [
+      "s1_tv (4.0, #0F172A)"
+    ],
+    "two_h_1_5_continuous": [
+      "XY (2.0, #1E293B)",
+      "s1_axis (1.5, #64748B)",
+      "s1_ab (1.5, #64748B)",
+      "s1_ae (1.5, #64748B)",
+      "s1_bc (1.5, #64748B)",
+      "s1_ed (1.5, #64748B)",
+      "s1_cd (1.5, #64748B)"
+    ],
+    "dash_dot_1_5_loci": [],
+    "dashed_3_0_hidden": []
+  },
+  "result_box_corner": "none"
+}

@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.1",
+  "problem_id": "ex5_q03b",
+  "total_duration_s": 262.682,
+  "beats": [
+    {
+      "id": "INTRO_QUESTION",
+      "start": 0.0,
+      "end": 13.0,
+      "anim_dur": 1.0,
+      "hold": 12.0
+    },
+    {
+      "id": "INTRO_GIVEN",
+      "start": 13.0,
+      "end": 18.8,
+      "anim_dur": 0.8,
+      "hold": 5.0
+    },
+    {
+      "id": "B1",
+      "start": 20.4,
+      "end": 26.433,
+      "anim_dur": 2.7,
+      "hold": 3.333,
+      "mid_transition_t": 20.575,
+      "mid_draw_t": 21.0
+    },
+    {
+      "id": "P1",
+      "start": 26.433,
+      "end": 33.483,
+      "anim_dur": 3.05,
+      "hold": 4.0,
+      "mid_transition_t": 26.683,
+      "mid_draw_t": 27.183
+    },
+    {
+      "id": "P2",
+      "start": 33.483,
+      "end": 51.466,
+      "anim_dur": 12.65,
+      "hold": 5.333,
+      "mid_transition_t": 33.733,
+      "mid_draw_t": 34.683
+    },
+    {
+      "id": "P3",
+      "start": 51.466,
+      "end": 76.533,
+      "anim_dur": 20.4,
+      "hold": 4.667,
+      "mid_transition_t": 51.716,
+      "mid_draw_t": 52.216
+    },
+    {
+      "id": "P4",
+      "start": 76.533,
+      "end": 91.033,
+      "anim_dur": 9.5,
+      "hold": 5.0,
+      "mid_transition_t": 76.783,
+      "mid_draw_t": 77.283
+    },
+    {
+      "id": "P5",
+      "start": 91.033,
+      "end": 109.95,
+      "anim_dur": 14.25,
+      "hold": 4.667,
+      "mid_transition_t": 91.283,
+      "mid_draw_t": 92.683
+    },
+    {
+      "id": "P6",
+      "start": 109.95,
+      "end": 129.7,
+      "anim_dur": 14.75,
+      "hold": 5.0,
+      "mid_transition_t": 110.2,
+      "mid_draw_t": 110.7
+    },
+    {
+      "id": "P7",
+      "start": 129.7,
+      "end": 135.8,
+      "anim_dur": 3.1,
+      "hold": 3.0,
+      "mid_transition_t": 129.95,
+      "mid_draw_t": 130.45
+    },
+    {
+      "id": "P8",
+      "start": 135.8,
+      "end": 150.5,
+      "anim_dur": 9.7,
+      "hold": 5.0,
+      "mid_transition_t": 136.05,
+      "mid_draw_t": 136.55
+    },
+    {
+      "id": "P9",
+      "start": 150.5,
+      "end": 161.783,
+      "anim_dur": 6.95,
+      "hold": 4.333,
+      "mid_transition_t": 150.75,
+      "mid_draw_t": 152.825
+    },
+    {
+      "id": "P10",
+      "start": 161.783,
+      "end": 184.316,
+      "anim_dur": 17.2,
+      "hold": 5.333,
+      "mid_transition_t": 162.033,
+      "mid_draw_t": 164.108
+    },
+    {
+      "id": "P11",
+      "start": 184.316,
+      "end": 189.099,
+      "anim_dur": 1.45,
+      "hold": 3.333,
+      "mid_transition_t": 184.566,
+      "mid_draw_t": 185.291
+    },
+    {
+      "id": "P12",
+      "start": 189.099,
+      "end": 211.449,
+      "anim_dur": 17.35,
+      "hold": 5.0,
+      "mid_transition_t": 189.349,
+      "mid_draw_t": 189.849
+    },
+    {
+      "id": "B7",
+      "start": 211.449,
+      "end": 216.882,
+      "anim_dur": 2.1,
+      "hold": 3.333,
+      "mid_transition_t": 211.699,
+      "mid_draw_t": 212.749
+    },
+    {
+      "id": "SLIDE_A",
+      "start": 216.882,
+      "end": 232.682,
+      "anim_dur": 0.8,
+      "hold": 15.0
+    },
+    {
+      "id": "SLIDE_A2",
+      "start": 233.282,
+      "end": 248.882,
+      "anim_dur": 0.6,
+      "hold": 15.0
+    },
+    {
+      "id": "SLIDE_B",
+      "start": 248.882,
+      "end": 256.282,
+      "anim_dur": 1.4,
+      "hold": 6.0
+    },
+    {
+      "id": "SLIDE_C",
+      "start": 256.282,
+      "end": 262.682,
+      "anim_dur": 1.4,
+      "hold": 5.0
+    }
+  ]
+}
