@@ -679,6 +679,17 @@ class Ex5PlaneScene(Scene):
                         comp._orthoflow_inst_name = "compass"  # type: ignore[attr-defined]
                         self.play(FadeIn(comp), run_time=0.35)
 
+                    def _sweep_hits_any_card(mob_obj) -> bool:
+                        for frac in (0.0, 0.5, 1.0):
+                            probe = mob_obj.copy().rotate(sweep_rad * frac, about_point=piv)
+                            if any(cm is not None and bbox_clearance_units(probe, cm) <= 0.0 for _, cm in _ui_cards_now()):
+                                return True
+                        return False
+                    if _sweep_hits_any_card(comp):
+                        frm_start = piv + r_u * np.array([math.cos(start_rad), math.sin(start_rad), 0.0])
+                        comp_alt = build_compass_at(piv, frm_start, flip=True).set_z_index(int(z_ord["rim_compass"]))
+                        if not _sweep_hits_any_card(comp_alt):
+                            comp.become(comp_alt)
                     mid_qc.check_compass_sweep(comp, piv, sweep_rad)
                     t_c0 = float(self.time)
                     self.play(Rotate(comp, angle=sweep_rad, about_point=piv), Create(arc_mob), run_time=0.75)
