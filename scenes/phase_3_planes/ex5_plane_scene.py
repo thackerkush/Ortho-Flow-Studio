@@ -634,10 +634,19 @@ class Ex5PlaneScene(Scene):
                             )
                         comp = build_compass_at(m_p1, m_p2).set_z_index(int(z_ord["rim_compass"]))
                         if _hits_card(comp):
-                            comp_flip = build_compass_at(m_p2, m_p1).set_z_index(int(z_ord["rim_compass"]))
-                            if not _hits_card(comp_flip):
-                                m_p1, m_p2 = m_p2, m_p1
-                                comp = comp_flip
+                            for _p1, _p2, _fl, _cap in (
+                                (m_p2, m_p1, False, None),
+                                (m_p1, m_p2, True, None),
+                                (m_p2, m_p1, True, None),
+                                (m_p1, m_p2, False, 0.55),
+                                (m_p1, m_p2, True, 0.55),
+                                (m_p2, m_p1, True, 0.55),
+                            ):
+                                comp_try = build_compass_at(_p1, _p2, flip=_fl, max_apex_h=_cap).set_z_index(int(z_ord["rim_compass"]))
+                                if not _hits_card(comp_try):
+                                    m_p1, m_p2 = _p1, _p2
+                                    comp = comp_try
+                                    break
                         m_ang = math.atan2(float(m_p2[1] - m_p1[1]), float(m_p2[0] - m_p1[0]))
                         comp._orthoflow_is_instrument = True  # type: ignore[attr-defined]
                         comp._orthoflow_inst_name = "compass"  # type: ignore[attr-defined]
