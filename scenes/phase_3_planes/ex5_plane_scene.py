@@ -331,7 +331,12 @@ class Ex5PlaneScene(Scene):
 
         labels_tracked: list[tuple[str, object]] = []
         strokes_tracked: dict[str, tuple[object, str | None]] = {}
-        stroke_classes: dict[str, str] = {}
+        stroke_classes: dict[str, str] = {
+            str(a["name"]): str(a.get("class", "two_h"))
+            for _s in steps
+            for a in _s.get("actions", [])
+            if a.get("op") == "line"
+        }
         tight_cell_notes: list[dict[str, object]] = []
         exported_dots: dict[str, object] = {}
         angle_specs: dict[str, dict[str, object]] = {}
