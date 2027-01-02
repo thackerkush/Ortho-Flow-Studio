@@ -687,9 +687,11 @@ class Ex5PlaneScene(Scene):
                         return False
                     if _sweep_hits_any_card(comp):
                         frm_start = piv + r_u * np.array([math.cos(start_rad), math.sin(start_rad), 0.0])
-                        comp_alt = build_compass_at(piv, frm_start, flip=True).set_z_index(int(z_ord["rim_compass"]))
-                        if not _sweep_hits_any_card(comp_alt):
-                            comp.become(comp_alt)
+                        for _flip, _cap in ((True, None), (False, 0.55), (True, 0.55), (False, 0.35), (True, 0.35)):
+                            comp_alt = build_compass_at(piv, frm_start, flip=_flip, max_apex_h=_cap).set_z_index(int(z_ord["rim_compass"]))
+                            if not _sweep_hits_any_card(comp_alt):
+                                comp.become(comp_alt)
+                                break
                     mid_qc.check_compass_sweep(comp, piv, sweep_rad)
                     t_c0 = float(self.time)
                     self.play(Rotate(comp, angle=sweep_rad, about_point=piv), Create(arc_mob), run_time=0.75)

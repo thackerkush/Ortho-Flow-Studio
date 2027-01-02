@@ -239,7 +239,12 @@ def build_protractor(radius: float = 1.60, downward: bool = False) -> VGroup:
     return VGroup(prot_svg, labels)
 
 
-def build_compass_at(pivot: np.ndarray, tip: np.ndarray, flip: bool = False) -> VGroup:
+def build_compass_at(
+    pivot: np.ndarray,
+    tip: np.ndarray,
+    flip: bool = False,
+    max_apex_h: float | None = None,
+) -> VGroup:
     """Build an ADTW 2-arm bow compass hinged rigidly at the cobalt-blue center hub.
 
     Steel needle tip lands exactly at ``pivot`` and graphite tip lands at ``tip``.
@@ -253,6 +258,8 @@ def build_compass_at(pivot: np.ndarray, tip: np.ndarray, flip: bool = False) -> 
 
     eff_r = max(r, 0.25)
     apex_h = max(0.75, min(1.55, eff_r * 0.55))
+    if max_apex_h is not None:
+        apex_h = min(apex_h, float(max_apex_h))
     half_span = 0.5 * r
     arm_len = math.hypot(half_span, apex_h)
     tilt = math.atan2(half_span, apex_h)
